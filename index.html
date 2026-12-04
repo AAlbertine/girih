@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="generator" content="girih-workbench v134">
+<meta name="generator" content="girih-workbench v135">
 <meta name="author" content="April Albertine">
 <meta name="theme-color" content="#0f4a48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -271,12 +271,13 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v134</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v135</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
         <button class="btn ghost" id="designsBtn">My designs</button>
         <a class="btn ghost" id="guideBtn" href="https://aalbertine.github.io/girih/guide.html" target="_blank" rel="noopener" title="Open the user’s guide in a new tab">Guide</a>
+        <a class="btn ghost" id="sketchBtn" href="https://aalbertine.github.io/girih/sketchpad.html" target="_blank" rel="noopener" title="Open the Hankin Sketchpad in a new tab">Sketchpad</a>
       </div>
       <span class="top-sep" aria-hidden="true"></span>
       <div class="grp-this" role="group" aria-label="This design">
@@ -2766,7 +2767,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // cloud storage (db)
 const STANDALONE = true; // true in the copy hosted outside Claude
-if (STANDALONE) document.getElementById('guideBtn').href = 'guide.html';
+if (STANDALONE) { document.getElementById('guideBtn').href = 'guide.html'; document.getElementById('sketchBtn').href = 'sketchpad.html'; }
 let db = null, uid = null, storeReady = null, userNs = null;
 // Outside Claude, designs are kept in this browser (IndexedDB), behind the same few calls the Claude database offers
 let localStore = false;
@@ -3213,7 +3214,7 @@ function loadDoc(d, id, fresh) {
 })();
 </script>
 <!-- Cloudflare Web Analytics: one counter per address the site is served from -->
-<script>(function(){var t=location.hostname.slice(-10)==='.github.io'?'50d9bc3e88c848a8b19e14a31a857494':'3637d60a989c4f0a93092fe9082bd4fa';var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.body.appendChild(s);})();</script>
+<script>(function(){var h=location.hostname,t=(h.slice(-10)==='.github.io'||/(^|\.)aprilalbertine\.com$/.test(h))?'50d9bc3e88c848a8b19e14a31a857494':'3637d60a989c4f0a93092fe9082bd4fa';var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.body.appendChild(s);})();</script>
 <!-- End Cloudflare Web Analytics -->
 </body>
 </html>

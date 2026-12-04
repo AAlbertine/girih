@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="April Albertine">
+<meta name="copyright" content="© 2026 April Albertine">
+<meta name="theme-color" content="#0f4a48">
+<meta name="description" content="Build a framework of polygons and watch Hankin's polygons-in-contact method draw an Islamic geometric pattern inside it.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Hankin Sketchpad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Reem+Kufi:wght@500;600&display=swap">
+<style>
+/* Layout: a drafting board. Shape tray and controls in a rail on the left (on top on phones), the board fills the rest. */
+:root {
+  --bg: #eef2f0; --panel: #ffffff; --ink: #14221f; --muted: #556863; --rule: #cfdad6;
+  --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f1f5f3; --danger: #a8402a;
+  --paper: #fbfcfb; --line: #14221f; --frame: #6f8681; --dot: #c8682c; --open: #c8682c;
+  --t3: #f3dfa6; --t4: #f1c3ad; --t5: #b9dcd4; --t6: #bcd0ee; --t8: #dccbe9; --t10: #c9e2b4; --t12: #f2c9d8; --tr: #f0d2b8; --tb: #cfd6dc; --tl: #d5d2ee; --tf: #e3e6e2;
+  --f0: #2f8f86; --f1: #e0ac4a; --f2: #c8682c; --f3: #4a78b8; --f4: #8a5aa0; --f5: #e9d7ab;
+  --display: "Reem Kufi", "Figtree", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
+  --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --danger: #f0a08a;
+  --paper: #0c2423; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
+  --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tf: #1d3b39; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
+  --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --danger: #f0a08a;
+  --paper: #0c2423; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
+  --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tf: #1d3b39; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
+header h1 { font: 600 26px/1.15 var(--display); margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 66ch; }
+.board { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .board { grid-template-columns: minmax(0, 1fr); } }
+.rail { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 18px; }
+.group { display: grid; gap: 8px; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+button { font: inherit; color: var(--ink); background: var(--chip); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; cursor: pointer; line-height: 1.25; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+a.btn { display: block; text-align: center; text-decoration: none; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 7px 10px; line-height: 1.25; }
+a.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+button.danger { color: var(--danger); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 860px) { .tray { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); } }
+.tray button { padding: 6px 2px 4px; display: grid; justify-items: center; gap: 2px; font-size: 11.5px; line-height: 1.15; }
+.tray svg { width: 30px; height: 30px; display: block; }
+.tray svg polygon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.small { color: var(--muted); font-size: 13.5px; margin: 0; }
+.angle { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.angle output { font: 600 28px/1 var(--display); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick button { padding: 4px 9px; font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.row span { color: var(--muted); font-size: 14px; min-width: 5.2em; }
+.checks { display: grid; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.checks input { accent-color: var(--accent); width: 16px; height: 16px; margin: 3px 0 0; flex: none; }
+.main { display: grid; gap: 8px; min-width: 0; }
+.stage { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: none; }
+@media (max-width: 860px) { canvas { height: 64vh; } }
+.zoom { position: absolute; top: 10px; right: 10px; display: grid; gap: 6px; }
+.zoom button { width: 40px; height: 36px; padding: 0; background: var(--panel); }
+.status { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; color: var(--muted); font-size: 14px; }
+.status b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.note { margin: 0; color: var(--muted); font-size: 14px; max-width: 72ch; }
+.note b { color: var(--ink); font-weight: 600; }
+.note.foot { font-size: 13px; }
+.note a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Hankin Sketchpad</h1>
+    <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
+  </header>
+
+  <div class="board">
+    <div class="rail">
+      <div class="group">
+        <div class="label" id="trayLabel">Shape to attach</div>
+        <div class="tray" id="tray" role="group" aria-labelledby="trayLabel"></div>
+        <button type="button" id="turn">Turn the shape</button>
+        <p class="small" id="turnNote"></p>
+      </div>
+
+      <div class="group">
+        <div class="label" id="toolLabel">Tool</div>
+        <div class="seg" role="group" aria-labelledby="toolLabel">
+          <button type="button" id="toolAdd" aria-pressed="true">Attach</button>
+          <button type="button" id="toolSeg" aria-pressed="false">Segment</button>
+          <button type="button" id="toolShape" aria-pressed="false">Reshape</button>
+          <button type="button" id="toolRemove" aria-pressed="false">Remove</button>
+        </div>
+        <div class="seg three">
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="sample">Example</button>
+          <button type="button" id="clear" class="danger">Clear</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="angle"><label class="label" for="angle">Contact angle</label><output id="angleOut" for="angle">54°</output></div>
+        <input type="range" id="angle" min="5" max="85" step="0.5" value="54">
+        <div class="quick" id="quick" role="group" aria-label="Common contact angles"></div>
+      </div>
+
+      <div class="group">
+        <div class="label">Show</div>
+        <div class="checks">
+          <label><input type="checkbox" id="showTiles" checked> The polygons</label>
+          <label><input type="checkbox" id="showMids"> The midpoints</label>
+          <label><input type="checkbox" id="showFill" checked> Tint each kind of polygon</label>
+          <label><input type="checkbox" id="showPattern" checked> The pattern</label>
+          <label><input type="checkbox" id="showShapes"> Color the shapes the pattern makes</label>
+        </div>
+        <label class="row"><span>Line weight</span><input type="range" id="weight" min="1" max="8" step="0.5" value="2.5"></label>
+      </div>
+      <div class="group">
+        <div class="label">Girih Workbench</div>
+        <button type="button" id="toolCenter" aria-pressed="false">Set the center</button>
+        <a class="btn" id="openWb" href="https://aalbertine.github.io/girih/" target="_blank" rel="noopener">Open in Workbench</a>
+        <button type="button" id="send">Save as a Workbench file</button>
+        <p class="small">Open in Workbench takes this sketch straight to the Workbench in a new tab. Set the center chooses where the Workbench’s center point O will sit. The file is a fallback: in the Workbench, open My designs and choose Open file.</p>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="stage">
+        <canvas id="cv" role="img" aria-label="Board showing the polygons you have attached and the pattern drawn inside them"></canvas>
+        <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit">Fit</button></div>
+      </div>
+      <div class="status"><span id="hint"></span><span id="counts"></span></div>
+    </div>
+  </div>
+
+  <p class="note"><b>How it works.</b> Every shape starts with sides of the same length, so any shape can sit against any other; Reshape then lets you drag corners to stretch or shrink sides, and Segment adds single sides; any gap they close off becomes a polygon. From the middle of each side, two lines go into the polygon at the contact angle, and each one joins the nearest line coming from another side. Where two polygons share a side, the lines run straight through from one to the next.</p>
+  <p class="note foot">© 2026 April Albertine · A companion to the <a id="wbHome" href="https://aalbertine.github.io/girih/">Girih Workbench</a></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+// on the pattern site the Workbench sits beside this page; anywhere else (inside Claude) use its public address
+const HOSTED = /(^|\.)aprilalbertine\.com$|\.github\.io$/.test(location.hostname), WB = HOSTED ? new URL('./', location.href).href : 'https://aalbertine.github.io/girih/';
+const QUICK = [36, 45, 54, 60, 67.5, 72];
+// ---------- the shapes: every one has sides of length 1, corners listed anticlockwise ----------
+const regular = n => { const R = 1 / (2 * Math.sin(Math.PI / n)); return Array.from({ length: n }, (_, k) => { const a = -Math.PI / 2 - Math.PI / n + TAU * k / n; return [R * Math.cos(a), R * Math.sin(a)]; }); };
+// walk the outline from its corner angles (degrees)
+const walk = angles => { const pts = [[0, 0]]; let h = 0; for (let i = 0; i < angles.length - 1; i++) { const p = pts[pts.length - 1]; pts.push([p[0] + Math.cos(h), p[1] + Math.sin(h)]); h += (180 - angles[(i + 1) % angles.length]) * Math.PI / 180; } const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length; return pts.map(p => [p[0] - cx, p[1] - cy]); };
+const SHAPES = [
+  { id: 'p3', name: 'Triangle', tint: '--t3', pts: regular(3), turns: 1 },
+  { id: 'p4', name: 'Square', tint: '--t4', pts: regular(4), turns: 1 },
+  { id: 'p5', name: 'Pentagon', tint: '--t5', pts: regular(5), turns: 1 },
+  { id: 'p6', name: 'Hexagon', tint: '--t6', pts: regular(6), turns: 1 },
+  { id: 'p8', name: 'Octagon', tint: '--t8', pts: regular(8), turns: 1 },
+  { id: 'p10', name: 'Decagon', tint: '--t10', pts: regular(10), turns: 1 },
+  { id: 'p12', name: '12-gon', tint: '--t12', pts: regular(12), turns: 1 },
+  { id: 'rh', name: 'Rhombus', tint: '--tr', pts: walk([72, 108, 72, 108]), turns: 2 },
+  { id: 'bow', name: 'Bowtie', tint: '--tb', pts: walk([72, 72, 216, 72, 72, 216]), turns: 3 },
+  { id: 'long', name: 'Long hexagon', tint: '--tl', pts: walk([72, 144, 144, 72, 144, 144]), turns: 3 },
+];
+const shapeOf = id => SHAPES.find(s => s.id === id) || SHAPES[0];
+
+const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: null };
+let restored = false;
+try { const s = JSON.parse(localStorage.getItem('hankin-sketchpad-2') || 'null'); if (s && Array.isArray(s.tiles)) { Object.assign(state, s); restored = true; } } catch (e) {}
+const remember = () => { try { localStorage.setItem('hankin-sketchpad-2', JSON.stringify(state)); } catch (e) {} };
+const undoStack = [], pushUndo = () => { undoStack.push(JSON.stringify({ tiles: state.tiles, segs: state.segs })); if (undoStack.length > 100) undoStack.shift(); };
+
+// ---------- geometry ----------
+const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], crs = (p, q) => p[0] * q[1] - p[1] * q[0], dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+function inside(pts, p) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+const segDist = (p, a, b) => { const d = sub(b, a), L = d[0] * d[0] + d[1] * d[1], t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L)) : 0; return dist(p, [a[0] + d[0] * t, a[1] + d[1] * t]); };
+const wellInside = (pts, p) => inside(pts, p) && pts.every((a, i) => segDist(p, a, pts[(i + 1) % pts.length]) > 1e-3);
+const center = pts => [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+// do two polygons cover any of the same ground? (sharing a side or a corner is fine)
+function overlap(A, B) {
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++) {
+    const p = A[i], r = sub(A[(i + 1) % A.length], p), q = B[j], s = sub(B[(j + 1) % B.length], q), den = crs(r, s); if (Math.abs(den) < 1e-9) continue;
+    const w = sub(q, p), t = crs(w, s) / den, u = crs(w, r) / den; if (t > 1e-3 && t < 1 - 1e-3 && u > 1e-3 && u < 1 - 1e-3) return true;
+  }
+  const probes = P => P.concat(P.map((p, i) => { const q = P[(i + 1) % P.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }), [center(P)]);
+  return probes(A).some(p => wellInside(B, p)) || probes(B).some(p => wellInside(A, p));
+}
+// Put a shape against a side: its chosen side lands on the side P→Q, facing outwards.
+function placed(shape, turn, P, Q) {
+  const S = shape.pts, n = S.length, A = S[turn % n], B = S[(turn + 1) % n];
+  const rot = Math.atan2(P[1] - Q[1], P[0] - Q[0]) - Math.atan2(B[1] - A[1], B[0] - A[0]), c = Math.cos(rot), s = Math.sin(rot);
+  const k = dist(P, Q) / dist(A, B); // a stretched side gets a shape scaled to fit it
+  return S.map(p => { const x = (p[0] - A[0]) * k, y = (p[1] - A[1]) * k; return [Q[0] + x * c - y * s, Q[1] + x * s + y * c]; });
+}
+// corners that land on an existing corner use exactly that corner, so shared sides match up perfectly
+function weld(pts) { const all = []; for (const t of state.tiles) for (const p of t.pts) all.push(p); return pts.map(p => { for (const q of all) if (dist(p, q) < 2e-3) return q.slice(); return p; }); }
+const ekey = (a, b) => { const k = p => (Math.round(p[0] * 500) + 0) + ':' + (Math.round(p[1] * 500) + 0), x = k(a), y = k(b); return x < y ? x + '|' + y : y + '|' + x; };
+// Regions closed off by segments and polygon sides, with no polygon in them yet, count as polygons too.
+function faces() {
+  const key = p => Math.round(p[0] * 500) + ':' + Math.round(p[1] * 500), nodes = new Map();
+  const node = p => { const k = key(p); if (!nodes.has(k)) nodes.set(k, { p, out: new Set() }); return k; };
+  const link = (a, b) => { const x = node(a), y = node(b); if (x !== y) { nodes.get(x).out.add(y); nodes.get(y).out.add(x); } };
+  for (const t of state.tiles) t.pts.forEach((p, i) => link(p, t.pts[(i + 1) % t.pts.length]));
+  for (const g of state.segs) link(g[0], g[1]);
+  for (let again = true; again;) { again = false; for (const [k, n] of nodes) if (n.out.size < 2) { for (const o of n.out) nodes.get(o).out.delete(k); nodes.delete(k); again = true; } }
+  for (const n of nodes.values()) n.ring = [...n.out].sort((x, y) => { const a = nodes.get(x).p, b = nodes.get(y).p; return Math.atan2(a[1] - n.p[1], a[0] - n.p[0]) - Math.atan2(b[1] - n.p[1], b[0] - n.p[0]); });
+  const seen = new Set(), out = [];
+  for (const [k, n] of nodes) for (const first of n.ring) {
+    if (seen.has(k + '>' + first)) continue; const loop = []; let u = k, v = first, guard = 0;
+    while (!seen.has(u + '>' + v) && guard++ < 5000) { seen.add(u + '>' + v); loop.push(u); const r = nodes.get(v).ring, i = r.indexOf(u), w = r[(i + r.length - 1) % r.length]; u = v; v = w; }
+    if (loop.length < 3 || new Set(loop).size !== loop.length) continue;
+    const pts = loop.map(q => nodes.get(q).p.slice()); let area = 0; pts.forEach((q, i) => { area += crs(q, pts[(i + 1) % pts.length]); });
+    if (area < 2e-3) continue; // the outside comes out clockwise
+    let c = null; for (let i = 0; i < pts.length && !c; i++) { const m = center([pts[(i + pts.length - 1) % pts.length], pts[i], pts[(i + 1) % pts.length]]); if (wellInside(pts, m)) c = m; }
+    c = c || center(pts); if (state.tiles.some(t => wellInside(t.pts, c))) continue;
+    out.push({ kind: 'free', pts });
+  }
+  return out;
+}
+// The closed shapes the pattern lines make: cut every line where it crosses another, then walk round each enclosed region.
+let pfKey = '', pfCache = [];
+function patternFaces(all) {
+  const k = state.angle + JSON.stringify(all.map(t => t.pts)); if (k === pfKey) return pfCache; pfKey = k;
+  const S = []; for (const t of all) for (const p of hankin(t.pts, state.angle).paths) for (let i = 0; i + 1 < p.length; i++) if (dist(p[i], p[i + 1]) > 1e-6) S.push([p[i], p[i + 1], [0, 1]]);
+  for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
+    const A = S[i], B = S[j], r = sub(A[1], A[0]), e = sub(B[1], B[0]), den = crs(r, e); if (Math.abs(den) < 1e-9) continue;
+    const w = sub(B[0], A[0]), t = crs(w, e) / den, u = crs(w, r) / den; if (t > -1e-6 && t < 1 + 1e-6 && u > -1e-6 && u < 1 + 1e-6) { A[2].push(Math.max(0, Math.min(1, t))); B[2].push(Math.max(0, Math.min(1, u))); }
+  }
+  const key = p => Math.round(p[0] * 1000) + ':' + Math.round(p[1] * 1000), nodes = new Map();
+  const node = p => { const q = key(p); if (!nodes.has(q)) nodes.set(q, { p, out: new Set() }); return q; };
+  for (const [a, b, ts] of S) { ts.sort((x, y) => x - y); let prev = null; for (const t of ts) { const q = node([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); if (prev && prev !== q) { nodes.get(prev).out.add(q); nodes.get(q).out.add(prev); } prev = q; } }
+  for (let again = true; again;) { again = false; for (const [q, n] of nodes) if (n.out.size < 2) { for (const o of n.out) nodes.get(o).out.delete(q); nodes.delete(q); again = true; } }
+  for (const n of nodes.values()) n.ring = [...n.out].sort((x, y) => { const a = nodes.get(x).p, b = nodes.get(y).p; return Math.atan2(a[1] - n.p[1], a[0] - n.p[0]) - Math.atan2(b[1] - n.p[1], b[0] - n.p[0]); });
+  const seen = new Set(), out = [];
+  for (const [q, n] of nodes) for (const first of n.ring) {
+    if (seen.has(q + '>' + first)) continue; const loop = []; let u = q, v = first, guard = 0;
+    while (!seen.has(u + '>' + v) && guard++ < 5000) { seen.add(u + '>' + v); loop.push(u); const r = nodes.get(v).ring, i = r.indexOf(u), w = r[(i + r.length - 1) % r.length]; u = v; v = w; }
+    if (loop.length < 3 || new Set(loop).size !== loop.length) continue;
+    const pts = loop.map(z => nodes.get(z).p), m = pts.length; let area = 0, corners = 0;
+    pts.forEach((z, i) => { area += crs(z, pts[(i + 1) % m]); const a = sub(z, pts[(i + m - 1) % m]), b = sub(pts[(i + 1) % m], z); if (Math.abs(crs(a, b)) > 0.02 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) corners++; });
+    if (area > 1e-4) out.push({ pts, corners });
+  }
+  return pfCache = out;
+}
+// ---------- hand the sketch to the Girih Workbench ----------
+// f = polygon sides, r = the rays from each midpoint (start, end), p = pattern lines as [ray, end, ray, end]
+// (end 0 is the ray's start on the side, end 1 is where it stops). The Workbench builds its own steps from this.
+function sketchPayload() {
+  const all = polys(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const t of all.concat(state.segs.map(g => ({ pts: g })))) for (const p of t.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  // the Workbench's center point O: the spot the user marked, else the middle of the polygon with the most sides (the earliest one if several tie)
+  let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, most = 0; for (const t of state.tiles) if (t.pts.length > most) { most = t.pts.length; [cx, cy] = center(t.pts); }
+  if (state.center) [cx, cy] = state.center;
+  const mv = p => [+(p[0] - cx).toFixed(6), +(p[1] - cy).toFixed(6)];
+  const frame = new Map(); for (const t of all) t.pts.forEach((p, i) => { const q = t.pts[(i + 1) % t.pts.length]; if (dist(p, q) > 1e-6) frame.set(ekey(p, q), [p, q]); });
+  for (const g of state.segs) frame.set(ekey(g[0], g[1]), g);
+  const rays = []; for (const t of all) for (const p of hankin(t.pts, state.angle).paths) { const end = p[1]; for (const o of p.length === 3 ? [p[0], p[2]] : [p[0]]) if (dist(o, end) > 1e-6) rays.push([o, end]); }
+  // a line that runs straight on through a shared side is one pattern line made of two rays
+  const k = p => Math.round(p[0] * 1000) + ':' + Math.round(p[1] * 1000), at = new Map(), partner = new Array(rays.length).fill(-1);
+  rays.forEach((g, i) => { const q = k(g[0]); if (!at.has(q)) at.set(q, []); at.get(q).push(i); });
+  for (const list of at.values()) for (const i of list) for (const j of list) {
+    if (i >= j || partner[i] >= 0 || partner[j] >= 0) continue; const u = sub(rays[i][1], rays[i][0]), v = sub(rays[j][1], rays[j][0]);
+    if (Math.abs(crs(u, v)) < 1e-6 * Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]) && u[0] * v[0] + u[1] * v[1] < 0) { partner[i] = j; partner[j] = i; }
+  }
+  const pat = []; rays.forEach((g, i) => { if (partner[i] < 0) pat.push(i, 0, i, 1); else if (i < partner[i]) pat.push(i, 1, partner[i], 1); });
+  const flat = list => { const o = []; for (const [a, b] of list) o.push(...mv(a), ...mv(b)); return o; };
+  return { hankinSketch: 1, v: 2, a: state.angle, f: flat([...frame.values()]), r: flat(rays), p: pat };
+}
+function workbenchLink() {
+  const base = WB; if (!polys().length) return base;
+  return base + '#sketch=' + btoa(JSON.stringify(sketchPayload())).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+let downloads = null;
+async function sendToWorkbench() {
+  if (!polys().length) return say('Attach some polygons first.');
+  const data = JSON.stringify(sketchPayload()), filename = 'hankin-sketch.json';
+  if (!downloads) { try { downloads = window.claude && await window.claude.use('downloads'); } catch (e) {} }
+  try {
+    if (downloads) await downloads.save({ filename, data });
+    else { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    say('Saved hankin-sketch.json. In the Workbench, open My designs and choose Open file.');
+  } catch (e) { if (!e || e.code !== 'declined') say('That file couldn’t be saved.'); }
+}
+const polys = () => state.tiles.concat(faces());
+function openEdges() { // sides with nothing attached yet, and loose segments
+  const all = polys(), count = new Map(); for (const t of all) t.pts.forEach((p, i) => { const k = ekey(p, t.pts[(i + 1) % t.pts.length]); count.set(k, (count.get(k) || 0) + 1); });
+  const out = []; all.forEach((t, ti) => t.pts.forEach((p, i) => { const q = t.pts[(i + 1) % t.pts.length]; if (count.get(ekey(p, q)) === 1) out.push({ ti, a: p, b: q }); }));
+  for (const g of state.segs) if (!count.has(ekey(g[0], g[1]))) out.push({ loose: true, a: g[0], b: g[1] });
+  return out;
+}
+// Hankin's rule for one polygon of any shape. Two lines leave the middle of each side at the contact angle.
+// Lines are joined in pairs, nearest meetings first; a line with no partner runs on until it reaches the far side.
+function hankin(pts, deg) {
+  const n = pts.length, th = deg * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), rays = [], mids = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], L = dist(a, b); if (L < 1e-6) continue;
+    const e = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nx = -e[1], ny = e[0];
+    mids.push(m); rays.push({ edge: i, o: m, d: [c * e[0] + s * nx, c * e[1] + s * ny] }, { edge: i, o: m, d: [-c * e[0] + s * nx, -c * e[1] + s * ny] });
+  }
+  const cand = [];
+  for (let i = 0; i < rays.length; i++) for (let j = i + 1; j < rays.length; j++) {
+    const A = rays[i], B = rays[j]; if (A.edge === B.edge) continue;
+    const den = crs(A.d, B.d); if (Math.abs(den) < 1e-9) continue;
+    const w = sub(B.o, A.o), t = crs(w, B.d) / den, u = crs(w, A.d) / den; if (t <= 1e-6 || u <= 1e-6) continue;
+    const p = [A.o[0] + A.d[0] * t, A.o[1] + A.d[1] * t]; if (!inside(pts, p)) continue;
+    cand.push([t + u, i, j, p]);
+  }
+  cand.sort((x, y) => x[0] - y[0]);
+  const used = new Array(rays.length).fill(false), paths = [];
+  for (const [, i, j, p] of cand) { if (used[i] || used[j]) continue; used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]); }
+  rays.forEach((R, i) => {
+    if (used[i]) return; let best = Infinity;
+    for (let k = 0; k < n; k++) { if (k === R.edge) continue; const a = pts[k], e = sub(pts[(k + 1) % n], a), den = crs(R.d, e); if (Math.abs(den) < 1e-9) continue; const w = sub(a, R.o), t = crs(w, e) / den, u = crs(w, R.d) / den; if (t > 1e-6 && u >= -1e-6 && u <= 1 + 1e-6 && t < best) best = t; }
+    if (best < Infinity) paths.push([R.o, [R.o[0] + R.d[0] * best, R.o[1] + R.d[1] * best]]);
+  });
+  return { mids, paths };
+}
+function exampleTiles() { // a decagon ringed by ten pentagons
+  const dec = { kind: 'p10', pts: SHAPES[5].pts.map(p => p.slice()) }, out = [dec];
+  dec.pts.forEach((p, i) => out.push({ kind: 'p5', pts: placed(SHAPES[2], 0, p, dec.pts[(i + 1) % 10]) }));
+  return out;
+}
+
+// ---------- drawing ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+let segStart = null, segHover = null;
+let view = { cx: 0, cy: 0, s: 60 }, raf = 0, ghost = null, hoverTile = -1, hoverSeg = -1, hoverCorner = null, size = { W: 0, H: 0 };
+const X = p => size.W / 2 + (p[0] - view.cx) * view.s, Y = p => size.H / 2 - (p[1] - view.cy) * view.s;
+const toWorld = (sx, sy) => [view.cx + (sx - size.W / 2) / view.s, view.cy - (sy - size.H / 2) / view.s];
+function fit() {
+  if (!state.tiles.length && !state.segs.length) { view = { cx: 0, cy: 0, s: 70 }; return redraw(); }
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const t of state.tiles.concat(state.segs.map(g => ({ pts: g })))) for (const p of t.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const r = cv.getBoundingClientRect(), s = Math.min((r.width - 150) / Math.max(x1 - x0, 1), (r.height - 110) / Math.max(y1 - y0, 1));
+  view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(14, Math.min(110, s)) }; redraw();
+}
+function draw() {
+  raf = 0;
+  const css = getComputedStyle(document.documentElement), tok = k => css.getPropertyValue(k).trim();
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5), W = r.width, H = r.height; size = { W, H };
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = tok('--paper'); ctx.fillRect(0, 0, W, H);
+  const path = (pts, close) => { pts.forEach((p, k) => k ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); if (close) ctx.closePath(); };
+  const all = polys();
+  if (state.fill) for (const t of all) { ctx.beginPath(); path(t.pts, true); ctx.fillStyle = tok(t.kind === 'free' ? '--tf' : shapeOf(t.kind).tint); ctx.fill(); }
+  if (state.shapes) for (const f of patternFaces(all)) { ctx.beginPath(); path(f.pts, true); ctx.fillStyle = tok('--f' + f.corners % 6); ctx.fill(); }
+  if (state.tilesOn) { ctx.strokeStyle = tok('--frame'); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); for (const t of all) path(t.pts, true); for (const g of state.segs) path(g); ctx.stroke(); ctx.setLineDash([]); }
+  const H2 = all.map(t => hankin(t.pts, state.angle));
+  if (state.pattern) { ctx.strokeStyle = tok('--line'); ctx.lineWidth = state.weight; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); for (const h of H2) for (const p of h.paths) path(p); ctx.stroke(); }
+  if (state.mids) { ctx.fillStyle = tok('--dot'); for (const h of H2) for (const m of h.mids) { ctx.beginPath(); ctx.arc(X(m), Y(m), 3, 0, TAU); ctx.fill(); } }
+  if (hoverTile >= 0 && state.tiles[hoverTile]) { ctx.beginPath(); path(state.tiles[hoverTile].pts, true); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
+  if (hoverSeg >= 0 && state.segs[hoverSeg]) { ctx.beginPath(); path(state.segs[hoverSeg]); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
+  if (state.tool === 'seg' && segStart) {
+    ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 2; if (segHover) { ctx.beginPath(); path([segStart, segHover]); ctx.stroke(); }
+  }
+  if (state.tool === 'reshape' || state.tool === 'seg' || state.tool === 'center') {
+    ctx.fillStyle = tok('--paper'); ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 1.6;
+    for (const r of refsAll()) { const p = r[0][r[1]]; ctx.beginPath(); ctx.arc(X(p), Y(p), 4, 0, TAU); ctx.fill(); ctx.stroke(); }
+    if (state.tool === 'seg') for (const p of [segStart, segHover]) if (p) { ctx.beginPath(); ctx.arc(X(p), Y(p), 6, 0, TAU); ctx.fillStyle = tok('--accent'); ctx.fill(); }
+    if (hoverCorner) { ctx.beginPath(); ctx.arc(X(hoverCorner), Y(hoverCorner), 7, 0, TAU); ctx.fillStyle = tok('--accent'); ctx.fill(); }
+  }
+  if (state.center) { // where the Workbench's center point will be
+    const x = X(state.center), y = Y(state.center); ctx.strokeStyle = tok('--paper'); ctx.lineWidth = 5; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU); ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y); ctx.moveTo(x, y - 13); ctx.lineTo(x, y + 13); ctx.stroke(); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 2; }
+  }
+  if (ghost) {
+    ctx.beginPath(); path(ghost.pts, true); ctx.globalAlpha = 0.28; ctx.fillStyle = tok(ghost.ok ? '--accent' : '--danger'); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = tok(ghost.ok ? '--accent' : '--danger'); ctx.lineWidth = 2; ctx.stroke();
+    if (ghost.edge) { ctx.beginPath(); path([ghost.edge.a, ghost.edge.b]); ctx.strokeStyle = tok('--open'); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke(); }
+  }
+  const n = all.length; $('counts').innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'polygon' : 'polygons');
+}
+const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
+
+// ---------- attaching and removing ----------
+function edgeNear(sx, sy, R) { let best = null, bd = R; for (const e of openEdges()) { const d = segDist([sx, sy], [X(e.a), Y(e.a)], [X(e.b), Y(e.b)]); if (d < bd) { bd = d; best = e; } } return best; }
+// every corner on the board: [array holding it, index, ...the corners it is joined to]
+function refsAll() { const r = []; for (const t of state.tiles) t.pts.forEach((p, i) => r.push([t.pts, i, t.pts[(i + t.pts.length - 1) % t.pts.length], t.pts[(i + 1) % t.pts.length]])); for (const g of state.segs) r.push([g, 0, g[1]], [g, 1, g[0]]); return r; }
+// the corner under the pointer, with every corner that sits on the same spot (they move together)
+function cornerNear(sx, sy, R) {
+  const all = refsAll(); let best = null, bd = R; for (const r of all) { const p = r[0][r[1]], d = Math.hypot(X(p) - sx, Y(p) - sy); if (d < bd) { bd = d; best = p; } }
+  if (!best) return null; const o = best.slice(), refs = all.filter(r => dist(r[0][r[1]], o) < 2e-3), lines = [];
+  for (const r of refs) for (const q of r.slice(2)) { const L = dist(q, o); if (L > 1e-3) lines.push([q.slice(), [(o[0] - q[0]) / L, (o[1] - q[1]) / L]]); }
+  return { o, refs, lines, center: !!state.center && dist(state.center, o) < 2e-3 };
+}
+const snapPoint = (sx, sy, R) => { const c = cornerNear(sx, sy, R); return c ? c.o : toWorld(sx, sy); };
+function segNear(sx, sy, R) { let best = -1, bd = R; state.segs.forEach((g, i) => { const d = segDist([sx, sy], [X(g[0]), Y(g[0])], [X(g[1]), Y(g[1])]); if (d < bd) { bd = d; best = i; } }); return best; }
+function addSeg(a, b) {
+  if (dist(a, b) < 0.02) return;
+  const edges = state.segs.slice(); for (const t of state.tiles) t.pts.forEach((p, i) => edges.push([p, t.pts[(i + 1) % t.pts.length]]));
+  const k = ekey(a, b), r = sub(b, a);
+  for (const [p, q] of edges) {
+    if (ekey(p, q) === k) return say('There is already a side there.');
+    const e = sub(q, p), den = crs(r, e); if (Math.abs(den) < 1e-9) continue;
+    const w = sub(p, a), t = crs(w, e) / den, u = crs(w, r) / den; if (t > 1e-3 && t < 1 - 1e-3 && u > 1e-3 && u < 1 - 1e-3) return say('That segment would cross another side.');
+  }
+  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (state.tiles.some(t => wellInside(t.pts, m))) return say('That segment would run through a polygon.');
+  pushUndo(); state.segs.push([a.slice(), b.slice()]); sync();
+}
+function moveCorner(c, sx, sy) {
+  let w = toWorld(sx, sy), snapped = false;
+  // land exactly on another corner when close, so polygons can be joined up
+  let bd = 10 / view.s; for (const r of refsAll()) { if (c.refs.some(x => x[0] === r[0] && x[1] === r[1])) continue; const p = r[0][r[1]], d = dist(p, w); if (d < bd) { bd = d; w = p.slice(); snapped = true; } }
+  // otherwise stay in line with a side when close to it, so that side just gets longer or shorter
+  if (!snapped) { let ld = 7 / view.s, hit = null; for (const [q, d] of c.lines) { const t = (w[0] - q[0]) * d[0] + (w[1] - q[1]) * d[1]; if (t < 0.05) continue; const pr = [q[0] + d[0] * t, q[1] + d[1] * t], dd = dist(pr, w); if (dd < ld) { ld = dd; hit = pr; } } if (hit) w = hit; }
+  for (const r of c.refs) r[0][r[1]] = w.slice(); hoverCorner = w; if (c.center) state.center = w.slice();
+}
+function tileAt(sx, sy) { const w = toWorld(sx, sy); for (let i = state.tiles.length - 1; i >= 0; i--) if (inside(state.tiles[i].pts, w)) return i; return -1; }
+function proposal(sx, sy, R) { // what attaching here would add
+  const sh = shapeOf(state.shape);
+  if (!state.tiles.length && !state.segs.length) { const w = toWorld(sx, sy); return { pts: sh.pts.map(p => [p[0] + w[0], p[1] + w[1]]), ok: true, edge: null }; }
+  let e = edgeNear(sx, sy, R); if (!e) return null;
+  if (e.loose && crs(sub(e.b, e.a), sub(toWorld(sx, sy), e.a)) > 0) e = { a: e.b, b: e.a }; // a loose segment takes the shape on the pointer's side
+  const pts = weld(placed(sh, state.turn, e.a, e.b));
+  return { pts, edge: e, ok: !polys().some(t => overlap(pts, t.pts)) };
+}
+let toastT = 0; function say(msg) { $('hint').textContent = msg; clearTimeout(toastT); toastT = setTimeout(setHint, 5000); }
+function attach(sx, sy, R) {
+  const g = proposal(sx, sy, R);
+  if (!g) return say('Click on an open side of a polygon to attach the shape there.');
+  if (!g.ok) return say('That shape doesn’t fit there. Try turning it, or pick another shape.');
+  pushUndo(); state.tiles.push({ kind: state.shape, pts: g.pts }); ghost = null; sync();
+  if (g.pts.some(p => X(p) < 20 || X(p) > size.W - 20 || Y(p) < 20 || Y(p) > size.H - 20)) fit();
+}
+// pointer: a drag moves the board, a click or tap acts; two fingers zoom
+const ptrs = new Map(); let gesture = null;
+cv.addEventListener('pointerdown', e => {
+  if (e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+  const grab = state.tool === 'reshape' && ptrs.size === 1 ? cornerNear(e.offsetX, e.offsetY, e.pointerType === 'mouse' ? 12 : 24) : null;
+  if (grab) { gesture = { corner: grab, x: e.offsetX, y: e.offsetY, moved: false }; hoverCorner = grab.o; redraw(); }
+  else if (ptrs.size === 1) gesture = { x: e.offsetX, y: e.offsetY, cx: view.cx, cy: view.cy, moved: false, type: e.pointerType };
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { pinch: dist(a, b), s: view.s, moved: true }; ghost = null; }
+});
+cv.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
+  if (gesture && gesture.pinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()]; view.s = Math.max(10, Math.min(220, gesture.s * dist(a, b) / gesture.pinch)); return redraw(); }
+  if (gesture && gesture.corner && ptrs.size === 1) {
+    if (!gesture.moved && Math.hypot(e.offsetX - gesture.x, e.offsetY - gesture.y) > 3) { gesture.moved = true; pushUndo(); }
+    if (gesture.moved) { moveCorner(gesture.corner, e.offsetX, e.offsetY); redraw(); }
+    return;
+  }
+  if (gesture && !gesture.pinch && ptrs.size === 1) {
+    const dx = e.offsetX - gesture.x, dy = e.offsetY - gesture.y;
+    if (!gesture.moved && Math.hypot(dx, dy) > 6) { gesture.moved = true; ghost = null; hoverTile = -1; cv.style.cursor = 'grabbing'; }
+    if (gesture.moved) { view.cx = gesture.cx - dx / view.s; view.cy = gesture.cy + dy / view.s; redraw(); }
+    return;
+  }
+  if (e.pointerType !== 'mouse') return;
+  if (state.tool === 'center') return;
+  if (state.tool === 'seg') { segHover = snapPoint(e.offsetX, e.offsetY, 12); return redraw(); }
+  if (state.tool === 'reshape') { const c = cornerNear(e.offsetX, e.offsetY, 12); hoverCorner = c ? c.o : null; cv.style.cursor = c ? 'grab' : 'default'; return redraw(); }
+  if (state.tool === 'add') { ghost = proposal(e.offsetX, e.offsetY, 16); hoverTile = -1; } else { ghost = null; hoverSeg = segNear(e.offsetX, e.offsetY, 8); hoverTile = hoverSeg >= 0 ? -1 : tileAt(e.offsetX, e.offsetY); }
+  redraw();
+});
+function up(e) {
+  const g = gesture; ptrs.delete(e.pointerId); if (ptrs.size) return; gesture = null; setCursor();
+  if (g && g.corner) { if (e.pointerType !== 'mouse') hoverCorner = null; if (g.moved) sync(); else redraw(); return; }
+  if (!g || g.moved || e.type === 'pointercancel') return;
+  if (state.tool === 'reshape') return;
+  if (state.tool === 'add') attach(g.x, g.y, g.type === 'mouse' ? 16 : 26);
+  else if (state.tool === 'center') { // a corner if one is close, else the middle of the polygon under the pointer, else the spot itself
+    const c = cornerNear(g.x, g.y, g.type === 'mouse' ? 12 : 24), w = toWorld(g.x, g.y), t = c ? null : polys().find(t => inside(t.pts, w));
+    state.center = c ? c.o : t ? center(t.pts) : w; sync(); say(c ? 'Center set on that corner.' : t ? 'Center set at the middle of that polygon.' : 'Center set there.');
+  }
+  else if (state.tool === 'seg') {
+    const pt = snapPoint(g.x, g.y, g.type === 'mouse' ? 12 : 24);
+    if (!segStart) { segStart = pt; segHover = null; setHint(); redraw(); } else { const a = segStart; segStart = null; segHover = null; setHint(); addSeg(a, pt); redraw(); }
+  } else {
+    const k = segNear(g.x, g.y, g.type === 'mouse' ? 8 : 16), i = k >= 0 ? -1 : tileAt(g.x, g.y);
+    if (k >= 0) { pushUndo(); state.segs.splice(k, 1); hoverSeg = -1; sync(); } else if (i >= 0) { pushUndo(); state.tiles.splice(i, 1); hoverTile = -1; sync(); }
+  }
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', () => { if (gesture) return; if (ghost || hoverTile >= 0 || hoverSeg >= 0 || hoverCorner || segHover) { ghost = null; hoverTile = hoverSeg = -1; hoverCorner = segHover = null; redraw(); } });
+cv.addEventListener('wheel', e => { e.preventDefault(); const w = toWorld(e.offsetX, e.offsetY), k = Math.exp(-e.deltaY * 0.0015), s = Math.max(10, Math.min(220, view.s * k)); view.cx = w[0] - (e.offsetX - size.W / 2) / s; view.cy = w[1] + (e.offsetY - size.H / 2) / s; view.s = s; redraw(); }, { passive: false });
+const setCursor = () => { cv.style.cursor = state.tool === 'remove' ? 'pointer' : state.tool === 'reshape' ? 'default' : 'crosshair'; if (state.tool === 'seg') cv.style.cursor = 'crosshair'; };
+
+// ---------- controls ----------
+function setHint() {
+  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to put the center at its middle, or click a corner. This is where O will be in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment. Then click where it ends.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put down the first polygon.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
+}
+function sync() {
+  for (const b of $('tray').children) b.setAttribute('aria-pressed', String(b.dataset.id === state.shape));
+  for (const b of $('quick').children) b.setAttribute('aria-pressed', String(+b.dataset.a === state.angle));
+  $('toolAdd').setAttribute('aria-pressed', String(state.tool === 'add')); $('toolRemove').setAttribute('aria-pressed', String(state.tool === 'remove')); $('toolShape').setAttribute('aria-pressed', String(state.tool === 'reshape')); $('toolSeg').setAttribute('aria-pressed', String(state.tool === 'seg')); $('toolCenter').setAttribute('aria-pressed', String(state.tool === 'center'));
+  if (state.tool !== 'seg') segStart = segHover = null; if (state.tool !== 'remove') hoverSeg = -1;
+  $('angle').value = state.angle; $('angleOut').textContent = (Math.round(state.angle * 10) / 10) + '°'; $('weight').value = state.weight;
+  $('showTiles').checked = state.tilesOn; $('showMids').checked = state.mids; $('showFill').checked = state.fill; $('showPattern').checked = state.pattern; $('showShapes').checked = state.shapes;
+  $('undo').disabled = !undoStack.length; $('clear').disabled = !state.tiles.length && !state.segs.length;
+  const sh = shapeOf(state.shape); $('turn').disabled = sh.turns < 2;
+  $('turnNote').textContent = sh.turns < 2 ? 'This shape is the same whichever side it attaches by.' : 'This shape can attach ' + sh.turns + ' ways. Now using way ' + (state.turn % sh.turns + 1) + '.';
+  setCursor(); setHint(); remember(); redraw();
+}
+for (const s of SHAPES) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of s.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+  const k = 26 / Math.max(x1 - x0, y1 - y0), pts = s.pts.map(p => (15 + (p[0] - (x0 + x1) / 2) * k).toFixed(1) + ',' + (15 - (p[1] - (y0 + y1) / 2) * k).toFixed(1)).join(' ');
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; b.title = s.name;
+  b.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><polygon points="' + pts + '"/></svg><span>' + s.name + '</span>';
+  b.onclick = () => { state.shape = s.id; state.turn = 0; state.tool = 'add'; sync(); }; $('tray').appendChild(b);
+}
+for (const a of QUICK) { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a; b.textContent = a + '°'; b.onclick = () => { state.angle = a; sync(); }; $('quick').appendChild(b); }
+$('turn').onclick = () => { const sh = shapeOf(state.shape); state.turn = (state.turn + 1) % sh.turns; sync(); };
+$('toolAdd').onclick = () => { state.tool = 'add'; hoverTile = -1; hoverCorner = null; sync(); };
+$('toolRemove').onclick = () => { state.tool = 'remove'; ghost = null; hoverCorner = null; sync(); };
+$('toolCenter').onclick = () => { state.tool = state.tool === 'center' ? 'add' : 'center'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
+$('toolSeg').onclick = () => { state.tool = 'seg'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
+$('toolShape').onclick = () => { state.tool = 'reshape'; ghost = null; hoverTile = -1; sync(); };
+$('angle').oninput = e => { state.angle = +e.target.value; sync(); };
+$('weight').oninput = e => { state.weight = +e.target.value; sync(); };
+for (const [id, key] of [['showTiles', 'tilesOn'], ['showMids', 'mids'], ['showFill', 'fill'], ['showPattern', 'pattern'], ['showShapes', 'shapes']]) $(id).onchange = e => { state[key] = e.target.checked; sync(); };
+$('undo').onclick = () => { if (undoStack.length) { const u = JSON.parse(undoStack.pop()); state.tiles = u.tiles; state.segs = u.segs; segStart = null; sync(); } };
+$('clear').onclick = () => { pushUndo(); state.tiles = []; state.segs = []; state.center = null; sync(); fit(); };
+$('sample').onclick = () => { pushUndo(); state.tiles = exampleTiles(); state.segs = []; state.center = null; sync(); fit(); };
+$('zin').onclick = () => { view.s = Math.min(220, view.s * 1.25); redraw(); };
+$('zout').onclick = () => { view.s = Math.max(10, view.s / 1.25); redraw(); };
+$('zfit').onclick = fit;
+$('send').onclick = sendToWorkbench;
+$('openWb').href = WB; $('wbHome').href = WB;
+for (const ev of ['pointerdown', 'focus', 'mouseenter', 'keydown']) $('openWb').addEventListener(ev, () => { $('openWb').href = workbenchLink(); });
+window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z') && !/TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('undo').click(); return; }
+  if (e.key === 'Escape' && segStart) { segStart = segHover = null; setHint(); redraw(); }
+  if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) $('turn').click(); });
+new ResizeObserver(redraw).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (!restored) state.tiles = exampleTiles();
+sync(); requestAnimationFrame(fit);
+</script>
+<!-- Cloudflare Web Analytics: one counter per address the site is served from -->
+<script>(function(){var h=location.hostname,t=(h.slice(-10)==='.github.io'||/(^|\.)aprilalbertine\.com$/.test(h))?'50d9bc3e88c848a8b19e14a31a857494':'3637d60a989c4f0a93092fe9082bd4fa';var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:t}));document.body.appendChild(s);})();</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
