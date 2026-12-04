@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="generator" content="girih-workbench v135">
+<meta name="generator" content="girih-workbench v136">
 <meta name="author" content="April Albertine">
 <meta name="theme-color" content="#0f4a48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -11,15 +11,15 @@
 <meta name="copyright" content="© 2026 April Albertine">
 <meta name="description" content="Design Islamic geometric patterns step by step, by compass and straightedge.">
 <title>Girih Workbench</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: drafting table — tool rail | canvas | instrument panel; on phones the canvas stacks above tools and panel */
 :root {
   --bg: #e9eeec; --panel: #ffffff; --ink: #14221f; --muted: #556863; --rule: #d1dbd7;
   --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f1f5f3; --warn: #a3501a; --warn-bg: #fbeee4;
   --brand: #0f4a48; --brand-deep: #0a3837; --brand-ink: #f4efe2; --brand-muted: #b9d1cc; --gold: #e0ac4a;
-  --display: "Reem Kufi", "Figtree", system-ui, sans-serif;
-  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "DM Sans", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -144,7 +144,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .card #toolTitle { display: none; }
 .newcard { border-style: dashed; }
 .newcard.idle { border-color: var(--rule); box-shadow: none; }
-.ver { font-family: 'Figtree', sans-serif; font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: .02em; vertical-align: middle; }
+.ver { font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: .02em; vertical-align: middle; }
 .list li.has-thumb { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: start; }
 .list li.has-thumb .thumb { grid-row: 1 / span 3; }
 .list li.has-thumb > .row { justify-content: flex-start; }
@@ -271,7 +271,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v135</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v136</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -1124,7 +1124,7 @@ function stepPic(id, px) {
     x.beginPath(); x.arc(q[0], q[1], 2.4 * k, 0, TAU); x.fillStyle = '#111'; x.fill();
     // the letter, up and to the right, kept inside the picture
     const fs = Math.round(13 * k + 2), tx = Math.min(px - fs, q[0] + 9 * k + 3), ty = Math.max(fs, q[1] - 9 * k - 2);
-    x.font = `700 ${fs}px Figtree, system-ui, sans-serif`; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+    x.font = `700 ${fs}px DM Sans, system-ui, sans-serif`; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
     x.lineWidth = 3.5; x.strokeStyle = '#ffffff'; x.strokeText(L, tx, ty); x.fillStyle = col; x.fillText(L, tx, ty);
   });
   const url = c.toDataURL('image/png'); picCache.set(key, url); return url;
