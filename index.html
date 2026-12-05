@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="generator" content="girih-workbench v136">
+<meta name="generator" content="girih-workbench v137">
 <meta name="author" content="April Albertine">
 <meta name="theme-color" content="#0f4a48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -51,12 +51,35 @@ button { cursor: pointer; }
 .top :focus-visible { outline-color: var(--gold); }
 .brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1 1 260px; }
 h1 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; letter-spacing: .01em; white-space: nowrap; }
-#dname { border: 1px solid transparent; background: transparent; padding: 4px 6px; border-radius: 4px; min-width: 0; flex: 1; max-width: 320px; font-size: 14px; }
+#dname { border: 1px solid transparent; background: transparent; padding: 4px 6px; border-radius: 4px; min-width: 9em; flex: 1; max-width: 320px; font-size: 14px; }
 #dname:hover, #dname:focus { border-color: var(--rule); background: var(--panel); }
 .top-actions { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; }
 .grp-file, .grp-this { display: flex; gap: 6px; flex-wrap: wrap; }
 .top-sep { width: 1px; align-self: stretch; min-height: 28px; background: var(--rule); margin: 0 6px; }
-a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+/* mid widths: the title row on its own, then design links on the left and editing buttons on the right */
+@media (max-width: 1250px) and (min-width: 641px) {
+  .top-actions { flex: 1 1 100%; justify-content: space-between; }
+  .top-sep { display: none; }
+  .grp-file .btn { padding-inline: 9px; }
+}
+/* phones: title row, then the design name, then the design links, then the editing buttons as an even grid */
+@media (max-width: 640px) {
+  .top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px 12px; }
+  .brand { flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .top .mark { width: 22px; height: 22px; }
+  h1 { font-size: 19px; }
+  #dname { flex: 1 1 100%; max-width: none; font-size: 16px; padding: 5px 6px; margin-left: -6px; border-color: rgba(255,255,255,.18); }
+  .top-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .top-sep { display: none; }
+  .grp-file { flex-wrap: nowrap; gap: 0; justify-content: space-between; margin-inline: -7px; }
+  .grp-file .btn { padding: 4px 7px; min-height: 32px; white-space: nowrap; }
+  .grp-this { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .grp-this .btn { grid-column: span 3; }
+  .grp-this #exportBtn, .grp-this #saveAsBtn, .grp-this #saveBtn { grid-column: span 4; }
+  .grp-this .btn { padding: 6px 4px; min-height: 38px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 360px) { .grp-file .btn, .grp-this .btn { font-size: 13px; } }
+}
+a.btn { text-decoration: none; display: inline-flex; align-items: center; box-sizing: border-box; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn.ghost:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
 .btn { appearance: none; border: 1px solid var(--rule); background: var(--panel); border-radius: 6px; padding: 7px 12px; font-weight: 500; min-height: 36px; }
@@ -271,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v136</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v137</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
