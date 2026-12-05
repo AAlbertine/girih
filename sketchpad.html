@@ -17,7 +17,7 @@
   --bg: #eef2f0; --panel: #ffffff; --ink: #14221f; --muted: #556863; --rule: #cfdad6;
   --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f1f5f3; --danger: #a8402a;
   --paper: #fbfcfb; --line: #14221f; --frame: #6f8681; --dot: #c8682c; --open: #c8682c;
-  --t3: #f3dfa6; --t4: #f1c3ad; --t5: #b9dcd4; --t6: #bcd0ee; --t8: #dccbe9; --t10: #c9e2b4; --t12: #f2c9d8; --tr: #f0d2b8; --tb: #cfd6dc; --tl: #d5d2ee; --tf: #e3e6e2;
+  --t3: #f3dfa6; --t4: #f1c3ad; --t5: #b9dcd4; --t6: #bcd0ee; --t8: #dccbe9; --t10: #c9e2b4; --t12: #f2c9d8; --tr: #f0d2b8; --tb: #cfd6dc; --tl: #d5d2ee; --tn: #ead9b0; --tf: #e3e6e2;
   --f0: #2f8f86; --f1: #e0ac4a; --f2: #c8682c; --f3: #4a78b8; --f4: #8a5aa0; --f5: #e9d7ab;
   --display: "DM Sans", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -26,12 +26,12 @@
   --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
   --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --danger: #f0a08a;
   --paper: #0c2423; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
-  --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tf: #1d3b39; color-scheme: dark } }
+  --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tn: #4d4122; --tf: #1d3b39; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
   --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --danger: #f0a08a;
   --paper: #0c2423; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
-  --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tf: #1d3b39; color-scheme: dark }
+  --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tn: #4d4122; --tf: #1d3b39; color-scheme: dark }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px; }
@@ -169,7 +169,8 @@ const SHAPES = [
   { id: 'p8', name: 'Octagon', tint: '--t8', pts: regular(8), turns: 1 },
   { id: 'p10', name: 'Decagon', tint: '--t10', pts: regular(10), turns: 1 },
   { id: 'p12', name: '12-gon', tint: '--t12', pts: regular(12), turns: 1 },
-  { id: 'rh', name: 'Rhombus', tint: '--tr', pts: walk([72, 108, 72, 108]), turns: 2 },
+  { id: 'rh', name: 'Wide rhombus', tint: '--tr', pts: walk([72, 108, 72, 108]), turns: 2 },
+  { id: 'thin', name: 'Thin rhombus', tint: '--tn', pts: walk([36, 144, 36, 144]), turns: 2 },
   { id: 'bow', name: 'Bowtie', tint: '--tb', pts: walk([72, 72, 216, 72, 72, 216]), turns: 3 },
   { id: 'long', name: 'Long hexagon', tint: '--tl', pts: walk([72, 144, 144, 72, 144, 144]), turns: 3 },
 ];
@@ -318,6 +319,12 @@ function hankin(pts, deg) {
   }
   cand.sort((x, y) => x[0] - y[0]);
   const used = new Array(rays.length).fill(false), paths = [];
+  const joined = new Set(); // two sides are joined at most once, so a narrow shape's second pair of lines runs on instead of closing a loop
+  for (const [, i, j, p] of cand) {
+    if (used[i] || used[j]) continue; const k = Math.min(rays[i].edge, rays[j].edge) + ':' + Math.max(rays[i].edge, rays[j].edge); if (joined.has(k)) continue;
+    joined.add(k); used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]);
+  }
+  // a line that found no other partner may still join the same neighbour a second time, rather than shooting across the shape
   for (const [, i, j, p] of cand) { if (used[i] || used[j]) continue; used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]); }
   rays.forEach((R, i) => {
     if (used[i]) return; let best = Infinity;
