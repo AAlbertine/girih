@@ -37,6 +37,7 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px; }
 .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
 header h1 { font: 600 26px/1.15 var(--display); margin: 0; text-wrap: balance; }
+.ver { font: 500 13px/1 var(--body); color: var(--muted); letter-spacing: .02em; vertical-align: middle; margin-left: 4px; }
 header p { margin: 4px 0 0; color: var(--muted); max-width: 66ch; }
 .board { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 860px) { .board { grid-template-columns: minmax(0, 1fr); } }
@@ -97,7 +98,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad</h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v24</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
