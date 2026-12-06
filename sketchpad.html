@@ -365,7 +365,7 @@ function exampleTiles() { // a decagon ringed by ten pentagons
 
 // ---------- drawing ----------
 const cv = $('cv'), ctx = cv.getContext('2d');
-let segStart = null, segHover = null, pullPreview = null;
+let segStart = null, segHover = null, pullPreview = null, pullHover = null;
 let view = { cx: 0, cy: 0, s: 60 }, raf = 0, ghost = null, hoverTile = -1, hoverSeg = -1, hoverCorner = null, size = { W: 0, H: 0 };
 const X = p => size.W / 2 + (p[0] - view.cx) * view.s, Y = p => size.H / 2 - (p[1] - view.cy) * view.s;
 const toWorld = (sx, sy) => [view.cx + (sx - size.W / 2) / view.s, view.cy - (sy - size.H / 2) / view.s];
@@ -390,8 +390,9 @@ function draw() {
   if (state.pattern) { ctx.strokeStyle = tok('--line'); ctx.lineWidth = state.weight; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); for (const h of H2) for (const p of h.paths) path(p); ctx.stroke(); }
   if (state.mids) { ctx.fillStyle = tok('--dot'); for (const h of H2) for (const m of h.mids) { ctx.beginPath(); ctx.arc(X(m), Y(m), 3, 0, TAU); ctx.fill(); } }
   if (hoverTile >= 0 && state.tiles[hoverTile]) { ctx.beginPath(); path(state.tiles[hoverTile].pts, true); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
-  if (pullPreview) { ctx.beginPath(); path([pullPreview.a, pullPreview.b]); ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
-    for (const p of [pullPreview.a, pullPreview.b]) { ctx.beginPath(); ctx.arc(X(p), Y(p), 4, 0, TAU); ctx.fillStyle = tok('--accent'); ctx.fill(); } }
+  if (pullHover && !pullPreview) { ctx.beginPath(); path([pullHover.a, pullHover.b]); ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke(); }
+  if (pullPreview) { const col = tok(pullPreview.blocked ? '--danger' : '--accent'); ctx.beginPath(); path([pullPreview.a, pullPreview.b]); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
+    for (const p of [pullPreview.a, pullPreview.b]) { ctx.beginPath(); ctx.arc(X(p), Y(p), 4, 0, TAU); ctx.fillStyle = col; ctx.fill(); } }
   if (hoverSeg >= 0 && state.segs[hoverSeg]) { ctx.beginPath(); path(state.segs[hoverSeg]); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
   if (state.tool === 'seg' && segStart) {
     ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 2; if (segHover) { ctx.beginPath(); path([segStart, segHover]); ctx.stroke(); }
@@ -472,6 +473,12 @@ function addSeg(a, b) {
   sync(); if (state.sym > 1) say((added + 1) + ' segments placed around the center' + (skipped ? '; ' + skipped + ' didn’t fit.' : '.'));
 }
 const snapTo = p => { for (const r of refsAll()) { const q = r[0][r[1]]; if (near(p, q)) return q.slice(); } return p; };
+// a line to pull a copy from: anywhere along it except right at its ends, which are left for starting a segment at a corner
+function pullable(sx, sy, mouse) {
+  const L = lineNear(sx, sy, mouse ? 10 : 18); if (!L) return null;
+  const A = [X(L.a), Y(L.a)], B = [X(L.b), Y(L.b)], d = sub(B, A), len2 = d[0] * d[0] + d[1] * d[1], t = ((sx - A[0]) * d[0] + (sy - A[1]) * d[1]) / len2, endPx = Math.sqrt(len2) * Math.min(t, 1 - t);
+  return endPx > (mouse ? 8 : 14) ? L : null;
+}
 // any segment or polygon side under the pointer
 function lineNear(sx, sy, R) {
   let best = null, bd = R; const look = (a, b) => { const d = segDist([sx, sy], [X(a), Y(a)], [X(b), Y(b)]); if (d < bd) { bd = d; best = { a, b }; } };
@@ -483,7 +490,17 @@ function pulled(L, x0, y0, x1, y1) {
   const d = sub(L.b, L.a), len = Math.hypot(d[0], d[1]), nrm = [-d[1] / len, d[0] / len], w0 = toWorld(x0, y0), w1 = toWorld(x1, y1);
   let off = (w1[0] - w0[0]) * nrm[0] + (w1[1] - w0[1]) * nrm[1], snapped = false, bd = 10 / view.s;
   for (const r of refsAll()) { const p = r[0][r[1]], o = (p[0] - L.a[0]) * nrm[0] + (p[1] - L.a[1]) * nrm[1]; if (Math.abs(o) > 1e-3 && Math.abs(o - off) < bd) { bd = Math.abs(o - off); off = o; snapped = true; } }
-  return { a: [L.a[0] + nrm[0] * off, L.a[1] + nrm[1] * off], b: [L.b[0] + nrm[0] * off, L.b[1] + nrm[1] * off], off: Math.abs(off), snapped };
+  let a = [L.a[0] + nrm[0] * off, L.a[1] + nrm[1] * off], b = [L.b[0] + nrm[0] * off, L.b[1] + nrm[1] * off];
+  // stretch or trim the copy so it runs from the nearest line on one side to the nearest on the other (up to two lengths further out)
+  const r = sub(b, a); let lo = -Infinity, hi = Infinity;
+  for (const [p, q] of state.segs.concat(...state.tiles.map(t => t.pts.map((p, i) => [p, t.pts[(i + 1) % t.pts.length]])))) {
+    const e = sub(q, p), den = crs(r, e); if (Math.abs(den) < 1e-9) continue; const w = sub(p, a), t = crs(w, e) / den, u = crs(w, r) / den;
+    if (u < -1e-6 || u > 1 + 1e-6) continue; if (t < 0.5) lo = Math.max(lo, t); else hi = Math.min(hi, t);
+  }
+  if (lo < -2) lo = 0; if (hi > 3) hi = 1;
+  const at = t => [a[0] + r[0] * t, a[1] + r[1] * t], snapEnd = p => { for (const x of refsAll()) { const c = x[0][x[1]]; if (dist(c, p) * view.s < 10) return c.slice(); } return p; };
+  const A2 = snapEnd(at(lo)), B2 = snapEnd(at(hi)); a = A2; b = B2;
+  return { a, b, off: Math.abs(off), snapped, trimmed: lo > 0 || hi < 1, blocked: segBlocked(a, b) };
 }
 function segBlocked(a, b) { // would this segment cross a side or run through a polygon?
   const r = sub(b, a); if (dist(a, b) < 0.02) return true;
@@ -529,7 +546,7 @@ cv.addEventListener('pointerdown', e => {
   if (e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
   const grab = state.tool === 'reshape' && ptrs.size === 1 ? cornerNear(e.offsetX, e.offsetY, e.pointerType === 'mouse' ? 12 : 24) : null;
-  const line = state.tool === 'seg' && !segStart && ptrs.size === 1 && !cornerNear(e.offsetX, e.offsetY, e.pointerType === 'mouse' ? 12 : 24) ? lineNear(e.offsetX, e.offsetY, e.pointerType === 'mouse' ? 8 : 16) : null;
+  const line = state.tool === 'seg' && ptrs.size === 1 ? pullable(e.offsetX, e.offsetY, e.pointerType === 'mouse') : null;
   if (grab) { gesture = { corner: grab, x: e.offsetX, y: e.offsetY, moved: false }; hoverCorner = grab.o; redraw(); }
   else if (line) gesture = { pull: line, x: e.offsetX, y: e.offsetY, moved: false, type: e.pointerType };
   else if (ptrs.size === 1) gesture = { x: e.offsetX, y: e.offsetY, cx: view.cx, cy: view.cy, moved: false, type: e.pointerType };
@@ -539,7 +556,7 @@ cv.addEventListener('pointermove', e => {
   if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (gesture && gesture.pinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()]; view.s = Math.max(10, Math.min(220, gesture.s * dist(a, b) / gesture.pinch)); return redraw(); }
   if (gesture && gesture.pull && ptrs.size === 1) {
-    if (!gesture.moved && Math.hypot(e.offsetX - gesture.x, e.offsetY - gesture.y) > 5) gesture.moved = true;
+    if (!gesture.moved && Math.hypot(e.offsetX - gesture.x, e.offsetY - gesture.y) > 5) { gesture.moved = true; segStart = segHover = null; pullHover = null; }
     if (gesture.moved) { pullPreview = pulled(gesture.pull, gesture.x, gesture.y, e.offsetX, e.offsetY); redraw(); }
     return;
   }
@@ -556,14 +573,14 @@ cv.addEventListener('pointermove', e => {
   }
   if (e.pointerType !== 'mouse') return;
   if (state.tool === 'center') return;
-  if (state.tool === 'seg') { segHover = snapPoint(e.offsetX, e.offsetY, 12); return redraw(); }
+  if (state.tool === 'seg') { pullHover = segStart ? null : pullable(e.offsetX, e.offsetY, true); segHover = pullHover ? null : snapPoint(e.offsetX, e.offsetY, 12); cv.style.cursor = pullHover ? 'grab' : 'crosshair'; return redraw(); }
   if (state.tool === 'reshape') { const c = cornerNear(e.offsetX, e.offsetY, 12); hoverCorner = c ? c.o : null; cv.style.cursor = c ? 'grab' : 'default'; return redraw(); }
   if (state.tool === 'add') { ghost = proposal(e.offsetX, e.offsetY, 16); hoverTile = -1; } else { ghost = null; hoverSeg = segNear(e.offsetX, e.offsetY, 8); hoverTile = hoverSeg >= 0 ? -1 : tileAt(e.offsetX, e.offsetY); }
   redraw();
 });
 function up(e) {
   const g = gesture; ptrs.delete(e.pointerId); if (ptrs.size) return; gesture = null; setCursor();
-  if (g && g.pull && g.moved) { const c = pullPreview; pullPreview = null; if (c && c.off > 1e-3 && e.type !== 'pointercancel') addSeg(snapTo(c.a), snapTo(c.b)); else redraw(); return; }
+  if (g && g.pull && g.moved) { const c = pullPreview; pullPreview = null; if (c && c.off > 1e-3 && e.type !== 'pointercancel') { if (c.blocked) say('That copy would cross a side or run through a polygon. Pull it to a clear spot.'); else addSeg(snapTo(c.a), snapTo(c.b)); } redraw(); return; }
   if (g && g.corner) { if (e.pointerType !== 'mouse') hoverCorner = null; if (g.moved) sync(); else redraw(); return; }
   if (!g || g.moved || e.type === 'pointercancel') return;
   if (state.tool === 'reshape') return;
@@ -584,13 +601,13 @@ function up(e) {
   }
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('pointerleave', () => { if (gesture) return; if (ghost || hoverTile >= 0 || hoverSeg >= 0 || hoverCorner || segHover) { ghost = null; hoverTile = hoverSeg = -1; hoverCorner = segHover = null; redraw(); } });
+cv.addEventListener('pointerleave', () => { if (gesture) return; if (ghost || hoverTile >= 0 || hoverSeg >= 0 || hoverCorner || segHover || pullHover) { ghost = null; hoverTile = hoverSeg = -1; hoverCorner = segHover = pullHover = null; redraw(); } });
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = toWorld(e.offsetX, e.offsetY), k = Math.exp(-e.deltaY * 0.0015), s = Math.max(10, Math.min(220, view.s * k)); view.cx = w[0] - (e.offsetX - size.W / 2) / s; view.cy = w[1] + (e.offsetY - size.H / 2) / s; view.s = s; redraw(); }, { passive: false });
 const setCursor = () => { cv.style.cursor = state.tool === 'remove' ? 'pointer' : state.tool === 'reshape' ? 'default' : 'crosshair'; if (state.tool === 'seg') cv.style.cursor = 'crosshair'; };
 
 // ---------- controls ----------
 function setHint() {
-  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Or drag a segment or side sideways to pull a parallel copy.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
+  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
 }
 function sync() {
   for (const b of $('tray').children) b.setAttribute('aria-pressed', String(b.dataset.id === state.shape));
