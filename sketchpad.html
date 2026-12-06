@@ -114,6 +114,16 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
       </div>
 
       <div class="group">
+        <div class="label" id="symLabel">Repeat around the center</div>
+        <div class="quick" id="sym" role="group" aria-labelledby="symLabel"></div>
+        <p class="small" id="symNote"></p>
+        <div class="seg">
+          <button type="button" id="placeCenter">Place at center</button>
+          <button type="button" id="toolCenter" aria-pressed="false">Move the center</button>
+        </div>
+      </div>
+
+      <div class="group">
         <div class="angle"><label class="label" for="angle">Contact angle</label><output id="angleOut" for="angle">54°</output></div>
         <input type="range" id="angle" min="5" max="85" step="0.5" value="54">
         <div class="quick" id="quick" role="group" aria-label="Common contact angles"></div>
@@ -132,10 +142,9 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
       </div>
       <div class="group">
         <div class="label">Girih Workbench</div>
-        <button type="button" id="toolCenter" aria-pressed="false">Set the center</button>
         <a class="btn" id="openWb" href="https://aalbertine.github.io/girih/" target="_blank" rel="noopener">Open in Workbench</a>
         <button type="button" id="send">Save as a Workbench file</button>
-        <p class="small">Open in Workbench takes this sketch straight to the Workbench in a new tab. Set the center chooses where the Workbench’s center point O will sit. The file is a fallback: in the Workbench, open My designs and choose Open file.</p>
+        <p class="small">Open in Workbench takes this sketch straight to the Workbench in a new tab, with the center point as its O. The file is a fallback: in the Workbench, open My designs and choose Open file.</p>
       </div>
     </div>
 
@@ -176,11 +185,12 @@ const SHAPES = [
 ];
 const shapeOf = id => SHAPES.find(s => s.id === id) || SHAPES[0];
 
-const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: null };
+const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: [0, 0], sym: 1 };
 let restored = false;
 try { const s = JSON.parse(localStorage.getItem('hankin-sketchpad-2') || 'null'); if (s && Array.isArray(s.tiles)) { Object.assign(state, s); restored = true; } } catch (e) {}
+if (!(state.sym >= 1)) state.sym = 1;
 const remember = () => { try { localStorage.setItem('hankin-sketchpad-2', JSON.stringify(state)); } catch (e) {} };
-const undoStack = [], pushUndo = () => { undoStack.push(JSON.stringify({ tiles: state.tiles, segs: state.segs })); if (undoStack.length > 100) undoStack.shift(); };
+const undoStack = [], pushUndo = () => { undoStack.push(JSON.stringify({ tiles: state.tiles, segs: state.segs, center: state.center })); if (undoStack.length > 100) undoStack.shift(); };
 
 // ---------- geometry ----------
 const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], crs = (p, q) => p[0] * q[1] - p[1] * q[0], dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -346,7 +356,7 @@ let view = { cx: 0, cy: 0, s: 60 }, raf = 0, ghost = null, hoverTile = -1, hover
 const X = p => size.W / 2 + (p[0] - view.cx) * view.s, Y = p => size.H / 2 - (p[1] - view.cy) * view.s;
 const toWorld = (sx, sy) => [view.cx + (sx - size.W / 2) / view.s, view.cy - (sy - size.H / 2) / view.s];
 function fit() {
-  if (!state.tiles.length && !state.segs.length) { view = { cx: 0, cy: 0, s: 70 }; return redraw(); }
+  if (!state.tiles.length && !state.segs.length) { view = { cx: state.center[0], cy: state.center[1], s: 70 }; return redraw(); }
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const t of state.tiles.concat(state.segs.map(g => ({ pts: g })))) for (const p of t.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const r = cv.getBoundingClientRect(), s = Math.min((r.width - 150) / Math.max(x1 - x0, 1), (r.height - 110) / Math.max(y1 - y0, 1));
   view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(14, Math.min(110, s)) }; redraw();
@@ -376,17 +386,43 @@ function draw() {
     if (state.tool === 'seg') for (const p of [segStart, segHover]) if (p) { ctx.beginPath(); ctx.arc(X(p), Y(p), 6, 0, TAU); ctx.fillStyle = tok('--accent'); ctx.fill(); }
     if (hoverCorner) { ctx.beginPath(); ctx.arc(X(hoverCorner), Y(hoverCorner), 7, 0, TAU); ctx.fillStyle = tok('--accent'); ctx.fill(); }
   }
-  if (state.center) { // where the Workbench's center point will be
+  if (state.sym > 1) { // faint spokes showing the repeat
+    const o = state.center, R = Math.hypot(size.W, size.H) / view.s; ctx.strokeStyle = tok('--frame'); ctx.globalAlpha = 0.45; ctx.lineWidth = 1; ctx.setLineDash([2, 5]); ctx.beginPath();
+    for (let k = 0; k < state.sym; k++) { const a = Math.PI / 2 + TAU * k / state.sym; ctx.moveTo(X(o), Y(o)); ctx.lineTo(X([o[0] + R * Math.cos(a), o[1] + R * Math.sin(a)]), Y([o[0] + R * Math.cos(a), o[1] + R * Math.sin(a)])); }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  { // the center point (O in the Workbench)
     const x = X(state.center), y = Y(state.center); ctx.strokeStyle = tok('--paper'); ctx.lineWidth = 5; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU); ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y); ctx.moveTo(x, y - 13); ctx.lineTo(x, y + 13); ctx.stroke(); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 2; }
   }
   if (ghost) {
     ctx.beginPath(); path(ghost.pts, true); ctx.globalAlpha = 0.28; ctx.fillStyle = tok(ghost.ok ? '--accent' : '--danger'); ctx.fill(); ctx.globalAlpha = 1;
     ctx.strokeStyle = tok(ghost.ok ? '--accent' : '--danger'); ctx.lineWidth = 2; ctx.stroke();
+    for (const c of ghost.copies || []) { if (c.st === 'dup') continue; ctx.beginPath(); path(c.pts, true); ctx.globalAlpha = 0.16; ctx.fillStyle = tok(c.st === 'ok' ? '--accent' : '--danger'); ctx.fill(); ctx.globalAlpha = 0.7; ctx.strokeStyle = tok(c.st === 'ok' ? '--accent' : '--danger'); ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1; }
     if (ghost.edge) { ctx.beginPath(); path([ghost.edge.a, ghost.edge.b]); ctx.strokeStyle = tok('--open'); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke(); }
   }
   const n = all.length; $('counts').innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'polygon' : 'polygons');
 }
 const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
+
+// ---------- the center and turning about it ----------
+const turnAbout = (p, k) => { const a = TAU * k / state.sym, c = Math.cos(a), s = Math.sin(a), o = state.center, x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * c - y * s, o[1] + x * s + y * c]; };
+const near = (a, b) => dist(a, b) < 2e-3;
+// two polygons are the same one if they have the same corners
+const sameTile = (A, B) => A.length === B.length && near(center(A), center(B)) && A.every(p => B.some(q => near(p, q)));
+const sameSeg = (g, h) => (near(g[0], h[0]) && near(g[1], h[1])) || (near(g[0], h[1]) && near(g[1], h[0]));
+// the copies of a new polygon around the center: each is 'ok', 'dup' (already there) or 'bad' (would overlap)
+function copiesOf(pts) {
+  const out = [], placedSoFar = [pts];
+  for (let k = 1; k < state.sym; k++) {
+    const c = weld(pts.map(p => turnAbout(p, k)));
+    let st = 'ok';
+    if (placedSoFar.some(t => sameTile(t, c)) || state.tiles.some(t => sameTile(t.pts, c))) st = 'dup';
+    else if (polys().some(t => overlap(c, t.pts)) || placedSoFar.some(t => overlap(c, t))) st = 'bad';
+    if (st === 'ok') placedSoFar.push(c);
+    out.push({ pts: c, st });
+  }
+  return out;
+}
 
 // ---------- attaching and removing ----------
 function edgeNear(sx, sy, R) { let best = null, bd = R; for (const e of openEdges()) { const d = segDist([sx, sy], [X(e.a), Y(e.a)], [X(e.b), Y(e.b)]); if (d < bd) { bd = d; best = e; } } return best; }
@@ -397,7 +433,7 @@ function cornerNear(sx, sy, R) {
   const all = refsAll(); let best = null, bd = R; for (const r of all) { const p = r[0][r[1]], d = Math.hypot(X(p) - sx, Y(p) - sy); if (d < bd) { bd = d; best = p; } }
   if (!best) return null; const o = best.slice(), refs = all.filter(r => dist(r[0][r[1]], o) < 2e-3), lines = [];
   for (const r of refs) for (const q of r.slice(2)) { const L = dist(q, o); if (L > 1e-3) lines.push([q.slice(), [(o[0] - q[0]) / L, (o[1] - q[1]) / L]]); }
-  return { o, refs, lines, center: !!state.center && dist(state.center, o) < 2e-3 };
+  return { o, refs, lines, center: dist(state.center, o) < 2e-3 };
 }
 const snapPoint = (sx, sy, R) => { const c = cornerNear(sx, sy, R); return c ? c.o : toWorld(sx, sy); };
 function segNear(sx, sy, R) { let best = -1, bd = R; state.segs.forEach((g, i) => { const d = segDist([sx, sy], [X(g[0]), Y(g[0])], [X(g[1]), Y(g[1])]); if (d < bd) { bd = d; best = i; } }); return best; }
@@ -411,7 +447,22 @@ function addSeg(a, b) {
     const w = sub(p, a), t = crs(w, e) / den, u = crs(w, r) / den; if (t > 1e-3 && t < 1 - 1e-3 && u > 1e-3 && u < 1 - 1e-3) return say('That segment would cross another side.');
   }
   const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (state.tiles.some(t => wellInside(t.pts, m))) return say('That segment would run through a polygon.');
-  pushUndo(); state.segs.push([a.slice(), b.slice()]); sync();
+  pushUndo(); state.segs.push([a.slice(), b.slice()]);
+  let added = 0, skipped = 0;
+  for (let k = 1; k < state.sym; k++) {
+    const c = [turnAbout(a, k), turnAbout(b, k)].map(p => snapTo(p)); if (state.segs.some(g => sameSeg(g, c))) continue;
+    if (segBlocked(c[0], c[1])) skipped++; else { state.segs.push(c); added++; }
+  }
+  sync(); if (state.sym > 1) say((added + 1) + ' segments placed around the center' + (skipped ? '; ' + skipped + ' didn’t fit.' : '.'));
+}
+const snapTo = p => { for (const r of refsAll()) { const q = r[0][r[1]]; if (near(p, q)) return q.slice(); } return p; };
+function segBlocked(a, b) { // would this segment cross a side or run through a polygon?
+  const r = sub(b, a); if (dist(a, b) < 0.02) return true;
+  for (const [p, q] of state.segs.concat(...state.tiles.map(t => t.pts.map((p, i) => [p, t.pts[(i + 1) % t.pts.length]])))) {
+    if (sameSeg([p, q], [a, b])) return true; const e = sub(q, p), den = crs(r, e); if (Math.abs(den) < 1e-9) continue;
+    const w = sub(p, a), t = crs(w, e) / den, u = crs(w, r) / den; if (t > 1e-3 && t < 1 - 1e-3 && u > 1e-3 && u < 1 - 1e-3) return true;
+  }
+  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return state.tiles.some(t => wellInside(t.pts, m));
 }
 function moveCorner(c, sx, sy) {
   let w = toWorld(sx, sy), snapped = false;
@@ -424,19 +475,24 @@ function moveCorner(c, sx, sy) {
 function tileAt(sx, sy) { const w = toWorld(sx, sy); for (let i = state.tiles.length - 1; i >= 0; i--) if (inside(state.tiles[i].pts, w)) return i; return -1; }
 function proposal(sx, sy, R) { // what attaching here would add
   const sh = shapeOf(state.shape);
-  if (!state.tiles.length && !state.segs.length) { const w = toWorld(sx, sy); return { pts: sh.pts.map(p => [p[0] + w[0], p[1] + w[1]]), ok: true, edge: null }; }
+  if (!state.tiles.length && !state.segs.length) return { pts: sh.pts.map(p => [p[0] + state.center[0], p[1] + state.center[1]]), ok: true, edge: null, copies: [] };
   let e = edgeNear(sx, sy, R); if (!e) return null;
   if (e.loose && crs(sub(e.b, e.a), sub(toWorld(sx, sy), e.a)) > 0) e = { a: e.b, b: e.a }; // a loose segment takes the shape on the pointer's side
   const pts = weld(placed(sh, state.turn, e.a, e.b));
-  return { pts, edge: e, ok: !polys().some(t => overlap(pts, t.pts)) };
+  const ok = !polys().some(t => overlap(pts, t.pts));
+  return { pts, edge: e, ok, copies: ok && state.sym > 1 ? copiesOf(pts) : [] };
 }
 let toastT = 0; function say(msg) { $('hint').textContent = msg; clearTimeout(toastT); toastT = setTimeout(setHint, 5000); }
 function attach(sx, sy, R) {
   const g = proposal(sx, sy, R);
   if (!g) return say('Click on an open side of a polygon to attach the shape there.');
   if (!g.ok) return say('That shape doesn’t fit there. Try turning it, or pick another shape.');
-  pushUndo(); state.tiles.push({ kind: state.shape, pts: g.pts }); ghost = null; sync();
-  if (g.pts.some(p => X(p) < 20 || X(p) > size.W - 20 || Y(p) < 20 || Y(p) > size.H - 20)) fit();
+  pushUndo(); state.tiles.push({ kind: state.shape, pts: g.pts });
+  const good = g.copies.filter(c => c.st === 'ok'), bad = g.copies.filter(c => c.st === 'bad').length;
+  for (const c of good) state.tiles.push({ kind: state.shape, pts: c.pts });
+  ghost = null; sync();
+  if (state.sym > 1 && g.copies.length) say(bad ? (good.length + 1) + ' placed around the center; ' + bad + (bad === 1 ? ' copy didn’t' : ' copies didn’t') + ' fit.' : 'Placed ' + (good.length + 1) + ' around the center.');
+  if (g.pts.concat(...good.map(c => c.pts)).some(p => X(p) < 20 || X(p) > size.W - 20 || Y(p) < 20 || Y(p) > size.H - 20)) fit();
 }
 // pointer: a drag moves the board, a click or tap acts; two fingers zoom
 const ptrs = new Map(); let gesture = null;
@@ -484,7 +540,10 @@ function up(e) {
     if (!segStart) { segStart = pt; segHover = null; setHint(); redraw(); } else { const a = segStart; segStart = null; segHover = null; setHint(); addSeg(a, pt); redraw(); }
   } else {
     const k = segNear(g.x, g.y, g.type === 'mouse' ? 8 : 16), i = k >= 0 ? -1 : tileAt(g.x, g.y);
-    if (k >= 0) { pushUndo(); state.segs.splice(k, 1); hoverSeg = -1; sync(); } else if (i >= 0) { pushUndo(); state.tiles.splice(i, 1); hoverTile = -1; sync(); }
+    if (k >= 0) { pushUndo(); const g = state.segs[k], gone = [g]; for (let j = 1; j < state.sym; j++) gone.push([turnAbout(g[0], j), turnAbout(g[1], j)]);
+      state.segs = state.segs.filter(h => !gone.some(x => sameSeg(x, h))); hoverSeg = -1; sync(); }
+    else if (i >= 0) { pushUndo(); const P = state.tiles[i].pts, gone = [P]; for (let j = 1; j < state.sym; j++) gone.push(P.map(p => turnAbout(p, j)));
+      state.tiles = state.tiles.filter(t => !gone.some(x => sameTile(x, t.pts))); hoverTile = -1; sync(); }
   }
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -494,7 +553,7 @@ const setCursor = () => { cv.style.cursor = state.tool === 'remove' ? 'pointer' 
 
 // ---------- controls ----------
 function setHint() {
-  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to put the center at its middle, or click a corner. This is where O will be in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment. Then click where it ends.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put down the first polygon.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
+  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment. Then click where it ends.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
 }
 function sync() {
   for (const b of $('tray').children) b.setAttribute('aria-pressed', String(b.dataset.id === state.shape));
@@ -506,6 +565,8 @@ function sync() {
   $('undo').disabled = !undoStack.length; $('clear').disabled = !state.tiles.length && !state.segs.length;
   const sh = shapeOf(state.shape); $('turn').disabled = sh.turns < 2;
   $('turnNote').textContent = sh.turns < 2 ? 'This shape is the same whichever side it attaches by.' : 'This shape can attach ' + sh.turns + ' ways. Now using way ' + (state.turn % sh.turns + 1) + '.';
+  for (const b of $('sym').children) b.setAttribute('aria-pressed', String(+b.dataset.n === state.sym));
+  $('symNote').textContent = state.sym > 1 ? 'Each shape or segment you add also appears ' + (state.sym - 1) + ' more ' + (state.sym === 2 ? 'time' : 'times') + ', turned ' + (Math.round(3600 / state.sym) / 10) + '° each time about the center. Remove takes away all the copies.' : 'Off: shapes are added one at a time.';
   setCursor(); setHint(); remember(); redraw();
 }
 for (const s of SHAPES) {
@@ -515,6 +576,13 @@ for (const s of SHAPES) {
   b.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><polygon points="' + pts + '"/></svg><span>' + s.name + '</span>';
   b.onclick = () => { state.shape = s.id; state.turn = 0; state.tool = 'add'; sync(); }; $('tray').appendChild(b);
 }
+for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.textContent = n === 1 ? 'Off' : n; b.setAttribute('aria-label', n === 1 ? 'No repeats' : n + ' around the center'); b.onclick = () => { state.sym = n; ghost = null; sync(); }; $('sym').appendChild(b); }
+$('placeCenter').onclick = () => {
+  const sh = shapeOf(state.shape), pts = weld(sh.pts.map(p => [p[0] + state.center[0], p[1] + state.center[1]]));
+  if (state.tiles.some(t => sameTile(t.pts, pts))) return say('That shape is already on the center.');
+  if (polys().some(t => overlap(pts, t.pts))) return say('There isn’t room on the center for that shape.');
+  pushUndo(); state.tiles.push({ kind: state.shape, pts }); state.tool = 'add'; sync(); say(sh.name + ' placed on the center.');
+};
 for (const a of QUICK) { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a; b.textContent = a + '°'; b.onclick = () => { state.angle = a; sync(); }; $('quick').appendChild(b); }
 $('turn').onclick = () => { const sh = shapeOf(state.shape); state.turn = (state.turn + 1) % sh.turns; sync(); };
 $('toolAdd').onclick = () => { state.tool = 'add'; hoverTile = -1; hoverCorner = null; sync(); };
@@ -525,9 +593,9 @@ $('toolShape').onclick = () => { state.tool = 'reshape'; ghost = null; hoverTile
 $('angle').oninput = e => { state.angle = +e.target.value; sync(); };
 $('weight').oninput = e => { state.weight = +e.target.value; sync(); };
 for (const [id, key] of [['showTiles', 'tilesOn'], ['showMids', 'mids'], ['showFill', 'fill'], ['showPattern', 'pattern'], ['showShapes', 'shapes']]) $(id).onchange = e => { state[key] = e.target.checked; sync(); };
-$('undo').onclick = () => { if (undoStack.length) { const u = JSON.parse(undoStack.pop()); state.tiles = u.tiles; state.segs = u.segs; segStart = null; sync(); } };
-$('clear').onclick = () => { pushUndo(); state.tiles = []; state.segs = []; state.center = null; sync(); fit(); };
-$('sample').onclick = () => { pushUndo(); state.tiles = exampleTiles(); state.segs = []; state.center = null; sync(); fit(); };
+$('undo').onclick = () => { if (undoStack.length) { const u = JSON.parse(undoStack.pop()); state.tiles = u.tiles; state.segs = u.segs; if (u.center) state.center = u.center; segStart = null; sync(); } };
+$('clear').onclick = () => { pushUndo(); state.tiles = []; state.segs = []; state.center = [0, 0]; sync(); fit(); };
+$('sample').onclick = () => { pushUndo(); state.tiles = exampleTiles(); state.segs = []; state.center = [0, 0]; sync(); fit(); };
 $('zin').onclick = () => { view.s = Math.min(220, view.s * 1.25); redraw(); };
 $('zout').onclick = () => { view.s = Math.max(10, view.s / 1.25); redraw(); };
 $('zfit').onclick = fit;
@@ -541,6 +609,7 @@ new ResizeObserver(redraw).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
 new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 if (!restored) state.tiles = exampleTiles();
+if (!Array.isArray(state.center)) { let most = 0; state.center = [0, 0]; for (const t of state.tiles) if (t.pts.length > most) { most = t.pts.length; state.center = center(t.pts); } }
 sync(); requestAnimationFrame(fit);
 </script>
 <!-- Cloudflare Web Analytics: one counter per address the site is served from -->
