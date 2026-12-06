@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="generator" content="girih-workbench v137">
+<meta name="generator" content="girih-workbench v138">
 <meta name="author" content="April Albertine">
 <meta name="theme-color" content="#0f4a48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v137</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v138</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -472,6 +472,59 @@ function divPoints(el) {
   for (let i = 0; i < el.n; i++) { const a = el.a0 + TAU * i / el.n; pts.push([el.c[0] + el.r * Math.cos(a), el.c[1] + el.r * Math.sin(a)]); }
   return pts;
 }
+// ---- Polygons in contact (Hankin's method) ----
+function hkInside(pts, p) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function hankinCore(pts, deg) {
+  // a side that is a whole number of units long (two, three...) counts as that many unit sides, each with its own midpoint,
+  // so its lines line up with the shapes beside it
+  const P = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], L = dist(p, q), k = Math.round(L); P.push(p);
+    if (k >= 2 && Math.abs(L - k) < 0.02 * k) for (let j = 1; j < k; j++) P.push([p[0] + (q[0] - p[0]) * j / k, p[1] + (q[1] - p[1]) * j / k]); });
+  pts = P;
+  const n = pts.length, th = deg * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), rays = [], mids = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], L = dist(a, b); if (L < 1e-6) continue;
+    const e = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nx = -e[1], ny = e[0];
+    mids.push(m); rays.push({ edge: i, to: (i + 1) % n, o: m, d: [c * e[0] + s * nx, c * e[1] + s * ny] }, { edge: i, to: i, o: m, d: [-c * e[0] + s * nx, -c * e[1] + s * ny] });
+  }
+  const cand = [];
+  for (let i = 0; i < rays.length; i++) for (let j = i + 1; j < rays.length; j++) {
+    const A = rays[i], B = rays[j]; if (A.edge === B.edge) continue;
+    const den = crs(A.d, B.d); if (Math.abs(den) < 1e-9) continue;
+    const w = sub(B.o, A.o), t = crs(w, B.d) / den, u = crs(w, A.d) / den; if (t <= 1e-6 || u <= 1e-6) continue;
+    const p = [A.o[0] + A.d[0] * t, A.o[1] + A.d[1] * t]; if (!hkInside(pts, p)) continue;
+    cand.push([t + u, i, j, p]);
+  }
+  cand.sort((x, y) => x[0] - y[0]);
+  const used = new Array(rays.length).fill(false), paths = [];
+  const meet = (i, j) => { const A = rays[i], B = rays[j], den = crs(A.d, B.d); if (Math.abs(den) < 1e-9) return null;
+    const w = sub(B.o, A.o), t = crs(w, B.d) / den, u = crs(w, A.d) / den; if (t <= 1e-6 || u <= 1e-6) return null;
+    const p = [A.o[0] + A.d[0] * t, A.o[1] + A.d[1] * t]; return hkInside(pts, p) ? p : null; };
+  for (let v = 0; v < n; v++) { // the corner rule
+    const at = []; rays.forEach((R, i) => { if (R.to === v) at.push(i); }); if (at.length !== 2 || rays[at[0]].edge === rays[at[1]].edge) continue;
+    const p = meet(at[0], at[1]); if (!p) continue; used[at[0]] = used[at[1]] = true; paths.push([rays[at[0]].o, p, rays[at[1]].o]);
+  }
+  const joined = new Set(paths.map((q, k) => '')); joined.clear();
+  for (const pth of paths) { const i = rays.findIndex(R => R.o === pth[0]), j = rays.findIndex(R => R.o === pth[2]); joined.add(Math.min(rays[i].edge, rays[j].edge) + ':' + Math.max(rays[i].edge, rays[j].edge)); } // two sides are joined at most once, so a narrow shape's second pair of lines runs on instead of closing a loop
+  for (const [, i, j, p] of cand) {
+    if (used[i] || used[j]) continue; const k = Math.min(rays[i].edge, rays[j].edge) + ':' + Math.max(rays[i].edge, rays[j].edge); if (joined.has(k)) continue;
+    joined.add(k); used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]);
+  }
+  // a line that found no other partner may still join the same neighbour a second time, rather than shooting across the shape
+  for (const [, i, j, p] of cand) { if (used[i] || used[j]) continue; used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]); }
+  rays.forEach((R, i) => {
+    if (used[i]) return; let best = Infinity;
+    for (let k = 0; k < n; k++) { if (k === R.edge) continue; const a = pts[k], e = sub(pts[(k + 1) % n], a), den = crs(R.d, e); if (Math.abs(den) < 1e-9) continue; const w = sub(a, R.o), t = crs(w, e) / den, u = crs(w, R.d) / den; if (t > 1e-6 && u >= -1e-6 && u <= 1 + 1e-6 && t < best) best = t; }
+    if (best < Infinity) paths.push([R.o, [R.o[0] + R.d[0] * best, R.o[1] + R.d[1] * best]]);
+  });
+  return { mids, paths };
+}
+
+// the pattern for one polygon: its corners may be picked in either direction
+function hankinPaths(pts, deg) {
+  let area = 0; pts.forEach((p, i) => { area += crs(p, pts[(i + 1) % pts.length]); });
+  if (Math.abs(area) < 1e-9) return [];
+  return hankinCore(area < 0 ? pts.slice().reverse() : pts, deg).paths;
+}
 function elementParts(el) {
   const curves = [], pts = [];
   if (el.type === 'point') pts.push({ p: el.p, name: el.name, fixed: true });
@@ -480,6 +533,7 @@ function elementParts(el) {
   else if (el.type === 'circle') { curves.push({ kind: 'circle', c: el.c, r: el.r, name: el.name }); pts.push({ p: el.c, desc: 'the center of ' + el.name }); }
   else if (el.type === 'divide') divPoints(el).forEach((p, i) => pts.push({ p, name: el.name + (i + 1) }));
   else if (el.type === 'onpt' && el.p) pts.push({ p: el.p, name: el.name });
+  else if (el.type === 'hankin') (el.paths || []).forEach(pp => { for (let i = 0; i + 1 < pp.length; i++) if (dist(pp[i], pp[i + 1]) > 1e-9) curves.push({ kind: 'seg', a: pp[i], b: pp[i + 1], name: el.name }); });
   else if (el.type === 'star') el.pairs.forEach(([a, b], i) => curves.push({ kind: el.mode === 'seg' ? 'seg' : 'line', a, b, name: el.pidx ? el.set + (el.pidx[i][0] + 1) + el.set + (el.pidx[i][1] + 1) : el.name }));
   return { curves, pts };
 }
@@ -517,6 +571,7 @@ function extentOf(doc) {
     if (el.type === 'onpt' && el.p) see(el.p);
     if (el.type === 'circle' || el.type === 'divide') E = Math.max(E, Math.hypot(el.c[0], el.c[1]) + el.r);
     if (el.type === 'star') for (const [a, b] of el.pairs) { see(a); see(b); }
+    if (el.type === 'hankin') for (const P of el.polys || []) P.forEach(see);
   }
   return E;
 }
@@ -880,6 +935,18 @@ function sketchDoc(s) {
   d.sym = one(); d.tile.on = false; d.ctr.G = 0; addBasics(d);
   const scaf = (q, i, text) => { const name = 'G' + (++d.ctr.G), el = { id: nid(d), type: 'seg', a: [q[i], q[i + 1]], b: [q[i + 2], q[i + 3]], name, layer: 'scaffold', sym: one(), step: { text: text(name) } }; d.els.push(el); return el; };
   for (let i = 0; i < s.f.length; i += 4) scaf(s.f, i, n => `Draw side ${n} of the polygon framework.`);
+  if (Array.isArray(s.g) && s.g.length && s.g.every(q => Array.isArray(q) && q.length >= 6 && q.length % 2 === 0 && q.every(Number.isFinite))) {
+    // the polygon sides are scaffolding; one Hankin step draws the pattern in every polygon, its angle still adjustable
+    const sides = d.els.filter(e => e.type === 'seg' && e.layer === 'scaffold'), corners = [], sizes = [];
+    for (const q of s.g) {
+      for (let i = 0; i < q.length; i += 2) { const p = [q[i], q[i + 1]]; let ref = null;
+        for (const e of sides) { if (dist(e.a, p) < 1e-5) { ref = { k: 'pt', id: e.id, part: 0, img: 0 }; break; } if (dist(e.b, p) < 1e-5) { ref = { k: 'pt', id: e.id, part: 1, img: 0 }; break; } }
+        if (!ref) return null; corners.push({ p, ref }); }
+      sizes.push(q.length / 2);
+    }
+    d.ctr.H = 1; d.els.push({ id: nid(d), type: 'hankin', refs: refsOf(d, corners), sizes, angle: ang != null ? ang : 54, name: 'H1', layer: 'pattern', sym: one() });
+    return d;
+  }
   if (!s.r) {
     for (let i = 0; i < s.p.length; i += 4) { const name = 'S' + (++d.ctr.S); d.els.push({ id: nid(d), type: 'seg', a: [s.p[i], s.p[i + 1]], b: [s.p[i + 2], s.p[i + 3]], name, layer: 'pattern', sym: one(), step: { text: `Draw segment ${name} of the pattern (polygons in contact${ang != null ? ', contact angle ' + ang + '°' : ''}).` } }); }
     return d;
@@ -918,6 +985,11 @@ function actLine(d, a, b) {
 function actScafSeg(d, a, b) {
   const name = 'G' + (d.ctr.G = (d.ctr.G || 0) + 1);
   d.els.push({ id: nid(d), type: 'seg', refs: refsOf(d, [a, b]), a: a.p, b: b.p, name, layer: 'scaffold' });
+}
+function actHankin(d, corners, angle) {
+  d.ctr.H = (d.ctr.H || 0) + 1;
+  const P = corners.map(c => c.p.slice());
+  d.els.push({ id: nid(d), type: 'hankin', refs: refsOf(d, corners), sizes: [corners.length], angle, name: 'H' + d.ctr.H, layer: 'pattern', polys: [P], paths: hankinPaths(P, angle) });
 }
 function actSeg(d, a, b) {
   const name = 'S' + (++d.ctr.S);
@@ -1033,6 +1105,10 @@ function rebuild(d) {
         if (ps.some(p => !p)) return fail();
         if (el.type === 'line' || el.type === 'seg') { if (dist(ps[0], ps[1]) < 1e-9) return fail(); el.a = ps[0]; el.b = ps[1]; }
         else if (el.type === 'circle') { if (el.mode === 'copy') { el.r = dist(ps[0], ps[1]); el.c = ps[2]; el.t0 = uAngle(d); } else { el.c = ps[0]; el.r = dist(ps[0], ps[1]); el.t0 = Math.atan2(ps[1][1] - ps[0][1], ps[1][0] - ps[0][0]); } if (el.r < 1e-9) return fail(); }
+        else if (el.type === 'hankin') {
+          const polys = []; let k = 0; for (const n of el.sizes) { polys.push(ps.slice(k, k + n)); k += n; }
+          el.polys = polys; el.paths = polys.flatMap(P => hankinPaths(P, el.angle)); if (!el.paths.length) return fail();
+        }
         else if (el.type === 'divide') { el.c = ps[0]; el.r = dist(ps[0], ps[1]); el.a0 = Math.atan2(ps[1][1] - ps[0][1], ps[1][0] - ps[0][0]); if (el.r < 1e-9) return fail(); }
       } else if (el.type === 'onpt') {
         const p = pointOnCurve(d, tf, el.on, el.t); if (!p) return fail(); el.p = p;
@@ -1184,6 +1260,10 @@ function stepTexts(opts) {
       text = el.step && !el.setId ? el.step.text : `Join each point of ${el.set} to the point ${k} places along (${el.set}1 to ${el.set}${1 + k}, ${el.set}2 to ${el.set}${2 + k}, and so on) with ${el.mode === 'seg' ? 'straight segments' : 'lines extended past the circle'}. This makes ${what}. Label these ${el.mode === 'seg' ? 'segments' : 'lines'} ${el.name}.`;
     } else if (el.type === 'fill') text = `Color a ${polyLabel(el.poly)} region with color ${el.slot + 1}.`;
     else if (el.type === 'onpt') text = `Mark point ${el.name} anywhere you like on ${curveLabel(el.on)}.`;
+    else if (el.type === 'hankin') {
+      let k = 0; const many = el.sizes.length > 2, polys = many ? [] : el.sizes.map(n => { const ns = R.slice(k, k + n).map(f => f()); k += n; return ns.every(x => x.length <= 3) ? ns.join('') : ns.join(', '); });
+      text = `Polygons in contact ${el.name}, contact angle ${el.angle}°: in ${many ? 'each of the ' + el.sizes.length + ' polygons outlined by the scaffolding' : polys.length === 1 ? 'polygon ' + polys[0] : 'polygons ' + polys.join(' and ')}, draw two lines from the middle of each side, each at ${el.angle}° to the side, one aimed toward each end. Extend each line until it meets the line aimed at the same corner from the next side. A side two or more times as long as its neighbours gets a middle for each equal part.`;
+    }
     const sy = symOf(el), sl = sy.n * (sy.mirror ? 2 : 1);
     // skip the repeat note when the symmetry gives no new copies (a circle centered on O, a line through O, …)
     let copies = 0;
@@ -1236,7 +1316,7 @@ let doc, undo = [], redo = [];
 let view = { cx: 0, cy: 0, scale: 140 };
 let hoverOn = null;
 let tool = 'line', pending = [], hoverCand = null, hoverWorld = null, highlightId = null, selId = null, editPick = null;
-const ui = { circleMode: 'through', n: 12, k: 3, starMode: 'line', fillBound: 'pattern', slot: 3, scaffold: true, showPattern: true, showFills: true, dots: true, labels: true, slice: true, mirrors: true, vectors: true, cell: true, editColors: false, lab: { points: true, lines: true, segments: true, circles: true, stars: false, pattern: false } };
+const ui = { hankinAngle: 54, circleMode: 'through', n: 12, k: 3, starMode: 'line', fillBound: 'pattern', slot: 3, scaffold: true, showPattern: true, showFills: true, dots: true, labels: true, slice: true, mirrors: true, vectors: true, cell: true, editColors: false, lab: { points: true, lines: true, segments: true, circles: true, stars: false, pattern: false } };
 let geo = null, savedId = null, dirtySinceSave = false, myPalettes = [], startSnap = null;
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -1496,6 +1576,7 @@ function drawScene(c, V, o) {
     if (tool === 'line') { lineThrough(a, hp); ghost(T => lineThrough(apply(T, a), apply(T, hp))); }
     if (tool === 'segment') { segDraw(a, hp); ghost(T => segDraw(apply(T, a), apply(T, hp))); }
     if (tool === 'pattern') { segDraw(a, hp); ghost(T => segDraw(apply(T, a), apply(T, hp))); }
+    if (tool === 'hankin') { c.setLineDash([]); for (let i = 0; i + 1 < pending.length; i++) segDraw(pending[i].p, pending[i + 1].p); c.setLineDash([6, 4]); segDraw(a, hp); if (pending.length >= 2) { c.save(); c.globalAlpha = 0.4; segDraw(hp, pending[0].p); c.restore(); } }
     if (tool === 'tile' && (pending.length === 1 || pending.length === 3)) segDraw(a, hp);
     if (tool === 'circle' && ui.circleMode === 'through') { const r = dist(pending[0].p, hp); circDraw(pending[0].p, r); ghost(T => circDraw(apply(T, pending[0].p), r)); }
     if (tool === 'divide') { const s = toS(V, pending[0].p); c.beginPath(); c.arc(s[0], s[1], dist(pending[0].p, hp) * V.scale, 0, TAU); c.stroke();
@@ -1683,6 +1764,7 @@ const ICON = {
   divide: '<circle cx="12" cy="12" r="8"/><circle cx="20" cy="12" r="1.6"/><circle cx="16" cy="18.9" r="1.6"/><circle cx="8" cy="18.9" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="8" cy="5.1" r="1.6"/><circle cx="16" cy="5.1" r="1.6"/>',
   star: '<path d="M12 3l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 17.3 6.1 21l1.7-6.7L2.5 9.9l6.9-.5z"/>',
   pattern: '<path d="M4 18L10 6l4 8 6-9" stroke-width="3.2"/>',
+  hankin: '<path d="M12 2.5l8.5 6.2-3.2 10H6.7L3.5 8.7z" stroke-width="1.3"/><path d="M7.9 5.6L12 13.7l4.1-8.1M4.6 13.6l7.4-.9 7.4.9M9.2 18.7L12 12.7l2.8 6" stroke-width="2"/>',
   fill: '<path d="M5 13l7-7 7 7-7 7z"/><path d="M5 13h14" /><path d="M7.5 15.5l4.5 4.5 4.5-4.5z" fill="currentColor"/>',
   erase: '<path d="M4 16l8-9 7 6-7 8H8z"/><path d="M8 21h12"/>',
   tile: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
@@ -1690,7 +1772,7 @@ const ICON = {
 const TOOLS = [
   { id: 'select', name: 'Select' }, null,
   { id: 'line', name: 'Line' }, { id: 'segment', name: 'Segment' }, { id: 'circle', name: 'Circle' }, { id: 'point', name: 'Point' }, null,
-  { id: 'pattern', name: 'Pattern' }, { id: 'fill', name: 'Fill' }, null,
+  { id: 'pattern', name: 'Pattern' }, { id: 'hankin', name: 'Hankin' }, { id: 'fill', name: 'Fill' }, null,
   { id: 'erase', name: 'Erase' },
 ];
 function buildTools() {
@@ -1703,7 +1785,7 @@ function buildTools() {
   }
 }
 function setTool(id, quiet) {
-  tool = id; pending = []; editPick = null; draftId = null; closeLoupe(); { const sc = sectionOfTool(id); if (sc && sc !== 'tiling') newOpen = sc; else if (id !== 'select') newOpen = null; } if (id !== 'select' && id !== 'erase') lastDrawTool = id;
+  if (id !== 'hankin') hankinTarget = null; tool = id; pending = []; editPick = null; draftId = null; closeLoupe(); { const sc = sectionOfTool(id); if (sc && sc !== 'tiling') newOpen = sc; else if (id !== 'select') newOpen = null; } if (id !== 'select' && id !== 'erase') lastDrawTool = id;
   if (!quiet && ['line', 'segment', 'circle', 'point', 'divide', 'star'].includes(id) && !ui.scaffold && $('vScaffold')) {
     ui.scaffold = true; $('vScaffold').checked = true; syncScafBtn();
     saveUi();
@@ -1724,6 +1806,7 @@ const HINTS = {
   divide: () => pending.length ? `Tap the starting point on the circle. It will be divided into <b>${ui.n}</b> equal parts.` : 'Tap the center of the circle to divide.',
   star: () => 'Tap any point of a divided circle (P1, P2, …).',
   pattern: () => pending.length ? 'Tap the next point. Tap the last point again to stop.' : 'Tap points to draw pattern lines. They become the colored bands.',
+  hankin: () => pending.length ? (pending.length < 3 ? 'Tap the next corner of the polygon.' : 'Tap the next corner, or tap the first corner again to close the polygon.') : (hankinTarget != null && byId(hankinTarget) ? 'Tap the corners of another polygon to add it to ' + byId(hankinTarget).name + ', or switch tools when you’re done.' : 'Tap the corners of a polygon in order, then the first corner again to close it. Hankin’s method fills it with pattern lines.'),
   fill: () => `Tap inside a region to color it with color <b>${ui.slot + 1}</b>.`,
   tile: () => ['Tap the start of the first repeat direction. The orange points (pattern-line ends and pattern crossings) can be used.', 'Tap the end of the first direction.', 'Tap the start of the second direction.', 'Tap the end of the second direction.'][pending.length],
   erase: () => 'Tap a line, circle, point set or colored region to remove it.',
@@ -1771,6 +1854,16 @@ function onPoint(cand) {
     if (pending.length && samePt(pending[pending.length - 1], pt)) { pending = []; }
     else if (pending.length) { const a = pending[pending.length - 1]; commit(d => actSeg(d, a, pt), true); pending = [pt]; makeDraft(); }
     else pending.push(pt);
+  } else if (tool === 'hankin') {
+    if (pending.length >= 3 && samePt(pending[0], pt)) {
+      const corners = pending.slice(); pending = [];
+      const target = hankinTarget != null ? byId(hankinTarget) : null;
+      if (target && target.type === 'hankin') commit(d => { const e = d.els.find(x => x.id === target.id); e.refs = e.refs.concat(refsOf(d, corners)); e.sizes = e.sizes.concat([corners.length]); rebuild(d); });
+      else { commit(d => actHankin(d, corners, ui.hankinAngle)); makeDraft(); hankinTarget = draftId; }
+      reportBroken();
+    }
+    else if (pending.some(q => samePt(q, pt))) toast(pending.length >= 3 ? 'That corner is already in this polygon. Tap the first corner to close it.' : 'That corner is already in this polygon.');
+    else pending.push(pt);
   } else if (tool === 'tile') {
     pending.push(pt);
     if (pending.length === 2 && samePt(pending[0], pending[1])) { pending.pop(); toast('Pick a different end point.'); }
@@ -1786,7 +1879,7 @@ function onPoint(cand) {
       }
     }
   }
-  if (tool === 'pattern') renderOpts();
+  if (tool === 'pattern' || tool === 'hankin') renderOpts();
   updateHint(); draw();
 }
 function findSetFor(p) {
@@ -1901,6 +1994,9 @@ function renderOpts() {
   if (tool === 'tile') h = `<p class="opt-text">Tap two points for the first repeat direction, then two for the second, for example from one star center to the next. This replaces any old directions.</p>
       <div class="row"><button class="btn small" id="tileCancel">Cancel</button></div>`;
   if (tool === 'erase') h = `<p class="opt-text">Erasing removes the step that made the item, with all its symmetric copies.</p>`;
+  if (tool === 'hankin') h = `<p class="opt-text">Hankin’s <b>polygons in contact</b>: tap the corners of a polygon in your scaffolding, then the first corner again. From the middle of each side, two lines go in at the contact angle and meet their neighbours. Add more polygons to the same step while it’s open.</p>
+      <label class="lbl" for="hAng">Contact angle <output id="hAngOut">${ui.hankinAngle}°</output></label><input type="range" id="hAng" min="5" max="85" step="0.5" value="${ui.hankinAngle}">
+      <div class="row">${[36, 45, 54, 60, 67.5, 72].map(a => `<button class="chip" data-hang="${a}" aria-pressed="${ui.hankinAngle === a}">${a}°</button>`).join('')}</div>` + (pending.length ? `<button class="btn small" id="hkCancel">Start this polygon again</button>` : '');
   o.innerHTML = h;
   if (tool === 'select') bindSelectOpts(o);
   o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; ui[k] = isNaN(+v) ? v : +v; if (k === 'circleMode') pending = []; renderOpts(); updateHint(); draw(); });
@@ -1908,6 +2004,9 @@ function renderOpts() {
   const kIn = $('kIn'); if (kIn) kIn.onchange = () => { ui.k = Math.max(1, Math.min(47, Math.round(+kIn.value) || 1)); renderOpts(); };
   o.querySelectorAll('[data-fslot]').forEach(b => b.onclick = () => { ui.slot = +b.dataset.fslot; renderOpts(); updateHint(); });
   const fc = $('finishChain'); if (fc) fc.onclick = () => { pending = []; renderOpts(); updateHint(); draw(); };
+  const hA = $('hAng'); if (hA) { hA.oninput = () => { ui.hankinAngle = +hA.value; $('hAngOut').textContent = hA.value + '°'; }; hA.onchange = () => renderOpts(); }
+  o.querySelectorAll('[data-hang]').forEach(b => b.onclick = () => { ui.hankinAngle = +b.dataset.hang; renderOpts(); });
+  const hkc = $('hkCancel'); if (hkc) hkc.onclick = () => { pending = []; renderOpts(); updateHint(); draw(); };
   if (draftId != null && selId === draftId && tool !== 'select') renderNav();
   const tcn = $('tileCancel'); if (tcn) tcn.onclick = () => { setTool(tileReturn || 'select', true); secOpen.tiling = true; renderNav(); };
 }
@@ -1979,7 +2078,7 @@ function bandSegs(K) {
   const segs = [], copyOf = [];
   for (const el of doc.els) if (el.layer === 'pattern' && !el.broken && !el.hidden) {
     const Ts = getGeo().tfK(K)(el);
-    for (const T of Ts) segs.push([apply(T, el.a), apply(T, el.b)]);
+    for (const cu of elementParts(el).curves) for (const T of Ts) segs.push([apply(T, cu.a), apply(T, cu.b)]); // a Hankin step brings many lines
   }
   return segs;
 }
@@ -2258,7 +2357,12 @@ function selectOpts(noFoot) {
   const num = stepNumber(el.id), names = slotNames(el), tf = getGeo().tf, tkey = el.type === 'seg' && el.layer !== 'pattern' ? 'sseg' : el.type;
   let h = '';
   if (el.broken) h += `<span class="badge">This step doesn’t work right now: a point it needs no longer exists. Pick new points below, or undo.</span>`;
-  if (el.refs) {
+  if (el.type === 'hankin') {
+    h += `<p class="opt-text">${el.sizes.length === 1 ? 'One polygon' : el.sizes.length + ' polygons'} drawn by Hankin’s method.</p>
+      <label class="lbl" for="eHA">Contact angle <output id="eHAOut">${el.angle}°</output></label><input type="range" id="eHA" min="5" max="85" step="0.5" value="${el.angle}">
+      <div class="row">${[36, 45, 54, 60, 67.5, 72].map(a => `<button class="chip" data-eha="${a}" aria-pressed="${el.angle === a}">${a}°</button>`).join('')}</div>
+      <div class="row"><button class="btn small" id="hkAdd">Add polygons</button>${el.sizes.length > 1 ? `<button class="btn small" id="hkPop">Remove the last polygon</button>` : ''}</div>`;
+  } else if (el.refs) {
     const txt = stepTexts().find(t => t.id === el.id);
     h += `<div class="pts">` + el.refs.map((r, i) => {
       const nm = pointName(r);
@@ -2323,6 +2427,10 @@ function bindSelectOpts(o) {
   const cp = $('cancelPick'); if (cp) cp.onclick = () => { editPick = null; renderOpts(); updateHint(); };
   const eN = $('eN'); if (eN) eN.onchange = () => { const n = Math.max(2, Math.min(48, Math.round(+eN.value) || 2)); editSel(e => { e.n = n; }); };
   const eK = $('eK'); if (eK) eK.onchange = () => { const k = Math.max(1, Math.round(+eK.value) || 1); editSel(e => { e.k = k; }); };
+  const eHA = $('eHA'); if (eHA) { eHA.oninput = () => { const o2 = $('eHAOut'); if (o2) o2.textContent = eHA.value + '°'; const e = byId(selId); if (e) { e.angle = +eHA.value; rebuild(doc); geo = null; draw(); } }; eHA.onchange = () => { const v = +eHA.value; editSel(e => { e.angle = v; }); }; }
+  o.querySelectorAll('[data-eha]').forEach(b => b.onclick = () => { const v = +b.dataset.eha; editSel(e => { e.angle = v; }); });
+  const hkAdd = $('hkAdd'); if (hkAdd) hkAdd.onclick = () => { const id = selId; setTool('hankin'); hankinTarget = id; renderOpts(); updateHint(); toast('Tap the corners of the next polygon to add it to this step.'); };
+  const hkPop = $('hkPop'); if (hkPop) hkPop.onclick = () => editSel(e => { const n = e.sizes.pop(); e.refs = e.refs.slice(0, e.refs.length - n); });
   o.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => editSel(e => { e.mode = b.dataset.mode; }));
   o.querySelectorAll('[data-color]').forEach(b => b.onclick = () => editSel(e => { e.slot = +b.dataset.color; }));
   // switch a scaffolding segment and a full line (same two points; later steps keep working where they can)
@@ -2348,12 +2456,12 @@ const START_TEXT = 'Start with a center point O and a second point U. The distan
 const START_TEXT_NAMED = 'Start with a center point O and a second point U. The distance OU is the unit length.';
 const navOpen = {};
 const secOpen = {};
-let lastDrawTool = 'line', draftId = null, newOpen = null;
+let lastDrawTool = 'line', draftId = null, newOpen = null, hankinTarget = null;
 const SECTIONS = [['scaffold', 'Scaffolding'], ['pattern', 'Pattern Lines'], ['tiling', 'Tiling'], ['fill', 'Fills']];
 const SEC_TOOLS = { scaffold: [['line', 'Line'], ['segment', 'Segment'], ['circle', 'Circle'], ['point', 'Point']], pattern: [['pattern', 'Pattern line']], fill: [['fill', 'Fill']] };
 const DRAW_TOOLS = [].concat(SEC_TOOLS.scaffold, SEC_TOOLS.pattern, SEC_TOOLS.fill);
 function sectionOfEl(el) { if (!el || el.type === 'point') return 'start'; if (el.type === 'fill') return 'fill'; return el.layer === 'pattern' ? 'pattern' : 'scaffold'; }
-function sectionOfTool(t) { return ['line', 'segment', 'circle', 'point', 'divide', 'star'].includes(t) ? 'scaffold' : t === 'pattern' ? 'pattern' : t === 'tile' ? 'tiling' : t === 'fill' ? 'fill' : null; }
+function sectionOfTool(t) { return ['line', 'segment', 'circle', 'point', 'divide', 'star'].includes(t) ? 'scaffold' : t === 'pattern' || t === 'hankin' ? 'pattern' : t === 'tile' ? 'tiling' : t === 'fill' ? 'fill' : null; }
 function allSteps() { return [{ text: START_TEXT }].concat(stepTexts()); }
 function renderSteps() { renderNav(); }
 function toggleStepHidden(id) { commit(d => { const e = d.els.find(x => x.id === id); if (!e) return; if (e.hidden) delete e.hidden; else e.hidden = true; delete e.snapHidden; }); renderOpts(); }
@@ -2877,7 +2985,7 @@ function renderThumb(d, px) {
     selId = highlightId = draftId = null; tool = 'select'; pending = []; hoverCand = null;
     const pat = doc.els.filter(e => e.layer === 'pattern' && !e.hidden && !e.broken);
     let E = 0;
-    if (pat.length) { for (const e of pat) E = Math.max(E, Math.hypot(...e.a), Math.hypot(...e.b)); for (const e of doc.els) if (e.type === 'fill' && e.poly) for (const q of e.poly) E = Math.max(E, Math.hypot(...q)); }
+    if (pat.length) { for (const e of pat) for (const cu of elementParts(e).curves) E = Math.max(E, Math.hypot(...cu.a), Math.hypot(...cu.b)); for (const e of doc.els) if (e.type === 'fill' && e.poly) for (const q of e.poly) E = Math.max(E, Math.hypot(...q)); }
     if (!E) E = extentOf(doc);
     const c = document.createElement('canvas'); c.width = c.height = px * 2; const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
     drawScene(x, { w: px, h: px, cx: 0, cy: 0, scale: px / (2 * E * 1.1) }, { ui: false, scaffold: !pat.length, slice: false });

@@ -122,7 +122,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad <span class="ver" title="App version">v28</span></h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v29</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
@@ -452,7 +452,8 @@ function sketchPayload() {
   }
   const pat = []; rays.forEach((g, i) => { if (partner[i] < 0) pat.push(i, 0, i, 1); else if (i < partner[i]) pat.push(i, 1, partner[i], 1); });
   const flat = list => { const o = []; for (const [a, b] of list) o.push(...mv(a), ...mv(b)); return o; };
-  return { hankinSketch: 1, v: 2, a: state.angle, f: flat([...frame.values()]), r: flat(rays), p: pat };
+  // g: each polygon's corners, so the Workbench can make one Hankin step whose angle stays adjustable
+  return { hankinSketch: 1, v: 3, a: state.angle, f: flat([...frame.values()]), g: all.map(t => t.pts.flatMap(mv)), r: flat(rays), p: pat };
 }
 function workbenchLink() {
   const base = WB; if (!polys().length) return base;
