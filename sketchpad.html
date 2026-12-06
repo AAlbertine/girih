@@ -311,13 +311,19 @@ function openEdges() { // sides with nothing attached yet, and loose segments
   return out;
 }
 // Hankin's rule for one polygon of any shape. Two lines leave the middle of each side at the contact angle.
-// Lines are joined in pairs, nearest meetings first; a line with no partner runs on until it reaches the far side.
+// The two lines aimed at the same corner meet each other, when they meet inside the shape. Lines left over
+// are joined in pairs, nearest meetings first; a line with no partner runs on until it reaches the far side.
 function hankin(pts, deg) {
+  // a side that is a whole number of units long (two, three...) counts as that many unit sides, each with its own midpoint,
+  // so its lines line up with the shapes beside it
+  const P = []; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], L = dist(p, q), k = Math.round(L); P.push(p);
+    if (k >= 2 && Math.abs(L - k) < 0.02 * k) for (let j = 1; j < k; j++) P.push([p[0] + (q[0] - p[0]) * j / k, p[1] + (q[1] - p[1]) * j / k]); });
+  pts = P;
   const n = pts.length, th = deg * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), rays = [], mids = [];
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[(i + 1) % n], L = dist(a, b); if (L < 1e-6) continue;
     const e = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nx = -e[1], ny = e[0];
-    mids.push(m); rays.push({ edge: i, o: m, d: [c * e[0] + s * nx, c * e[1] + s * ny] }, { edge: i, o: m, d: [-c * e[0] + s * nx, -c * e[1] + s * ny] });
+    mids.push(m); rays.push({ edge: i, to: (i + 1) % n, o: m, d: [c * e[0] + s * nx, c * e[1] + s * ny] }, { edge: i, to: i, o: m, d: [-c * e[0] + s * nx, -c * e[1] + s * ny] });
   }
   const cand = [];
   for (let i = 0; i < rays.length; i++) for (let j = i + 1; j < rays.length; j++) {
@@ -329,7 +335,15 @@ function hankin(pts, deg) {
   }
   cand.sort((x, y) => x[0] - y[0]);
   const used = new Array(rays.length).fill(false), paths = [];
-  const joined = new Set(); // two sides are joined at most once, so a narrow shape's second pair of lines runs on instead of closing a loop
+  const meet = (i, j) => { const A = rays[i], B = rays[j], den = crs(A.d, B.d); if (Math.abs(den) < 1e-9) return null;
+    const w = sub(B.o, A.o), t = crs(w, B.d) / den, u = crs(w, A.d) / den; if (t <= 1e-6 || u <= 1e-6) return null;
+    const p = [A.o[0] + A.d[0] * t, A.o[1] + A.d[1] * t]; return inside(pts, p) ? p : null; };
+  for (let v = 0; v < n; v++) { // the corner rule
+    const at = []; rays.forEach((R, i) => { if (R.to === v) at.push(i); }); if (at.length !== 2 || rays[at[0]].edge === rays[at[1]].edge) continue;
+    const p = meet(at[0], at[1]); if (!p) continue; used[at[0]] = used[at[1]] = true; paths.push([rays[at[0]].o, p, rays[at[1]].o]);
+  }
+  const joined = new Set(paths.map((q, k) => '')); joined.clear();
+  for (const pth of paths) { const i = rays.findIndex(R => R.o === pth[0]), j = rays.findIndex(R => R.o === pth[2]); joined.add(Math.min(rays[i].edge, rays[j].edge) + ':' + Math.max(rays[i].edge, rays[j].edge)); } // two sides are joined at most once, so a narrow shape's second pair of lines runs on instead of closing a loop
   for (const [, i, j, p] of cand) {
     if (used[i] || used[j]) continue; const k = Math.min(rays[i].edge, rays[j].edge) + ':' + Math.max(rays[i].edge, rays[j].edge); if (joined.has(k)) continue;
     joined.add(k); used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]);
