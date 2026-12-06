@@ -406,6 +406,10 @@ function draw() {
   if (pullPreview) { const col = tok(pullPreview.blocked ? '--danger' : '--accent'); ctx.beginPath(); path([pullPreview.a, pullPreview.b]); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
     for (const p of [pullPreview.a, pullPreview.b]) { ctx.beginPath(); ctx.arc(X(p), Y(p), 4, 0, TAU); ctx.fillStyle = col; ctx.fill(); } }
   if (hoverSeg >= 0 && state.segs[hoverSeg]) { ctx.beginPath(); path(state.segs[hoverSeg]); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
+  if (state.tool === 'seg' && radial && segHover) { // the radial guide being snapped to
+    const o = state.center, R = Math.hypot(size.W, size.H) / view.s * 2; ctx.beginPath(); path([o, [o[0] + radial[0] * R, o[1] + radial[1] * R]]);
+    ctx.strokeStyle = tok('--accent'); ctx.globalAlpha = 0.5; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
   if (state.tool === 'seg' && segStart) {
     ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 2; if (segHover) { ctx.beginPath(); path([segStart, segHover]); ctx.stroke(); }
   }
@@ -464,7 +468,28 @@ function cornerNear(sx, sy, R) {
   for (const r of refs) for (const q of r.slice(2)) { const L = dist(q, o); if (L > 1e-3) lines.push([q.slice(), [(o[0] - q[0]) / L, (o[1] - q[1]) / L]]); }
   return { o, refs, lines, center: dist(state.center, o) < 2e-3 };
 }
-const snapPoint = (sx, sy, R) => { const c = cornerNear(sx, sy, R); return c ? c.o : toWorld(sx, sy); };
+// Where a segment end lands: a corner if one is close; otherwise a radial line (from the center out through a corner),
+// preferring the spot where that radial line crosses a side or segment; otherwise the spot itself.
+let radial = null; // the radial line being snapped to, drawn as a guide
+function radialDirs() {
+  const o = state.center, seen = [], out = [];
+  for (const r of refsAll()) { const p = r[0][r[1]], d = dist(p, o); if (d < 1e-3) continue; const a = Math.atan2(p[1] - o[1], p[0] - o[0]); if (seen.some(b => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-4)) continue; seen.push(a); out.push([Math.cos(a), Math.sin(a)]); }
+  return out;
+}
+function snapPoint(sx, sy, R) {
+  radial = null; const c = cornerNear(sx, sy, R); if (c) return c.o;
+  const w = toWorld(sx, sy), o = state.center; let best = null, bd = R;
+  for (const u of radialDirs()) { const t = (w[0] - o[0]) * u[0] + (w[1] - o[1]) * u[1]; if (t <= 0) continue; const p = [o[0] + u[0] * t, o[1] + u[1] * t], d = dist(p, w) * view.s; if (d < bd) { bd = d; best = { u, p }; } }
+  if (!best) return w;
+  radial = best.u;
+  // a crossing of this radial line with a side or segment, if one is near the pointer
+  let hit = null, hd = R; const u = best.u;
+  for (const [p, q] of state.segs.concat(...state.tiles.map(t => t.pts.map((p, i) => [p, t.pts[(i + 1) % t.pts.length]])))) {
+    const e = sub(q, p), den = crs(u, e); if (Math.abs(den) < 1e-9) continue; const v = sub(p, o), t = crs(v, e) / den, k = crs(v, u) / den;
+    if (t <= 0 || k < -1e-6 || k > 1 + 1e-6) continue; const x = [o[0] + u[0] * t, o[1] + u[1] * t], d = dist(x, w) * view.s; if (d < hd) { hd = d; hit = x; }
+  }
+  return hit || best.p;
+}
 function segNear(sx, sy, R) { let best = -1, bd = R; state.segs.forEach((g, i) => { const d = segDist([sx, sy], [X(g[0]), Y(g[0])], [X(g[1]), Y(g[1])]); if (d < bd) { bd = d; best = i; } }); return best; }
 function addSeg(a, b) {
   if (dist(a, b) < 0.02) return;
@@ -585,7 +610,7 @@ cv.addEventListener('pointermove', e => {
   }
   if (e.pointerType !== 'mouse') return;
   if (state.tool === 'center') return;
-  if (state.tool === 'seg') { pullHover = segStart ? null : pullable(e.offsetX, e.offsetY, true); segHover = pullHover ? null : snapPoint(e.offsetX, e.offsetY, 12); cv.style.cursor = pullHover ? 'grab' : 'crosshair'; return redraw(); }
+  if (state.tool === 'seg') { pullHover = segStart ? null : pullable(e.offsetX, e.offsetY, true); if (pullHover) radial = null; segHover = pullHover ? null : snapPoint(e.offsetX, e.offsetY, 12); cv.style.cursor = pullHover ? 'grab' : 'crosshair'; return redraw(); }
   if (state.tool === 'reshape') { const c = cornerNear(e.offsetX, e.offsetY, 12); hoverCorner = c ? c.o : null; cv.style.cursor = c ? 'grab' : 'default'; return redraw(); }
   if (state.tool === 'add') { ghost = proposal(e.offsetX, e.offsetY, 16); hoverTile = -1; } else { ghost = null; hoverSeg = segNear(e.offsetX, e.offsetY, 8); hoverTile = hoverSeg >= 0 ? -1 : tileAt(e.offsetX, e.offsetY); }
   redraw();
@@ -613,13 +638,13 @@ function up(e) {
   }
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-cv.addEventListener('pointerleave', () => { if (gesture) return; if (ghost || hoverTile >= 0 || hoverSeg >= 0 || hoverCorner || segHover || pullHover) { ghost = null; hoverTile = hoverSeg = -1; hoverCorner = segHover = pullHover = null; redraw(); } });
+cv.addEventListener('pointerleave', () => { if (gesture) return; if (ghost || hoverTile >= 0 || hoverSeg >= 0 || hoverCorner || segHover || pullHover) { ghost = null; hoverTile = hoverSeg = -1; hoverCorner = segHover = pullHover = radial = null; redraw(); } });
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = toWorld(e.offsetX, e.offsetY), k = Math.exp(-e.deltaY * 0.0015), s = Math.max(10, Math.min(220, view.s * k)); view.cx = w[0] - (e.offsetX - size.W / 2) / s; view.cy = w[1] + (e.offsetY - size.H / 2) / s; view.s = s; redraw(); }, { passive: false });
 const setCursor = () => { cv.style.cursor = state.tool === 'remove' ? 'pointer' : state.tool === 'reshape' ? 'default' : 'crosshair'; if (state.tool === 'seg') cv.style.cursor = 'crosshair'; };
 
 // ---------- controls ----------
 function setHint() {
-  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
+  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Ends snap to lines from the center through each corner. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
 }
 function sync() {
   for (const b of $('tray').children) b.setAttribute('aria-pressed', String(b.dataset.id === state.shape));
