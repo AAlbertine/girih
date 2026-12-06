@@ -65,6 +65,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
     <li><a href="#screen">The screen</a></li>
     <li><a href="#first">Your first pattern</a></li>
     <li><a href="#tools">The drawing tools</a></li>
+    <li><a href="#hankin">Hankin’s method: polygons in contact</a></li>
     <li><a href="#symmetry">Symmetry</a></li>
     <li><a href="#steps">Working with steps</a></li>
     <li><a href="#tiling">Tiling: repeating the design</a></li>
@@ -113,13 +114,32 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
   <tr><td>Circle</td><td>Two ways to set the compass. <b>Through a point:</b> tap the center, then a point on the circle. <b>Copy a length:</b> tap two points to set the compass width, then tap the center.</td></tr>
   <tr><td>Point</td><td>A point you place freely on a line or circle. If you tap near a crossing, the point snaps onto it. It gets a letter (A, B, …), and you can drag it along the object it sits on.</td></tr>
   <tr><td>Pattern</td><td>The finished design. Tap from point to point; tap the last point again, or click <span class="ui">Finish this line</span>, to stop. Pattern lines are drawn as bands and close off the regions you can fill.</td></tr>
+  <tr><td>Hankin</td><td>Tap the corners of a polygon in your scaffolding, then the first corner again. The polygon fills with pattern lines by Hankin’s method (see the next section).</td></tr>
   <tr><td>Fill</td><td>Pick a color, then tap inside a region to color it.</td></tr>
   <tr><td>Erase</td><td>Tap something to remove the step that made it, along with all its symmetric copies.</td></tr>
 </table>
 <h3>Changing your mind mid-line</h3>
 <p>If you’ve tapped the first point of a line and want to cancel, click <span class="ui">Cancel</span> in the bar under the drawing, press <kbd>Backspace</kbd> or <kbd>Esc</kbd>, or right-click the drawing.</p>
 
-<h2 id="symmetry">4. Symmetry</h2>
+<h2 id="hankin">4. Hankin’s method: polygons in contact</h2>
+<p>Hankin’s method starts from a framework of polygons that meet edge to edge. From the middle of each side, two lines go into the polygon at the same angle to the side, the <b>contact angle</b>, one aimed toward each end. Each line runs on until it meets the line aimed at the same corner from the next side. Where two polygons share a side, the lines carry straight on from one into the next, and the pattern appears across the whole framework.</p>
+<ol>
+  <li>Make sure each corner you want is a point in your scaffolding. The points of a divided circle give a regular polygon; crossings of lines and circles give any other shape. The sides themselves don’t need to be drawn.</li>
+  <li>Choose the <span class="ui">Hankin</span> tool and set the contact angle. The quick buttons (36°, 45°, 54°, 60°, 67.5°, 72°) cover the common ones.</li>
+  <li>Tap the corners of a polygon in order, going either way round, then tap the first corner again to close it. The pattern appears inside it.</li>
+  <li>While the new step is open, tap the corners of more polygons to add them to the same step. Then <span class="ui">Save</span> it like any other step.</li>
+</ol>
+<ul>
+  <li><b>Change the angle at any time.</b> Open the step and drag its <span class="ui">Contact angle</span> slider. The pattern, fills and interlacing redraw as you go.</li>
+  <li><b>Add or remove polygons later.</b> <span class="ui">Add polygons</span> reopens the step for more corners; <span class="ui">Remove the last polygon</span> takes one off.</li>
+  <li><b>It follows the construction.</b> The corners are scaffolding points, so dragging U moves and turns the pattern with everything else.</li>
+  <li><b>Symmetry.</b> The step repeats with its symmetry like any other step, so you can pick polygons in one slice and let the rest follow. If a polygon already goes all the way round the center, set the step’s symmetry to None.</li>
+  <li><b>Long sides.</b> A side two or more times as long as its neighbours counts as that many sides, each with its own middle, so the lines line up with the polygons beside it.</li>
+</ul>
+<h3>From the Hankin Sketchpad</h3>
+<p>The <a href="sketchpad">Hankin Sketchpad</a> is a quicker place to try out frameworks: you attach polygons to each other instead of constructing them. Its <span class="ui">Open in Workbench</span> button brings the sketch here as scaffolding (the polygon sides) plus one Hankin step, <b>H1</b>, covering every polygon, so you can still change the contact angle. The imported sides sit where the Sketchpad placed them, so dragging U doesn’t move an imported sketch.</p>
+
+<h2 id="symmetry">5. Symmetry</h2>
 <p>Islamic patterns repeat around a center, so you only draw one slice and the workbench repeats it for you.</p>
 <ul>
   <li><b>Symmetry for what you draw next</b> appears in the steps panel when you start a new step. Choose the number of slices (None, 2, 3, 4, 5, 6, 8, 10, 12 or 16) and whether to add <span class="ui">Mirror reflections</span>.</li>
@@ -130,7 +150,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
 <figure><img src="guide/step.jpg" alt="A pattern-line step open for editing" width="1800" height="1140" loading="lazy">
 <figcaption>An open step: its instructions, a picture, the points it uses, and its symmetry. The shaded slice and the purple mirror lines show on the drawing.</figcaption></figure>
 
-<h2 id="steps">5. Working with steps</h2>
+<h2 id="steps">6. Working with steps</h2>
 <p>The panel on the right lists the whole construction. Click a group’s heading to open or close it; <span class="ui">Show all</span> and <span class="ui">Fold</span> open and close every group.</p>
 <ul>
   <li><b>Open a step</b> by clicking it in the list or by tapping its object in the drawing with the Select tool. The step shows its written instructions and a small picture, with the points it uses marked A, B and C.</li>
@@ -143,7 +163,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
 </ul>
 <p>If you delete or change a step that later steps depend on, the workbench tells you how many steps now need fixing.</p>
 
-<h2 id="tiling">6. Tiling: repeating the design</h2>
+<h2 id="tiling">7. Tiling: repeating the design</h2>
 <p>Tiling slides copies of your design across the page to make a continuous pattern.</p>
 <ol>
   <li>Open the <span class="ui">Tiling</span> group and click <span class="ui">Pick the repeat directions</span>.</li>
@@ -157,7 +177,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
   <li>In <span class="ui">View</span>, <span class="ui">Outline the original tile</span> and <span class="ui">Show the repeat-direction arrows</span> show how the tiling is set up.</li>
 </ul>
 
-<h2 id="fills">7. Fills: coloring regions</h2>
+<h2 id="fills">8. Fills: coloring regions</h2>
 <ul>
   <li>Choose the <span class="ui">Fill</span> tool, pick one of the numbered colors, and tap inside a region.</li>
   <li>The fill follows the step’s symmetry, so matching regions around the center are colored together.</li>
@@ -167,7 +187,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
 </ul>
 <p>The numbered colors come from the palette you choose under Style, so changing the palette recolors the whole design.</p>
 
-<h2 id="style">8. Style</h2>
+<h2 id="style">9. Style</h2>
 <p><span class="ui">Style</span> opens a side panel for the look of the finished drawing. The drawing stays visible so you can watch it change.</p>
 <figure><img src="guide/style.jpg" alt="The Style panel beside a finished design" width="1800" height="1140" loading="lazy">
 <figcaption>Style settings apply to the whole design.</figcaption></figure>
@@ -179,7 +199,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
   <li><b>Interlace the bands</b> weaves the bands over and under each other where they cross.</li>
 </ul>
 
-<h2 id="view">9. View</h2>
+<h2 id="view">10. View</h2>
 <p><span class="ui">View</span> controls what you see while you work. These settings don’t change the design itself.</p>
 <ul>
   <li><span class="ui">Show scaffolding</span> and <span class="ui">Show points</span></li>
@@ -188,7 +208,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
   <li><b>Labels</b> for points, lines, segments, circles and pattern lines. To show or hide a single object’s label, open its step and use its Label setting.</li>
 </ul>
 
-<h2 id="saving">10. Saving and My designs</h2>
+<h2 id="saving">11. Saving and My designs</h2>
 <figure><img src="guide/designs.jpg" alt="The My designs window" width="1800" height="1140" loading="lazy">
 <figcaption>My designs lists what you’ve saved, with the example designs underneath.</figcaption></figure>
 <ul>
@@ -200,7 +220,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
 </ul>
 <p>If you start a new design or open another one with unsaved changes, the workbench asks first.</p>
 
-<h2 id="export">11. Export</h2>
+<h2 id="export">12. Export</h2>
 <table>
   <tr><th>Export</th><th>What you get</th></tr>
   <tr><td>SVG image</td><td>A picture that stays sharp at any size and opens in design apps.</td></tr>
@@ -211,7 +231,7 @@ footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule);
 </table>
 <p>Images show what is on screen at that moment, so zoom and pan to frame the picture first. Tick <span class="ui">Include the scaffolding lines</span> if you want the construction in the image.</p>
 
-<h2 id="keys">12. Shortcuts and tips</h2>
+<h2 id="keys">13. Shortcuts and tips</h2>
 <table>
   <tr><th>Key</th><th>Action</th></tr>
   <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
