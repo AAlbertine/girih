@@ -18,7 +18,7 @@
   --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f1f5f3; --danger: #a8402a;
   --paper: #fbfcfb; --line: #14221f; --frame: #6f8681; --dot: #c8682c; --open: #c8682c;
   --t3: #f3dfa6; --t4: #f1c3ad; --t5: #b9dcd4; --t6: #bcd0ee; --t8: #dccbe9; --t10: #c9e2b4; --t12: #f2c9d8; --tr: #f0d2b8; --tb: #cfd6dc; --tl: #d5d2ee; --tn: #ead9b0; --tf: #e3e6e2;
-  --f0: #2f8f86; --f1: #e0ac4a; --f2: #c8682c; --f3: #4a78b8; --f4: #8a5aa0; --f5: #e9d7ab;
+  --f0: #2f8f86; --f1: #e0ac4a; --f2: #c8682c; --f3: #4a78b8; --f4: #8a5aa0; --f5: #e9d7ab; --f6: #5f8f3e; --f7: #a8473a; --f8: #86bcd9; --f9: #3f3f72;
   --display: "DM Sans", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -98,7 +98,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad <span class="ver" title="App version">v24</span></h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v25</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
@@ -171,7 +171,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
   </div>
 
   <p class="note"><b>How it works.</b> Every shape starts with sides of the same length, so any shape can sit against any other; Reshape then lets you drag corners to stretch or shrink sides, and Segment adds single sides; any gap they close off becomes a polygon. From the middle of each side, two lines go into the polygon at the contact angle, one aimed at each end of the side; the two lines aimed at the same corner meet. A side two or more units long counts as that many sides. Where two polygons share a side, the lines run straight through from one to the next.</p>
-  <p class="note foot">© 2026 April Albertine · A companion to the <a id="wbHome" href="https://aalbertine.github.io/girih/">Girih Workbench</a></p>
+  <p class="note foot">© 2026 April Albertine · <span id="verFoot"></span> · A companion to the <a id="wbHome" href="https://aalbertine.github.io/girih/">Girih Workbench</a></p>
 </div>
 
 <script>
@@ -273,8 +273,17 @@ function patternFaces(all) {
     if (loop.length < 3 || new Set(loop).size !== loop.length) continue;
     const pts = loop.map(z => nodes.get(z).p), m = pts.length; let area = 0, corners = 0;
     pts.forEach((z, i) => { area += crs(z, pts[(i + 1) % m]); const a = sub(z, pts[(i + m - 1) % m]), b = sub(pts[(i + 1) % m], z); if (Math.abs(crs(a, b)) > 0.02 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) corners++; });
-    if (area > 1e-4) out.push({ pts, corners });
+    if (area > 1e-4) { let per = 0; pts.forEach((z, i) => { per += dist(z, pts[(i + 1) % m]); }); out.push({ pts, corners, loop, cls: corners + ':' + (area / 2).toFixed(3) + ':' + per.toFixed(3) }); }
   }
+  // colours: each kind of shape keeps one colour where it can, but two shapes that share a side never get the same colour
+  const byEdge = new Map(); out.forEach((f, i) => f.loop.forEach((z, j) => { const y = f.loop[(j + 1) % f.loop.length], k = z < y ? z + '|' + y : y + '|' + z; if (!byEdge.has(k)) byEdge.set(k, []); byEdge.get(k).push(i); }));
+  const nb = out.map(() => new Set()); for (const l of byEdge.values()) for (const i of l) for (const j of l) if (i !== j) nb[i].add(j);
+  const classes = [...new Set(out.map(f => f.cls))].sort((a, b) => out.filter(f => f.cls === b).length - out.filter(f => f.cls === a).length);
+  const PAL = 10, prefer = new Map(classes.map((c, i) => [c, i % PAL]));
+  const order = out.map((f, i) => i).sort((a, b) => classes.indexOf(out[a].cls) - classes.indexOf(out[b].cls));
+  for (const i of order) { const taken = new Set([...nb[i]].map(j => out[j].col).filter(c => c != null)), p = prefer.get(out[i].cls);
+    let c = p; if (taken.has(c)) { c = null; for (let k = 1; k <= PAL; k++) { const t = (p + k) % PAL; if (!taken.has(t)) { c = t; break; } } }
+    out[i].col = c == null ? p : c; }
   return pfCache = out;
 }
 // ---------- hand the sketch to the Girih Workbench ----------
@@ -397,7 +406,7 @@ function draw() {
   const path = (pts, close) => { pts.forEach((p, k) => k ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); if (close) ctx.closePath(); };
   const all = polys();
   if (state.fill) for (const t of all) { ctx.beginPath(); path(t.pts, true); ctx.fillStyle = tok(t.kind === 'free' ? '--tf' : shapeOf(t.kind).tint); ctx.fill(); }
-  if (state.shapes) for (const f of patternFaces(all)) { ctx.beginPath(); path(f.pts, true); ctx.fillStyle = tok('--f' + f.corners % 6); ctx.fill(); }
+  if (state.shapes) for (const f of patternFaces(all)) { ctx.beginPath(); path(f.pts, true); ctx.fillStyle = tok('--f' + f.col); ctx.fill(); }
   if (state.tilesOn) { ctx.strokeStyle = tok('--frame'); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); for (const t of all) path(t.pts, true); for (const g of state.segs) path(g); ctx.stroke(); ctx.setLineDash([]); }
   const H2 = all.map(t => hankin(t.pts, state.angle));
   if (state.pattern) { ctx.strokeStyle = tok('--line'); ctx.lineWidth = state.weight; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); for (const h of H2) for (const p of h.paths) path(p); ctx.stroke(); }
@@ -717,6 +726,7 @@ $('zin').onclick = () => { view.s = Math.min(220, view.s * 1.25); redraw(); };
 $('zout').onclick = () => { view.s = Math.max(10, view.s / 1.25); redraw(); };
 $('zfit').onclick = fit;
 $('send').onclick = sendToWorkbench;
+$('verFoot').textContent = 'Version ' + document.querySelector('h1 .ver').textContent.replace(/^v/, '');
 $('openWb').href = WB; $('wbHome').href = WB;
 for (const ev of ['pointerdown', 'focus', 'mouseenter', 'keydown']) $('openWb').addEventListener(ev, () => { $('openWb').href = workbenchLink(); });
 window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z') && !/TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('undo').click(); return; }
