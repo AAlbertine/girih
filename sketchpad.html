@@ -69,6 +69,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .turnrow { display: flex; align-items: center; gap: 10px; }
 .turnrow[hidden] { display: none; }
 .shape-menu[hidden] { display: none; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatches button { width: 38px; height: 34px; padding: 0; border: 2px solid var(--rule); border-radius: 6px; }
+.swatches button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--panel) inset; }
+.swatches button.auto { width: auto; padding: 0 10px; background: var(--chip); color: var(--ink); font-size: 13px; font-weight: 600; }
+#palette { font: inherit; color: var(--ink); background: var(--chip); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 8px; width: 100%; }
 .namerow { display: flex; align-items: center; gap: 8px; }
 #sname { flex: 1; min-width: 0; font: 600 16px/1.3 var(--body); color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 6px 8px; margin-left: -8px; }
 #sname:hover, #sname:focus { border-color: var(--rule); background: var(--chip); outline: none; }
@@ -117,7 +122,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad <span class="ver" title="App version">v27</span></h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v28</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
@@ -136,6 +141,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
           <button type="button" id="toolSeg" aria-pressed="false">Segment</button>
           <button type="button" id="toolShape" aria-pressed="false">Reshape</button>
           <button type="button" id="toolRemove" aria-pressed="false">Remove</button>
+          <button type="button" id="toolPaint" aria-pressed="false">Paint</button>
         </div>
         <div class="shape-menu" id="shapeMenu" hidden>
           <div class="label" id="trayLabel">Shape to attach</div>
@@ -164,6 +170,13 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
         <div class="angle"><label class="label" for="angle">Contact angle</label><output id="angleOut" for="angle">54°</output></div>
         <input type="range" id="angle" min="5" max="85" step="0.5" value="54">
         <div class="quick" id="quick" role="group" aria-label="Common contact angles"></div>
+      </div>
+
+      <div class="group">
+        <label class="label" for="palette">Colors</label>
+        <select id="palette"></select>
+        <div class="swatches" id="swatches" role="group" aria-label="Paint color"></div>
+        <p class="small" id="palNote"></p>
       </div>
 
       <div class="group">
@@ -233,12 +246,88 @@ const SHAPES = [
 ];
 const shapeOf = id => SHAPES.find(s => s.id === id) || SHAPES[0];
 
-const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: [0, 0], sym: 1, showCenter: true, name: 'Untitled sketch', sketchId: null, savedAs: '' };
+const PAL_GROUPS = [
+  ['Islamic architecture', [
+    { id: 'alhambra', name: 'Alhambra, Granada', colors: ['#f1e6cf', '#1f4e8c', '#2e7d5b', '#c99a2e', '#8c2f1f', '#1b1b1b'], bg: 0, band: 5 },
+    { id: 'iznik', name: 'Iznik tiles', colors: ['#f7f4ec', '#1d4fa1', '#2aa39a', '#c53a2a', '#0f2a4a', '#7cc3b7'], bg: 0, band: 4 },
+    { id: 'isfahan', name: 'Shah Mosque, Isfahan', colors: ['#16406f', '#2f8fc0', '#56c2c9', '#f0d07e', '#f6f0de', '#6f9a3a'], bg: 0, band: 4 },
+    { id: 'zellige', name: 'Moroccan zellige', colors: ['#f4efe4', '#1b5e3a', '#2b6aa0', '#e0ad3a', '#b0342a', '#151515'], bg: 0, band: 5 },
+    { id: 'dome', name: 'Dome of the Rock', colors: ['#132a5e', '#2f6fb8', '#57a9d6', '#e7b525', '#f5efdd', '#2d6b4f'], bg: 0, band: 3 },
+    { id: 'lotf', name: 'Sheikh Lotfollah, Isfahan', colors: ['#3b2a1e', '#e8d3a8', '#c79a52', '#2e7f8a', '#1d4f73', '#7a3b2e'], bg: 0, band: 1 },
+    { id: 'bluemosque', name: 'Blue Mosque, Istanbul', colors: ['#f3efe6', '#1d3f7a', '#3c78b5', '#8fc1e3', '#b8312f', '#2a2a2a'], bg: 0, band: 1 },
+    { id: 'registan', name: 'Registan, Samarkand', colors: ['#0f3d5c', '#1f7ea8', '#4fb7c9', '#f2c14e', '#f7f1e1', '#a63c1e'], bg: 0, band: 4 },
+    { id: 'bukhara', name: 'Bukhara turquoise', colors: ['#123a4f', '#2b8fa3', '#e6cf8b', '#f5ede0', '#9a4a2a', '#3f7f4f'], bg: 0, band: 3 },
+    { id: 'fez', name: 'Medersa, Fez', colors: ['#efe6d2', '#2f6b4f', '#c48a2c', '#3b5f8f', '#8c3b2a', '#1f1a17'], bg: 0, band: 5 },
+    { id: 'cairo', name: 'Mamluk Cairo', colors: ['#e8dcc4', '#5b3a24', '#a9772f', '#3c6e71', '#1f2d3a', '#b84a33'], bg: 0, band: 4 },
+    { id: 'seville', name: 'Alcázar, Seville', colors: ['#f0e4cc', '#1e5a8c', '#e0a93b', '#2e7a4f', '#b5402c', '#2a2421'], bg: 0, band: 5 },
+    { id: 'cordoba', name: 'Mosque of Córdoba', colors: ['#f2e7d5', '#a8321f', '#d9b88a', '#3b2a20', '#7a8c5a'], bg: 0, band: 3 },
+    { id: 'humayun', name: 'Red sandstone, Delhi', colors: ['#9c3d2a', '#f1e3c8', '#c9a66b', '#5a2418', '#2f4a3a', '#e6c89a'], bg: 0, band: 1 },
+    { id: 'taj', name: 'Taj Mahal inlay', colors: ['#f7f4ee', '#d8d2c6', '#2f5d50', '#8e2b3a', '#c49a3c', '#1f3a5f'], bg: 0, band: 5 },
+  ]],
+  ['Textiles and crafts', [
+    { id: 'carpet', name: 'Persian carpet', colors: ['#7b1e1e', '#1c2b4a', '#e3c16f', '#f1e6d0', '#3f6b5b', '#a9532c'], bg: 0, band: 3 },
+    { id: 'kilim', name: 'Kilim', colors: ['#b23a2a', '#e8b04a', '#2f4b6e', '#f2e8d5', '#3c2a24', '#6b8f5e'], bg: 4, band: 3 },
+    { id: 'suzani', name: 'Suzani embroidery', colors: ['#f3e9d7', '#c0392b', '#e67e22', '#7d3c98', '#1f618d', '#2e2e2e'], bg: 0, band: 5 },
+    { id: 'ikat', name: 'Ikat silk', colors: ['#f4efe3', '#3b1f5e', '#c2185b', '#f9a825', '#00796b', '#1a1a1a'], bg: 0, band: 5 },
+    { id: 'batik', name: 'Indigo batik', colors: ['#0e1f3b', '#24477a', '#6f8fb8', '#e8ecf2', '#c9a96e'], bg: 0, band: 3 },
+    { id: 'mudcloth', name: 'Mud cloth', colors: ['#2b2420', '#f0e6d6', '#8a6e55', '#c4a98a'], bg: 0, band: 1 },
+  ]],
+  ['Nature', [
+    { id: 'olive', name: 'Olive grove', colors: ['#2f3b23', '#6b7d3c', '#b9b77a', '#efe8d1', '#8a5a3b'], bg: 0, band: 3 },
+    { id: 'pomegranate', name: 'Pomegranate', colors: ['#5a0f1c', '#b3203a', '#e86a5c', '#f6e3cf', '#4c6b3a', '#d9a441'], bg: 0, band: 3 },
+    { id: 'saffron', name: 'Saffron and sky', colors: ['#1c3f60', '#f4a300', '#f7e7c1', '#d1495b', '#66a5ad'], bg: 0, band: 2 },
+    { id: 'lapis', name: 'Lapis and gold', colors: ['#0b1d4a', '#1f3f8f', '#3e6fd1', '#d4af37', '#f5ecd0'], bg: 0, band: 3 },
+    { id: 'rose', name: 'Rose garden', colors: ['#fdf0f2', '#e57a8f', '#b23a5b', '#5e8c61', '#2e3b2f', '#f6c9a8'], bg: 0, band: 4 },
+    { id: 'night', name: 'Night sky', colors: ['#0a0f24', '#1b2a52', '#3f5aa6', '#f2d16b', '#e8ecf5'], bg: 0, band: 3 },
+    { id: 'reef', name: 'Coral reef', colors: ['#073b4c', '#118ab2', '#06d6a0', '#ffd166', '#ef476f', '#fbf6ef'], bg: 0, band: 5 },
+    { id: 'autumn', name: 'Autumn', colors: ['#3b1f0f', '#8c3b12', '#d9822b', '#f2c14e', '#f7ecd6', '#5b6b2a'], bg: 0, band: 4 },
+    { id: 'emerald', name: 'Emerald', colors: ['#06281f', '#0b6e4f', '#2fa36b', '#a8e0c1', '#f1f7f2'], bg: 0, band: 4 },
+  ]],
+  ['Modern', [
+    { id: 'bauhaus', name: 'Bauhaus', colors: ['#f4f1ea', '#d62828', '#003049', '#f77f00', '#fcbf49', '#111111'], bg: 0, band: 5 },
+    { id: 'nordic', name: 'Nordic', colors: ['#eef1f2', '#2e3a46', '#7c98a6', '#c9b79c', '#a3512c'], bg: 0, band: 1 },
+    { id: 'neon', name: 'Neon night', colors: ['#0d0221', '#f72585', '#7209b7', '#4cc9f0', '#b8f2e6'], bg: 0, band: 4 },
+    { id: 'midcentury', name: 'Mid-century', colors: ['#f3e9d2', '#e07a5f', '#3d405b', '#81b29a', '#f2cc8f', '#2b2d42'], bg: 0, band: 5 },
+    { id: 'citrus', name: 'Citrus', colors: ['#fffbea', '#f9c80e', '#f86624', '#ea3546', '#43bccd', '#2b2d42'], bg: 0, band: 5 },
+  ]],
+  ['Minimal', [
+    { id: 'blueprint', name: 'Blueprint', colors: ['#0f3b6e', '#e8f1fb', '#5d8ac2', '#a9c6e8'], bg: 0, band: 1 },
+    { id: 'graphite', name: 'Graphite', colors: ['#1e1e1e', '#f2f2f2', '#7a7a7a', '#bdbdbd', '#3d3d3d'], bg: 0, band: 1 },
+    { id: 'sepia', name: 'Sepia', colors: ['#f3e7d3', '#3e2c1c', '#a57c52', '#d9bf94', '#6b4f36'], bg: 0, band: 1 },
+    { id: 'terracotta', name: 'Terracotta', colors: ['#f5e6d6', '#c0623b', '#8a3a22', '#e3a77c', '#3b2a22'], bg: 0, band: 4 },
+  ]],
+
+  ['Classic', [
+    { id: 'summer', name: 'Summer dream', colors: ['#3a7ca5', '#4fb0b8', '#fbf6dc', '#e0796a', '#f6d6b8'], bg: 1, band: 2 },
+    { id: 'sunset', name: 'Dark sunset', colors: ['#2f4858', '#f3ecd0', '#d9a441', '#9b3d2f', '#5a1a14'], bg: 0, band: 1 },
+    { id: 'earth', name: 'Earthy tones', colors: ['#2c4c3b', '#5f8a6b', '#f4e9d8', '#e8b9a3', '#c98a4b'], bg: 2, band: 0 },
+    { id: 'pop', name: 'Contrast pop', colors: ['#0b1a2e', '#fbfbf7', '#3fb3aa', '#d93a3a', '#f2a33a'], bg: 0, band: 1 },
+    { id: 'turq', name: 'Turquoise harmony', colors: ['#1f4e6b', '#2f7f93', '#3fa7a3', '#79cf9c', '#eef6d2'], bg: 4, band: 0 },
+    { id: 'pastel', name: 'Pastel', colors: ['#fbe3e8', '#fdf3c6', '#c9f0d6', '#cfe3fb', '#e5d6fb'], bg: 1, band: 4 },
+    { id: 'ink', name: 'Ink on paper', colors: ['#fbfaf6', '#1b1b1b', '#d9d4c8', '#9c9585'], bg: 0, band: 1 },
+    { id: 'ottoman', name: 'Ottoman red and gold', colors: ['#7a1414', '#c8102e', '#e9b949', '#1c2a4a', '#f4ead2', '#3a6b4c'], bg: 0, band: 2 },
+    { id: 'indigo', name: 'Indigo and terracotta', colors: ['#1e2a5a', '#c4623a', '#e9d8b4', '#7d93b8', '#3c2a22'], bg: 0, band: 2 },
+    { id: 'ocean', name: 'Ocean', colors: ['#03256c', '#2541b2', '#1768ac', '#06bee1', '#e8f6fb'], bg: 0, band: 4 },
+    { id: 'desert', name: 'Desert dusk', colors: ['#3d2c4e', '#a8577e', '#e29578', '#f2cc8f', '#fff3e2'], bg: 0, band: 4 },
+    { id: 'jewel', name: 'Jewel tones (12)', colors: ['#0b132b', '#1c2541', '#5bc0be', '#3a86ff', '#8338ec', '#ff006e', '#fb5607', '#ffbe0b', '#2ec4b6', '#e71d36', '#f7f7f2', '#6a994e'], bg: 0, band: 10 },
+    { id: 'mono', name: 'Two tones', colors: ['#14213d', '#f5f1e6'], bg: 0, band: 1 },
+  ]],
+];
+const SKETCHPAD_PAL = { id: 'sketchpad', name: 'Sketchpad (original)' };
+const palOf = id => PAL_GROUPS.flatMap(g => g[1]).find(p => p.id === id) || SKETCHPAD_PAL;
+// the fill colours of a palette (its line colour left out), at most five
+function palFills() { const p = palOf(state.palette); if (p === SKETCHPAD_PAL) return null; return p.colors.filter((c, i) => i !== p.band).slice(0, 5); }
+function palLine() { const p = palOf(state.palette); return p === SKETCHPAD_PAL ? null : p.colors[p.band]; }
+const mixHex = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+const toHex = c => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : '#ffffff'; };
+const KIND_ORDER = ['p3', 'p4', 'p5', 'p6', 'p8', 'p10', 'p12', 'rh', 'thin', 'bow', 'long', 'free'];
+const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: [0, 0], sym: 1, showCenter: true, palette: 'sketchpad', paint: 0, shapeCols: {}, faceCols: {}, name: 'Untitled sketch', sketchId: null, savedAs: '' };
 let restored = false;
 try { const s = JSON.parse(localStorage.getItem('hankin-sketchpad-2') || 'null'); if (s && Array.isArray(s.tiles)) { Object.assign(state, s); restored = true; } } catch (e) {}
 if (!(state.sym >= 1)) state.sym = 1;
+if (!state.shapeCols || typeof state.shapeCols !== 'object') state.shapeCols = {}; if (!state.faceCols || typeof state.faceCols !== 'object') state.faceCols = {};
 const remember = () => { try { localStorage.setItem('hankin-sketchpad-2', JSON.stringify(state)); } catch (e) {} };
-const undoStack = [], pushUndo = () => { undoStack.push(JSON.stringify({ tiles: state.tiles, segs: state.segs, center: state.center })); if (undoStack.length > 100) undoStack.shift(); };
+const undoStack = [], pushUndo = () => { undoStack.push(JSON.stringify({ tiles: state.tiles, segs: state.segs, center: state.center, shapeCols: state.shapeCols, faceCols: state.faceCols })); if (undoStack.length > 100) undoStack.shift(); };
 
 // ---------- geometry ----------
 const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], crs = (p, q) => p[0] * q[1] - p[1] * q[0], dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -289,8 +378,17 @@ function faces() {
 }
 // The closed shapes the pattern lines make: cut every line where it crosses another, then walk round each enclosed region.
 let pfKey = '', pfCache = [];
+const shapeKey = c => c[0].toFixed(3) + ',' + c[1].toFixed(3);
+// colours on the board: a palette's fills, or the Sketchpad's own colours
+function shapeColor(i, tok) { const F = palFills(); return F ? F[i % F.length] : tok('--f' + (i % 5)); }
+function polyColor(t, tok) {
+  const F = palFills(), paper = toHex(tok('--paper')), painted = t.kind === 'free' ? state.faceCols[shapeKey(center(t.pts))] : t.col;
+  if (painted != null) return F ? mixHex(F[painted % F.length], paper, 0.35) : mixHex(toHex(tok('--f' + (painted % 5))), paper, 0.35);
+  if (!F) return tok(t.kind === 'free' ? '--tf' : shapeOf(t.kind).tint);
+  return mixHex(F[Math.max(0, KIND_ORDER.indexOf(t.kind)) % F.length], paper, 0.55);
+}
 function patternFaces(all) {
-  const k = state.angle + JSON.stringify(all.map(t => t.pts)); if (k === pfKey) return pfCache; pfKey = k;
+  const NF = palFills() ? palFills().length : 5, k = state.angle + JSON.stringify(all.map(t => t.pts)) + NF + JSON.stringify(state.shapeCols); if (k === pfKey) return pfCache; pfKey = k;
   const S = []; for (const t of all) for (const p of hankin(t.pts, state.angle).paths) for (let i = 0; i + 1 < p.length; i++) if (dist(p[i], p[i + 1]) > 1e-6) S.push([p[i], p[i + 1], [0, 1]]);
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
     const A = S[i], B = S[j], r = sub(A[1], A[0]), e = sub(B[1], B[0]), den = crs(r, e); if (Math.abs(den) < 1e-9) continue;
@@ -308,7 +406,7 @@ function patternFaces(all) {
     if (loop.length < 3 || new Set(loop).size !== loop.length) continue;
     const pts = loop.map(z => nodes.get(z).p), m = pts.length; let area = 0, corners = 0;
     pts.forEach((z, i) => { area += crs(z, pts[(i + 1) % m]); const a = sub(z, pts[(i + m - 1) % m]), b = sub(pts[(i + 1) % m], z); if (Math.abs(crs(a, b)) > 0.02 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) corners++; });
-    if (area > 1e-4) { let per = 0; pts.forEach((z, i) => { per += dist(z, pts[(i + 1) % m]); }); out.push({ pts, corners, loop, cls: corners + ':' + (area / 2).toFixed(3) + ':' + per.toFixed(3) }); }
+    if (area > 1e-4) { let per = 0; pts.forEach((z, i) => { per += dist(z, pts[(i + 1) % m]); }); const cen = center(pts); out.push({ pts, corners, loop, key: shapeKey(cen), cls: corners + ':' + (area / 2).toFixed(3) + ':' + per.toFixed(3) }); }
   }
   // two shapes that share a side never get the same colour
   const byEdge = new Map(); out.forEach((f, i) => f.loop.forEach((z, j) => { const y = f.loop[(j + 1) % f.loop.length], k = z < y ? z + '|' + y : y + '|' + z; if (!byEdge.has(k)) byEdge.set(k, []); byEdge.get(k).push(i); }));
@@ -316,18 +414,19 @@ function patternFaces(all) {
   const classes = [...new Set(out.map(f => f.cls))].sort((a, b) => out.filter(f => f.cls === b).length - out.filter(f => f.cls === a).length);
   // five colours: kinds keep their colour where they can; if the quick pass leaves a shape with no free colour,
   // a fuller search (most-constrained shape first, with backtracking) finds a five-colour answer
-  const PAL = 5, prefer = new Map(classes.map((c, i) => [c, i % PAL]));
+  const PAL = Math.max(1, NF), prefer = new Map(classes.map((c, i) => [c, i % PAL]));
+  const fixed = i => state.shapeCols[out[i].key] != null; out.forEach(f => { const c = state.shapeCols[f.key]; if (c != null) f.col = c % PAL; }); // painted shapes keep their colour
   const order = out.map((f, i) => i).sort((a, b) => classes.indexOf(out[a].cls) - classes.indexOf(out[b].cls));
   let ok = true;
-  for (const i of order) { const taken = new Set([...nb[i]].map(j => out[j].col).filter(c => c != null)), p = prefer.get(out[i].cls);
+  for (const i of order) { if (fixed(i)) continue; const taken = new Set([...nb[i]].map(j => out[j].col).filter(c => c != null)), p = prefer.get(out[i].cls);
     let c = taken.has(p) ? null : p; if (c == null) for (let k = 1; k < PAL; k++) { const t = (p + k) % PAL; if (!taken.has(t)) { c = t; break; } }
     if (c == null) { ok = false; break; } out[i].col = c; }
   if (!ok) {
-    out.forEach(f => { f.col = null; }); let steps = 0;
+    out.forEach((f, i) => { if (!fixed(i)) f.col = null; }); let steps = 0;
     const pick = () => { let best = -1, bs = -1; out.forEach((f, i) => { if (f.col != null) return; const sat = new Set([...nb[i]].map(j => out[j].col).filter(c => c != null)).size; if (sat > bs || (sat === bs && nb[i].size > nb[best].size)) { bs = sat; best = i; } }); return best; };
     const solve = () => { const i = pick(); if (i < 0) return true; if (++steps > 20000) return false; const taken = new Set([...nb[i]].map(j => out[j].col)), p = prefer.get(out[i].cls);
       for (let k = 0; k < PAL; k++) { const c = (p + k) % PAL; if (taken.has(c)) continue; out[i].col = c; if (solve()) return true; } out[i].col = null; return false; };
-    if (!solve()) for (const i of order) if (out[i].col == null) { const taken = new Set([...nb[i]].map(j => out[j].col)); let c = 0; while (taken.has(c)) c++; out[i].col = c; } // a sixth colour only if the search gives up
+    if (!solve()) for (const i of order) if (out[i].col == null) { const taken = new Set([...nb[i]].map(j => out[j].col)); let c = 0; while (taken.has(c) && c < PAL - 1) c++; out[i].col = c; } // if the search gives up, the least clash it can manage
   }
   return pfCache = out;
 }
@@ -361,7 +460,7 @@ function workbenchLink() {
 }
 // ---------- saving sketches: a list kept in this browser, and files ----------
 const SK_KEY = 'hankin-sketches';
-const drawing = () => ({ tiles: state.tiles, segs: state.segs, center: state.center, sym: state.sym, angle: state.angle, weight: state.weight, tilesOn: state.tilesOn, mids: state.mids, fill: state.fill, pattern: state.pattern, shapes: state.shapes, showCenter: state.showCenter });
+const drawing = () => ({ tiles: state.tiles, segs: state.segs, center: state.center, sym: state.sym, angle: state.angle, weight: state.weight, tilesOn: state.tilesOn, mids: state.mids, fill: state.fill, pattern: state.pattern, shapes: state.shapes, showCenter: state.showCenter, palette: state.palette, shapeCols: state.shapeCols, faceCols: state.faceCols });
 const drawingKey = () => JSON.stringify(drawing());
 function readList() { try { const l = JSON.parse(localStorage.getItem(SK_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return null; } }
 function writeList(l) { try { localStorage.setItem(SK_KEY, JSON.stringify(l)); return true; } catch (e) { return false; } }
@@ -373,8 +472,9 @@ function thumbnail() {
   const css = getComputedStyle(document.documentElement), tk = v => css.getPropertyValue(v).trim(), P = p => [N / 2 + (p[0] - (x0 + x1) / 2) * k, N / 2 - (p[1] - (y0 + y1) / 2) * k];
   const poly = q => { g.beginPath(); q.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
   g.fillStyle = tk('--paper'); g.fillRect(0, 0, N, N);
-  for (const t of all) { poly(t.pts); g.fillStyle = tk(t.kind === 'free' ? '--tf' : shapeOf(t.kind).tint); g.fill(); }
-  g.strokeStyle = tk('--line'); g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath();
+  if (state.shapes) for (const f of patternFaces(all)) { poly(f.pts); g.fillStyle = shapeColor(f.col, tk); g.fill(); }
+  else for (const t of all) { poly(t.pts); g.fillStyle = polyColor(t, tk); g.fill(); }
+  g.strokeStyle = palLine() || tk('--line'); g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath();
   for (const t of all) for (const path of hankin(t.pts, state.angle).paths) path.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); });
   g.stroke(); try { return c.toDataURL('image/png'); } catch (e) { return ''; }
 }
@@ -389,7 +489,7 @@ function saveSketch(asNew) {
   state.sketchId = it.id; state.savedAs = drawingKey(); $('sname').value = state.name; sync(); listSketches(); say('Saved “' + state.name + '”.');
 }
 function loadDrawing(d, name, id) {
-  pushUndo(); const keep = ['tiles', 'segs', 'center', 'sym', 'angle', 'weight', 'tilesOn', 'mids', 'fill', 'pattern', 'shapes', 'showCenter'];
+  pushUndo(); const keep = ['tiles', 'segs', 'center', 'sym', 'angle', 'weight', 'tilesOn', 'mids', 'fill', 'pattern', 'shapes', 'showCenter', 'palette', 'shapeCols', 'faceCols'];
   for (const k of keep) if (d[k] !== undefined) state[k] = JSON.parse(JSON.stringify(d[k]));
   if (!Array.isArray(state.segs)) state.segs = []; if (!Array.isArray(state.center)) state.center = [0, 0];
   state.name = name || 'Untitled sketch'; state.sketchId = id || null; state.savedAs = id ? drawingKey() : '';
@@ -535,13 +635,13 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = tok('--paper'); ctx.fillRect(0, 0, W, H);
   const path = (pts, close) => { pts.forEach((p, k) => k ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p))); if (close) ctx.closePath(); };
   const all = polys();
-  if (state.fill) for (const t of all) { ctx.beginPath(); path(t.pts, true); ctx.fillStyle = tok(t.kind === 'free' ? '--tf' : shapeOf(t.kind).tint); ctx.fill(); }
-  if (state.shapes) for (const f of patternFaces(all)) { ctx.beginPath(); path(f.pts, true); ctx.fillStyle = tok('--f' + f.col); ctx.fill(); }
+  if (state.fill) for (const t of all) { ctx.beginPath(); path(t.pts, true); ctx.fillStyle = polyColor(t, tok); ctx.fill(); }
+  if (state.shapes) for (const f of patternFaces(all)) { ctx.beginPath(); path(f.pts, true); ctx.fillStyle = shapeColor(f.col, tok); ctx.fill(); }
   if (state.tilesOn) { ctx.strokeStyle = tok('--frame'); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); for (const t of all) path(t.pts, true); for (const g of state.segs) path(g); ctx.stroke(); ctx.setLineDash([]); }
   const H2 = all.map(t => hankin(t.pts, state.angle));
-  if (state.pattern) { ctx.strokeStyle = tok('--line'); ctx.lineWidth = state.weight; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); for (const h of H2) for (const p of h.paths) path(p); ctx.stroke(); }
+  if (state.pattern) { ctx.strokeStyle = palLine() || tok('--line'); ctx.lineWidth = state.weight; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); for (const h of H2) for (const p of h.paths) path(p); ctx.stroke(); }
   if (state.mids) { ctx.fillStyle = tok('--dot'); for (const h of H2) for (const m of h.mids) { ctx.beginPath(); ctx.arc(X(m), Y(m), 3, 0, TAU); ctx.fill(); } }
-  if (hoverTile >= 0 && state.tiles[hoverTile]) { ctx.beginPath(); path(state.tiles[hoverTile].pts, true); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
+  if (hoverTile >= 0 && state.tiles[hoverTile] && state.tool !== 'paint') { ctx.beginPath(); path(state.tiles[hoverTile].pts, true); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
   if (pullHover && !pullPreview) { ctx.beginPath(); path([pullHover.a, pullHover.b]); ctx.strokeStyle = tok('--accent'); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke(); }
   if (pullPreview) { const col = tok(pullPreview.blocked ? '--danger' : '--accent'); ctx.beginPath(); path([pullPreview.a, pullPreview.b]); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.setLineDash([]);
     for (const p of [pullPreview.a, pullPreview.b]) { ctx.beginPath(); ctx.arc(X(p), Y(p), 4, 0, TAU); ctx.fillStyle = col; ctx.fill(); } }
@@ -709,6 +809,21 @@ function moveCorner(c, sx, sy) {
   for (const r of c.refs) r[0][r[1]] = w.slice(); hoverCorner = w; if (c.center) state.center = w.slice();
   for (const cp of c.copies || []) { const wk = turnAbout(w, cp.k); for (const r of cp.refs) r[0][r[1]] = wk; }
 }
+// Paint: the coloured pattern shape under the pointer when shapes are coloured, otherwise the polygon
+function paintAt(sx, sy) {
+  const w = toWorld(sx, sy), idx = state.paint, keys = c => { const out = [c]; for (let k = 1; k < state.sym; k++) out.push(turnAbout(c, k)); return out; };
+  if (state.shapes) {
+    const f = patternFaces(polys()).find(f => inside(f.pts, w)); if (!f) return say('Click a colored shape to paint it.');
+    pushUndo(); state.shapeCols = { ...state.shapeCols }; for (const c of keys(center(f.pts))) { const k = shapeKey(c); if (idx == null) delete state.shapeCols[k]; else state.shapeCols[k] = idx; }
+    return sync();
+  }
+  const all = polys(); let hit = null; for (let i = all.length - 1; i >= 0 && !hit; i--) if (inside(all[i].pts, w)) hit = all[i]; if (!hit) return say('Click a polygon to paint it.');
+  pushUndo(); const C = keys(center(hit.pts));
+  if (!state.fill) state.fill = true;
+  for (const t of state.tiles) if (C.some(c => near(c, center(t.pts)) && t.pts.length === hit.pts.length)) { if (idx == null) delete t.col; else t.col = idx; }
+  if (hit.kind === 'free') { state.faceCols = { ...state.faceCols }; for (const c of C) { const k = shapeKey(c); if (idx == null) delete state.faceCols[k]; else state.faceCols[k] = idx; } }
+  sync();
+}
 function tileAt(sx, sy) { const w = toWorld(sx, sy); for (let i = state.tiles.length - 1; i >= 0; i--) if (inside(state.tiles[i].pts, w)) return i; return -1; }
 function proposal(sx, sy, R) { // what attaching here would add
   const sh = shapeOf(state.shape);
@@ -780,6 +895,7 @@ function up(e) {
   if (!g || g.moved || e.type === 'pointercancel') return;
   if (state.tool === 'reshape') return;
   if (state.tool === 'add') attach(g.x, g.y, g.type === 'mouse' ? 16 : 26);
+  else if (state.tool === 'paint') paintAt(g.x, g.y);
   else if (state.tool === 'center') { // a corner if one is close, else the middle of the polygon under the pointer, else the spot itself
     const c = cornerNear(g.x, g.y, g.type === 'mouse' ? 12 : 24), w = toWorld(g.x, g.y), t = c ? null : polys().find(t => inside(t.pts, w));
     state.center = c ? c.o : t ? center(t.pts) : w; sync(); say(c ? 'Center set on that corner.' : t ? 'Center set at the middle of that polygon.' : 'Center set there.');
@@ -798,16 +914,16 @@ function up(e) {
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerleave', () => { if (gesture) return; if (ghost || hoverTile >= 0 || hoverSeg >= 0 || hoverCorner || segHover || pullHover) { ghost = null; hoverTile = hoverSeg = -1; hoverCorner = segHover = pullHover = radial = null; redraw(); } });
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = toWorld(e.offsetX, e.offsetY), k = Math.exp(-e.deltaY * 0.0015), s = Math.max(10, Math.min(220, view.s * k)); view.cx = w[0] - (e.offsetX - size.W / 2) / s; view.cy = w[1] + (e.offsetY - size.H / 2) / s; view.s = s; redraw(); }, { passive: false });
-const setCursor = () => { cv.style.cursor = state.tool === 'remove' ? 'pointer' : state.tool === 'reshape' ? 'default' : 'crosshair'; if (state.tool === 'seg') cv.style.cursor = 'crosshair'; };
+const setCursor = () => { cv.style.cursor = state.tool === 'remove' || state.tool === 'paint' ? 'pointer' : state.tool === 'reshape' ? 'default' : 'crosshair'; if (state.tool === 'seg') cv.style.cursor = 'crosshair'; };
 
 // ---------- controls ----------
 function setHint() {
-  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Ends snap to lines from the center through each corner. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? (state.sym > 1 ? 'Drag a corner to reshape; the matching corners around the center move with it. Drag elsewhere to move the board.' : 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.') : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
+  $('hint').textContent = state.tool === 'paint' ? (state.shapes ? 'Pick a color, then click a pattern shape to paint it. Auto lets the Sketchpad choose again.' : 'Pick a color, then click a polygon to paint it. Turn on “Color the shapes” to paint the pattern’s shapes instead.') + (state.sym > 1 ? ' Copies around the center are painted too.' : '') : state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Ends snap to lines from the center through each corner. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? (state.sym > 1 ? 'Drag a corner to reshape; the matching corners around the center move with it. Drag elsewhere to move the board.' : 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.') : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
 }
 function sync() {
   for (const b of $('tray').children) b.setAttribute('aria-pressed', String(b.dataset.id === state.shape));
   for (const b of $('quick').children) b.setAttribute('aria-pressed', String(+b.dataset.a === state.angle));
-  $('toolAdd').setAttribute('aria-pressed', String(state.tool === 'add')); $('toolRemove').setAttribute('aria-pressed', String(state.tool === 'remove')); $('toolShape').setAttribute('aria-pressed', String(state.tool === 'reshape')); $('toolSeg').setAttribute('aria-pressed', String(state.tool === 'seg')); $('toolCenter').setAttribute('aria-pressed', String(state.tool === 'center'));
+  $('toolAdd').setAttribute('aria-pressed', String(state.tool === 'add')); $('toolRemove').setAttribute('aria-pressed', String(state.tool === 'remove')); $('toolShape').setAttribute('aria-pressed', String(state.tool === 'reshape')); $('toolSeg').setAttribute('aria-pressed', String(state.tool === 'seg')); $('toolPaint').setAttribute('aria-pressed', String(state.tool === 'paint')); $('toolCenter').setAttribute('aria-pressed', String(state.tool === 'center'));
   if (state.tool !== 'seg') segStart = segHover = null; if (state.tool !== 'remove') hoverSeg = -1;
   $('angle').value = state.angle; $('angleOut').textContent = (Math.round(state.angle * 10) / 10) + '°'; $('weight').value = state.weight;
   $('showTiles').checked = state.tilesOn; $('showMids').checked = state.mids; $('showFill').checked = state.fill; $('showPattern').checked = state.pattern; $('showCenter').checked = state.showCenter !== false; $('showShapes').checked = state.shapes;
@@ -817,6 +933,14 @@ function sync() {
   $('curShape').innerHTML = ICON[sh.id] || ''; $('toolAdd').title = 'Attach: ' + sh.name + ' (click to choose a shape)';
   for (const b of $('sym').children) b.setAttribute('aria-pressed', String(+b.dataset.n === state.sym));
   $('symNote').textContent = state.sym > 1 ? 'Each shape or segment you add also appears ' + (state.sym - 1) + ' more ' + (state.sym === 2 ? 'time' : 'times') + ', turned ' + (Math.round(3600 / state.sym) / 10) + '° each time about the center. Remove takes away all the copies, and Reshape moves them together.' : 'Off: shapes are added one at a time.';
+  { const F = palFills(), css = getComputedStyle(document.documentElement), cols = F || [0, 1, 2, 3, 4].map(i => css.getPropertyValue('--f' + i).trim()), box = $('swatches');
+    $('palette').value = palOf(state.palette).id;
+    if (box.dataset.sig !== cols.join()) { box.dataset.sig = cols.join(); box.textContent = '';
+      cols.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.dataset.i = i; b.setAttribute('aria-label', 'Paint color ' + (i + 1)); b.onclick = () => { state.paint = i; state.tool = 'paint'; sync(); }; box.appendChild(b); });
+      const a = document.createElement('button'); a.type = 'button'; a.className = 'auto'; a.textContent = 'Auto'; a.dataset.i = 'auto'; a.title = 'Let the Sketchpad choose the color'; a.onclick = () => { state.paint = null; state.tool = 'paint'; sync(); }; box.appendChild(a); }
+    if (state.paint != null && state.paint >= cols.length) state.paint = 0;
+    for (const b of box.children) b.setAttribute('aria-pressed', String(state.tool === 'paint' && (b.dataset.i === 'auto' ? state.paint == null : +b.dataset.i === state.paint)));
+    $('palNote').textContent = state.tool === 'paint' ? 'Painting: pick a color here, then click on the board.' : 'Choose Paint, or a color here, to paint shapes yourself.'; }
   const empty = !state.tiles.length && !state.segs.length;
   $('sstate').textContent = empty ? '' : state.sketchId && state.savedAs === drawingKey() ? 'Saved' : 'Not saved';
   setCursor(); setHint(); remember(); redraw();
@@ -844,6 +968,7 @@ const menu = open => { $('shapeMenu').hidden = !open; $('toolAdd').setAttribute(
 $('toolAdd').onclick = () => { const wasAdd = state.tool === 'add'; state.tool = 'add'; hoverTile = -1; hoverCorner = null; menu(!wasAdd || $('shapeMenu').hidden); sync(); };
 document.addEventListener('pointerdown', e => { if (!$('shapeMenu').hidden && !$('shapeMenu').contains(e.target) && !$('toolAdd').contains(e.target)) menu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('shapeMenu').hidden) { menu(false); $('toolAdd').focus(); } });
+$('toolPaint').onclick = () => { state.tool = 'paint'; ghost = null; hoverCorner = null; hoverTile = -1; sync(); };
 $('toolRemove').onclick = () => { state.tool = 'remove'; ghost = null; hoverCorner = null; sync(); };
 $('toolCenter').onclick = () => { state.tool = state.tool === 'center' ? 'add' : 'center'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
 $('toolSeg').onclick = () => { state.tool = 'seg'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
@@ -851,13 +976,16 @@ $('toolShape').onclick = () => { state.tool = 'reshape'; ghost = null; hoverTile
 $('angle').oninput = e => { state.angle = +e.target.value; sync(); };
 $('weight').oninput = e => { state.weight = +e.target.value; sync(); };
 for (const [id, key] of [['showTiles', 'tilesOn'], ['showMids', 'mids'], ['showFill', 'fill'], ['showPattern', 'pattern'], ['showCenter', 'showCenter'], ['showShapes', 'shapes']]) $(id).onchange = e => { state[key] = e.target.checked; sync(); };
-$('undo').onclick = () => { if (undoStack.length) { const u = JSON.parse(undoStack.pop()); state.tiles = u.tiles; state.segs = u.segs; if (u.center) state.center = u.center; segStart = null; sync(); } };
-$('clear').onclick = () => { pushUndo(); state.tiles = []; state.segs = []; state.center = [0, 0]; state.sketchId = null; state.savedAs = ''; state.name = 'Untitled sketch'; $('sname').value = state.name; sync(); fit(); };
-$('sample').onclick = () => { pushUndo(); state.tiles = exampleTiles(); state.segs = []; state.center = [0, 0]; state.sketchId = null; state.savedAs = ''; state.name = 'Example'; $('sname').value = state.name; sync(); fit(); };
+$('undo').onclick = () => { if (undoStack.length) { const u = JSON.parse(undoStack.pop()); state.tiles = u.tiles; state.segs = u.segs; if (u.center) state.center = u.center; if (u.shapeCols) state.shapeCols = u.shapeCols; if (u.faceCols) state.faceCols = u.faceCols; segStart = null; sync(); } };
+$('clear').onclick = () => { pushUndo(); state.tiles = []; state.segs = []; state.center = [0, 0]; state.shapeCols = {}; state.faceCols = {}; state.sketchId = null; state.savedAs = ''; state.name = 'Untitled sketch'; $('sname').value = state.name; sync(); fit(); };
+$('sample').onclick = () => { pushUndo(); state.tiles = exampleTiles(); state.segs = []; state.center = [0, 0]; state.shapeCols = {}; state.faceCols = {}; state.sketchId = null; state.savedAs = ''; state.name = 'Example'; $('sname').value = state.name; sync(); fit(); };
 $('zin').onclick = () => { view.s = Math.min(220, view.s * 1.25); redraw(); };
 $('zout').onclick = () => { view.s = Math.max(10, view.s / 1.25); redraw(); };
 $('zfit').onclick = fit;
 $('send').onclick = sendToWorkbench;
+{ const sel = $('palette'), o = document.createElement('option'); o.value = SKETCHPAD_PAL.id; o.textContent = SKETCHPAD_PAL.name; sel.appendChild(o);
+  for (const [g, list] of PAL_GROUPS) { const og = document.createElement('optgroup'); og.label = g; for (const p of list) { const op = document.createElement('option'); op.value = p.id; op.textContent = p.name; og.appendChild(op); } sel.appendChild(og); }
+  sel.onchange = () => { state.palette = sel.value; sync(); }; }
 $('saveSk').onclick = () => saveSketch(false);
 $('mySk').onclick = openSheet;
 $('sheetClose').onclick = closeSheet;
