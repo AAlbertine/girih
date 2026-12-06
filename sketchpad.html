@@ -98,7 +98,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad <span class="ver" title="App version">v25</span></h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v26</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
@@ -275,15 +275,25 @@ function patternFaces(all) {
     pts.forEach((z, i) => { area += crs(z, pts[(i + 1) % m]); const a = sub(z, pts[(i + m - 1) % m]), b = sub(pts[(i + 1) % m], z); if (Math.abs(crs(a, b)) > 0.02 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) corners++; });
     if (area > 1e-4) { let per = 0; pts.forEach((z, i) => { per += dist(z, pts[(i + 1) % m]); }); out.push({ pts, corners, loop, cls: corners + ':' + (area / 2).toFixed(3) + ':' + per.toFixed(3) }); }
   }
-  // colours: each kind of shape keeps one colour where it can, but two shapes that share a side never get the same colour
+  // two shapes that share a side never get the same colour
   const byEdge = new Map(); out.forEach((f, i) => f.loop.forEach((z, j) => { const y = f.loop[(j + 1) % f.loop.length], k = z < y ? z + '|' + y : y + '|' + z; if (!byEdge.has(k)) byEdge.set(k, []); byEdge.get(k).push(i); }));
   const nb = out.map(() => new Set()); for (const l of byEdge.values()) for (const i of l) for (const j of l) if (i !== j) nb[i].add(j);
   const classes = [...new Set(out.map(f => f.cls))].sort((a, b) => out.filter(f => f.cls === b).length - out.filter(f => f.cls === a).length);
-  const PAL = 10, prefer = new Map(classes.map((c, i) => [c, i % PAL]));
+  // five colours: kinds keep their colour where they can; if the quick pass leaves a shape with no free colour,
+  // a fuller search (most-constrained shape first, with backtracking) finds a five-colour answer
+  const PAL = 5, prefer = new Map(classes.map((c, i) => [c, i % PAL]));
   const order = out.map((f, i) => i).sort((a, b) => classes.indexOf(out[a].cls) - classes.indexOf(out[b].cls));
+  let ok = true;
   for (const i of order) { const taken = new Set([...nb[i]].map(j => out[j].col).filter(c => c != null)), p = prefer.get(out[i].cls);
-    let c = p; if (taken.has(c)) { c = null; for (let k = 1; k <= PAL; k++) { const t = (p + k) % PAL; if (!taken.has(t)) { c = t; break; } } }
-    out[i].col = c == null ? p : c; }
+    let c = taken.has(p) ? null : p; if (c == null) for (let k = 1; k < PAL; k++) { const t = (p + k) % PAL; if (!taken.has(t)) { c = t; break; } }
+    if (c == null) { ok = false; break; } out[i].col = c; }
+  if (!ok) {
+    out.forEach(f => { f.col = null; }); let steps = 0;
+    const pick = () => { let best = -1, bs = -1; out.forEach((f, i) => { if (f.col != null) return; const sat = new Set([...nb[i]].map(j => out[j].col).filter(c => c != null)).size; if (sat > bs || (sat === bs && nb[i].size > nb[best].size)) { bs = sat; best = i; } }); return best; };
+    const solve = () => { const i = pick(); if (i < 0) return true; if (++steps > 20000) return false; const taken = new Set([...nb[i]].map(j => out[j].col)), p = prefer.get(out[i].cls);
+      for (let k = 0; k < PAL; k++) { const c = (p + k) % PAL; if (taken.has(c)) continue; out[i].col = c; if (solve()) return true; } out[i].col = null; return false; };
+    if (!solve()) for (const i of order) if (out[i].col == null) { const taken = new Set([...nb[i]].map(j => out[j].col)); let c = 0; while (taken.has(c)) c++; out[i].col = c; } // a sixth colour only if the search gives up
+  }
   return pfCache = out;
 }
 // ---------- hand the sketch to the Girih Workbench ----------
