@@ -58,6 +58,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .tray svg { width: 30px; height: 30px; display: block; }
 .tray svg polygon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .small { color: var(--muted); font-size: 13.5px; margin: 0; }
+#toolAdd { display: flex; align-items: center; justify-content: center; gap: 6px; }
+#toolAdd .cur svg { width: 20px; height: 20px; display: block; }
+#toolAdd .cur polygon { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+#toolAdd .caret { width: 10px; height: 6px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+#toolAdd[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.tools-wrap { position: relative; }
+.shape-menu { position: absolute; left: 0; right: 0; top: 48px; z-index: 5; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 8px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.35); }
+.turnrow { display: flex; align-items: center; gap: 10px; }
+.turnrow[hidden] { display: none; }
+.shape-menu[hidden] { display: none; }
+.turnrow button { flex: none; }
+@media (prefers-reduced-motion: reduce) { #toolAdd .caret { transition: none; } }
 .angle { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .angle output { font: 600 28px/1 var(--display); font-variant-numeric: tabular-nums; }
 input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
@@ -92,20 +104,20 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
   <div class="board">
     <div class="rail">
       <div class="group">
-        <div class="label" id="trayLabel">Shape to attach</div>
-        <div class="tray" id="tray" role="group" aria-labelledby="trayLabel"></div>
-        <button type="button" id="turn">Turn the shape</button>
-        <p class="small" id="turnNote"></p>
-      </div>
-
-      <div class="group">
         <div class="label" id="toolLabel">Tool</div>
+        <div class="tools-wrap">
         <div class="seg" role="group" aria-labelledby="toolLabel">
-          <button type="button" id="toolAdd" aria-pressed="true">Attach</button>
+          <button type="button" id="toolAdd" aria-pressed="true" aria-haspopup="true" aria-expanded="false" aria-controls="shapeMenu"><span class="cur" id="curShape" aria-hidden="true"></span><span>Attach</span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
           <button type="button" id="toolSeg" aria-pressed="false">Segment</button>
           <button type="button" id="toolShape" aria-pressed="false">Reshape</button>
           <button type="button" id="toolRemove" aria-pressed="false">Remove</button>
         </div>
+        <div class="shape-menu" id="shapeMenu" hidden>
+          <div class="label" id="trayLabel">Shape to attach</div>
+          <div class="tray" id="tray" role="group" aria-labelledby="trayLabel"></div>
+        </div>
+        </div>
+        <div class="turnrow" id="turnRow"><button type="button" id="turn">Turn the shape</button><span class="small" id="turnNote"></span></div>
         <div class="seg three">
           <button type="button" id="undo">Undo</button>
           <button type="button" id="sample">Example</button>
@@ -157,7 +169,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
     </div>
   </div>
 
-  <p class="note"><b>How it works.</b> Every shape starts with sides of the same length, so any shape can sit against any other; Reshape then lets you drag corners to stretch or shrink sides, and Segment adds single sides; any gap they close off becomes a polygon. From the middle of each side, two lines go into the polygon at the contact angle, and each one joins the nearest line coming from another side. Where two polygons share a side, the lines run straight through from one to the next.</p>
+  <p class="note"><b>How it works.</b> Every shape starts with sides of the same length, so any shape can sit against any other; Reshape then lets you drag corners to stretch or shrink sides, and Segment adds single sides; any gap they close off becomes a polygon. From the middle of each side, two lines go into the polygon at the contact angle, one aimed at each end of the side; the two lines aimed at the same corner meet. A side two or more units long counts as that many sides. Where two polygons share a side, the lines run straight through from one to the next.</p>
   <p class="note foot">© 2026 April Albertine · A companion to the <a id="wbHome" href="https://aalbertine.github.io/girih/">Girih Workbench</a></p>
 </div>
 
@@ -617,18 +629,21 @@ function sync() {
   $('angle').value = state.angle; $('angleOut').textContent = (Math.round(state.angle * 10) / 10) + '°'; $('weight').value = state.weight;
   $('showTiles').checked = state.tilesOn; $('showMids').checked = state.mids; $('showFill').checked = state.fill; $('showPattern').checked = state.pattern; $('showShapes').checked = state.shapes;
   $('undo').disabled = !undoStack.length; $('clear').disabled = !state.tiles.length && !state.segs.length;
-  const sh = shapeOf(state.shape); $('turn').disabled = sh.turns < 2;
-  $('turnNote').textContent = sh.turns < 2 ? 'This shape is the same whichever side it attaches by.' : 'This shape can attach ' + sh.turns + ' ways. Now using way ' + (state.turn % sh.turns + 1) + '.';
+  const sh = shapeOf(state.shape); $('turnRow').hidden = sh.turns < 2 || state.tool !== 'add';
+  $('turnNote').textContent = 'Way ' + (state.turn % sh.turns + 1) + ' of ' + sh.turns;
+  $('curShape').innerHTML = ICON[sh.id] || ''; $('toolAdd').title = 'Attach: ' + sh.name + ' (click to choose a shape)';
   for (const b of $('sym').children) b.setAttribute('aria-pressed', String(+b.dataset.n === state.sym));
   $('symNote').textContent = state.sym > 1 ? 'Each shape or segment you add also appears ' + (state.sym - 1) + ' more ' + (state.sym === 2 ? 'time' : 'times') + ', turned ' + (Math.round(3600 / state.sym) / 10) + '° each time about the center. Remove takes away all the copies.' : 'Off: shapes are added one at a time.';
   setCursor(); setHint(); remember(); redraw();
 }
+const ICON = {};
 for (const s of SHAPES) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of s.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const k = 26 / Math.max(x1 - x0, y1 - y0), pts = s.pts.map(p => (15 + (p[0] - (x0 + x1) / 2) * k).toFixed(1) + ',' + (15 - (p[1] - (y0 + y1) / 2) * k).toFixed(1)).join(' ');
   const b = document.createElement('button'); b.type = 'button'; b.dataset.id = s.id; b.title = s.name;
-  b.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><polygon points="' + pts + '"/></svg><span>' + s.name + '</span>';
-  b.onclick = () => { state.shape = s.id; state.turn = 0; state.tool = 'add'; sync(); }; $('tray').appendChild(b);
+  ICON[s.id] = '<svg viewBox="0 0 30 30" aria-hidden="true"><polygon points="' + pts + '"/></svg>';
+  b.innerHTML = ICON[s.id] + '<span>' + s.name + '</span>';
+  b.onclick = () => { state.shape = s.id; state.turn = 0; state.tool = 'add'; menu(false); sync(); }; $('tray').appendChild(b);
 }
 for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.textContent = n === 1 ? 'Off' : n; b.setAttribute('aria-label', n === 1 ? 'No repeats' : n + ' around the center'); b.onclick = () => { state.sym = n; ghost = null; sync(); }; $('sym').appendChild(b); }
 $('placeCenter').onclick = () => {
@@ -639,7 +654,11 @@ $('placeCenter').onclick = () => {
 };
 for (const a of QUICK) { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a; b.textContent = a + '°'; b.onclick = () => { state.angle = a; sync(); }; $('quick').appendChild(b); }
 $('turn').onclick = () => { const sh = shapeOf(state.shape); state.turn = (state.turn + 1) % sh.turns; sync(); };
-$('toolAdd').onclick = () => { state.tool = 'add'; hoverTile = -1; hoverCorner = null; sync(); };
+// the shape menu drops down from Attach: a click opens it, picking a shape (or clicking elsewhere) closes it
+const menu = open => { $('shapeMenu').hidden = !open; $('toolAdd').setAttribute('aria-expanded', String(open)); if (open) { const cur = $('tray').querySelector('[aria-pressed="true"]'); if (cur) cur.focus({ preventScroll: true }); } };
+$('toolAdd').onclick = () => { const wasAdd = state.tool === 'add'; state.tool = 'add'; hoverTile = -1; hoverCorner = null; menu(!wasAdd || $('shapeMenu').hidden); sync(); };
+document.addEventListener('pointerdown', e => { if (!$('shapeMenu').hidden && !$('shapeMenu').contains(e.target) && !$('toolAdd').contains(e.target)) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('shapeMenu').hidden) { menu(false); $('toolAdd').focus(); } });
 $('toolRemove').onclick = () => { state.tool = 'remove'; ghost = null; hoverCorner = null; sync(); };
 $('toolCenter').onclick = () => { state.tool = state.tool === 'center' ? 'add' : 'center'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
 $('toolSeg').onclick = () => { state.tool = 'seg'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
