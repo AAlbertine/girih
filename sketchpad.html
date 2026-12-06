@@ -550,10 +550,12 @@ function segBlocked(a, b) { // would this segment cross a side or run through a 
 function moveCorner(c, sx, sy) {
   let w = toWorld(sx, sy), snapped = false;
   // land exactly on another corner when close, so polygons can be joined up
-  let bd = 10 / view.s; for (const r of refsAll()) { if (c.refs.some(x => x[0] === r[0] && x[1] === r[1])) continue; const p = r[0][r[1]], d = dist(p, w); if (d < bd) { bd = d; w = p.slice(); snapped = true; } }
+  const mine = c.refs.concat(...(c.copies || []).map(x => x.refs));
+  let bd = 10 / view.s; for (const r of refsAll()) { if (mine.some(x => x[0] === r[0] && x[1] === r[1])) continue; const p = r[0][r[1]], d = dist(p, w); if (d < bd) { bd = d; w = p.slice(); snapped = true; } }
   // otherwise stay in line with a side when close to it, so that side just gets longer or shorter
   if (!snapped) { let ld = 7 / view.s, hit = null; for (const [q, d] of c.lines) { const t = (w[0] - q[0]) * d[0] + (w[1] - q[1]) * d[1]; if (t < 0.05) continue; const pr = [q[0] + d[0] * t, q[1] + d[1] * t], dd = dist(pr, w); if (dd < ld) { ld = dd; hit = pr; } } if (hit) w = hit; }
   for (const r of c.refs) r[0][r[1]] = w.slice(); hoverCorner = w; if (c.center) state.center = w.slice();
+  for (const cp of c.copies || []) { const wk = turnAbout(w, cp.k); for (const r of cp.refs) r[0][r[1]] = wk; }
 }
 function tileAt(sx, sy) { const w = toWorld(sx, sy); for (let i = state.tiles.length - 1; i >= 0; i--) if (inside(state.tiles[i].pts, w)) return i; return -1; }
 function proposal(sx, sy, R) { // what attaching here would add
@@ -583,6 +585,10 @@ cv.addEventListener('pointerdown', e => {
   if (e.button) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {}
   ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
   const grab = state.tool === 'reshape' && ptrs.size === 1 ? cornerNear(e.offsetX, e.offsetY, e.pointerType === 'mouse' ? 12 : 24) : null;
+  if (grab) { // with Repeat on, the matching corner in each copy around the center moves too
+    grab.copies = []; const all = refsAll();
+    for (let k = 1; k < state.sym; k++) { const pk = turnAbout(grab.o, k); if (near(pk, grab.o)) continue; const refs = all.filter(r => near(r[0][r[1]], pk)); if (refs.length) grab.copies.push({ k, refs }); }
+  }
   const line = state.tool === 'seg' && ptrs.size === 1 ? pullable(e.offsetX, e.offsetY, e.pointerType === 'mouse') : null;
   if (grab) { gesture = { corner: grab, x: e.offsetX, y: e.offsetY, moved: false }; hoverCorner = grab.o; redraw(); }
   else if (line) gesture = { pull: line, x: e.offsetX, y: e.offsetY, moved: false, type: e.pointerType };
@@ -644,7 +650,7 @@ const setCursor = () => { cv.style.cursor = state.tool === 'remove' ? 'pointer' 
 
 // ---------- controls ----------
 function setHint() {
-  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Ends snap to lines from the center through each corner. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.' : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
+  $('hint').textContent = state.tool === 'center' ? 'Click a polygon to move the center to its middle, or click a corner. It is also O in the Workbench.' : state.tool === 'seg' ? (segStart ? 'Click where the segment should end. Esc cancels.' : 'Click a corner, or anywhere, to start a segment, then click where it ends. Ends snap to lines from the center through each corner. Or press the middle of a segment or side and drag sideways to pull a parallel copy.') : state.tool === 'reshape' ? (state.sym > 1 ? 'Drag a corner to reshape; the matching corners around the center move with it. Drag elsewhere to move the board.' : 'Drag a corner to stretch or shrink the sides that meet there. Drag elsewhere to move the board.') : state.tool === 'remove' ? 'Click a polygon or a segment to remove it. Drag to move the board.' : !state.tiles.length && !state.segs.length ? 'Click the board to put the first polygon on the center point.' : 'Click an open side to attach the chosen shape. Drag to move the board.';
 }
 function sync() {
   for (const b of $('tray').children) b.setAttribute('aria-pressed', String(b.dataset.id === state.shape));
@@ -658,7 +664,7 @@ function sync() {
   $('turnNote').textContent = 'Way ' + (state.turn % sh.turns + 1) + ' of ' + sh.turns;
   $('curShape').innerHTML = ICON[sh.id] || ''; $('toolAdd').title = 'Attach: ' + sh.name + ' (click to choose a shape)';
   for (const b of $('sym').children) b.setAttribute('aria-pressed', String(+b.dataset.n === state.sym));
-  $('symNote').textContent = state.sym > 1 ? 'Each shape or segment you add also appears ' + (state.sym - 1) + ' more ' + (state.sym === 2 ? 'time' : 'times') + ', turned ' + (Math.round(3600 / state.sym) / 10) + '° each time about the center. Remove takes away all the copies.' : 'Off: shapes are added one at a time.';
+  $('symNote').textContent = state.sym > 1 ? 'Each shape or segment you add also appears ' + (state.sym - 1) + ' more ' + (state.sym === 2 ? 'time' : 'times') + ', turned ' + (Math.round(3600 / state.sym) / 10) + '° each time about the center. Remove takes away all the copies, and Reshape moves them together.' : 'Off: shapes are added one at a time.';
   setCursor(); setHint(); remember(); redraw();
 }
 const ICON = {};
