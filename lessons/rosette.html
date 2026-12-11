@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="April Albertine">
+<meta name="description" content="Lesson 1 of a course on Tony Lee's geometry of Islamic star patterns: the anatomy of a rosette.">
+<title>Lesson 1: The rosette · Lee's star patterns</title>
+<meta name="theme-color" content="#0f4a48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="lessons.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="home" href="./" aria-label="All lessons"><svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg></a>
+  <div class="ttl"><span class="kicker">Lee’s star patterns · Lesson 1</span><h1>The rosette</h1></div>
+</header>
+
+<p class="lede">Almost every pattern in Lee’s notebooks is built from one figure: the star with a ring of petals that he calls a <em>geometrical rosette</em>. This lesson takes it apart: its parts and their names, its symmetry, and the exact positions of its points. By the end you will be able to compute every point and angle of a rosette from two numbers.</p>
+
+<nav class="toc" aria-label="In this lesson">
+  <b>In this lesson</b>
+  <ol>
+    <li><a href="#what">What a rosette is</a></li>
+    <li><a href="#parts">Naming the parts</a></li>
+    <li><a href="#coords">One ray in coordinates</a></li>
+    <li><a href="#props">Four results</a></li>
+    <li><a href="#cells">The cells and their angles</a></li>
+    <li><a href="#vary">Caps and sides: the variations</a></li>
+    <li><a href="#explore">Explorer</a></li>
+    <li><a href="#ex">Exercises</a></li>
+  </ol>
+</nav>
+
+<aside class="src"><b>In Lee’s notebooks:</b> pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=6" target="_blank" rel="noopener">1</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=11" target="_blank" rel="noopener">6</a> (the rosette, Figs 1–12), p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=14" target="_blank" rel="noopener">9</a> (constructing one star), p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=25" target="_blank" rel="noopener">21</a> (revised names). Links open the scans at MIT.</aside>
+
+<h2 id="what">1. What a rosette is</h2>
+<p>Lee coined the term <em>geometrical rosette</em> for a figure he regarded as peculiar to Islamic ornament (Hankin had called it a “geometrical arabesque”). Picture a star of <i>n</i> points in the middle, surrounded by <i>n</i> petals that point outward, with a small kite tucked between each pair of petals.</p>
+<p>A rosette is named by its number of <b>rays</b>, the arms that run from the rim toward the centre. An <i>n</i>-rayed rosette, or <i>n</i>-rosette, has:</p>
+<ul>
+  <li><i>n</i> <b>principal radii</b>, the lines from the centre through the tip of each ray;</li>
+  <li><i>n</i> <b>secondary radii</b>, halfway between them;</li>
+  <li><i>n</i> petals (Lee’s <b>outer cells</b>), <i>n</i> kites (<b>mid-cells</b>) and one <b>central star</b> (the <b>inner cell</b>).</li>
+</ul>
+<figure class="pair">
+  <svg id="figWhat" class="ros-svg" role="img" aria-label="A 10-rayed rosette with its principal radii solid and secondary radii dotted"></svg>
+  <figcaption>A 10-rosette. Principal radii are solid, secondary radii dotted. Petals are gold, kites teal, the central star blue.</figcaption>
+</figure>
+
+<h3>Symmetry</h3>
+<p>Every principal radius and every secondary radius is a mirror line. A mirror line through the centre is made of two opposite half-lines, so the 2<i>n</i> radii make <i>n</i> mirror lines. Add the rotations by multiples of \(2\pi/n\) and you have the full symmetry: the dihedral group \(D_n\) of order \(2n\), with <i>n</i> rotations and <i>n</i> reflections. Lee puts it as “<i>n</i> planes of symmetry” through the centre.</p>
+<div class="tip"><b>Interlacing breaks the mirrors.</b> When the lines are drawn as bands that weave over and under, a reflection would swap “over” with “under”. Only the rotations survive, and the symmetry drops to the cyclic group \(C_n\): the rosette becomes left- or right-handed (Lee, p. 1).</div>
+
+<h2 id="parts">2. Naming the parts</h2>
+<p>Lee labels the points of one ray with letters, working inward from the rim (p. 2, Figs 1 and 4):</p>
+<figure class="pair">
+  <svg id="figParts" class="ros-svg" role="img" aria-label="A 10-rosette with the points of one ray labelled a, b, c, d and the centre e, and the circle through each set of points"></svg>
+  <figcaption>The points of the top ray, and the circle each family of points lies on.</figcaption>
+</figure>
+<div class="scroll"><table class="defs">
+<thead><tr><th>Point</th><th>What it is</th><th>Lies on</th></tr></thead>
+<tbody>
+<tr><td>a</td><td>the tip of the ray, its <b>outer point</b></td><td>the circumcircle</td></tr>
+<tr><td>b</td><td>where the cap turns into the side: the ray’s “shoulder”</td><td>the outer mid-circle</td></tr>
+<tr><td>c</td><td>where the side crosses the side of the neighbouring ray</td><td>the inner mid-circle</td></tr>
+<tr><td>d</td><td>a point of the central star</td><td>the in-circle</td></tr>
+<tr><td>e</td><td>the centre</td><td></td></tr>
+</tbody></table></div>
+<p>The two short segments meeting at <b>a</b> are the <b>cap</b> (Lee’s <em>terminal segments</em>). The long straight runs from <b>b</b> inward are the <b>sides</b> (<em>lateral segments</em>). On p. 21 Lee revises these names into a fuller system of terminal, subterminal, outer, middle and inner points and segments; the letters above are enough for everything that follows.</p>
+<p>Two observations on p. 1 do a lot of work later:</p>
+<ol>
+  <li><b>Every point with the same letter lies on one circle</b> about the centre. So once one ray is known, circles give every other ray.</li>
+  <li><b>b, c and d lie on one straight line</b> (the side). So in practice only b and c have to be found; d follows.</li>
+</ol>
+<p>That is why, on p. 9, Lee says only one star of a pattern needs to be constructed in detail: circles through its a, b and c do the rest.</p>
+
+<h2 id="coords">3. One ray in coordinates</h2>
+<p>To make this exact, take the simplest and commonest rosette: <b>collinear caps</b> and <b>parallel sides</b> (section 6 explains these words). Set up coordinates with the centre e at the origin and ray 0 along the positive <i>x</i>-axis. Write</p>
+<ul>
+  <li><i>R</i> for the radius of the circumcircle, so \(a_0 = (R, 0)\), and the outer points are \(a_k = R(\cos 2\pi k/n,\ \sin 2\pi k/n)\);</li>
+  <li><i>w</i> for the half-width of a ray: its two sides are the lines \(y = \pm w\);</li>
+  <li>\(\theta = \pi/n\), half the angle between neighbouring rays.</li>
+</ul>
+<p>“Collinear caps” means the cap of ray 0 and the facing cap of ray 1 lie on one straight line, the chord \(a_0a_1\): a side of the regular <i>n</i>-gon through the outer points. That chord is perpendicular to the secondary radius at angle θ, at distance \(R\cos\theta\) from the centre, so it is the line</p>
+\[ x\cos\theta + y\sin\theta = R\cos\theta. \]
+<figure class="pair">
+  <svg id="figRay" class="ros-svg wide" role="img" aria-label="One ray of a 10-rosette in coordinates: the side y = w meets the cap chord at b, the secondary radius at angle θ at c, the next principal radius at d, and the next secondary radius at the dent"></svg>
+  <figcaption>The upper side \(y=w\) of ray 0, and the lines it crosses. Dotted lines are radii at angles θ, 2θ and 3θ.</figcaption>
+</figure>
+
+<h2 id="props">4. Four results</h2>
+<div class="prop">
+<p><b>Result 1 (where the points are).</b> For a rosette with collinear caps and parallel sides,</p>
+\[ b = \big(R - w\tan\theta,\; w\big),\qquad |c| = \frac{w}{\sin\theta},\qquad |d| = \frac{w}{\sin 2\theta},\qquad |\text{dent}| = \frac{w}{\sin 3\theta}, \]
+<p>where c lies on the secondary radius at angle θ, d on the principal radius at angle 2θ, and the “dent” (the inner corner of the central star) on the secondary radius at angle 3θ.</p>
+<details class="proof"><summary>Proof</summary>
+<p><b>b</b> is on the side \(y=w\) and on the cap chord. Substituting \(y=w\) into \(x\cos\theta + y\sin\theta = R\cos\theta\) gives \(x = R - w\tan\theta\).</p>
+<p><b>c</b> is where the side \(y=w\) of ray 0 meets the facing side of ray 1. Reflection in the secondary radius at angle θ swaps ray 0 with ray 1 and swaps these two sides, so their crossing lies on that mirror line. A point at distance <i>r</i> along the line at angle θ has \(y = r\sin\theta\); setting \(y=w\) gives \(r = w/\sin\theta\).</p>
+<p><b>d</b>: the side \(y=w\) next meets the facing side of ray 2. Reflection in ray 1 (angle 2θ) swaps rays 0 and 2, so the crossing is on ray 1, at \(r = w/\sin2\theta\).</p>
+<p><b>dent</b>: the next crossing is with the side of ray 3, on the mirror between rays 1 and 2 at angle 3θ, so \(r = w/\sin 3\theta\). ∎</p>
+</details>
+</div>
+<p>In general the side \(y=w\) meets the radius at angle \(j\theta\) at distance \(w/\sin j\theta\), and it is the crossings for \(j = 1, 2, 3\) that matter.</p>
+
+<div class="prop">
+<p><b>Result 2 (same letters, same circle).</b> All the a’s lie on one circle, all the b’s on another, and so on for c, d and the dents.</p>
+<details class="proof"><summary>Proof</summary><p>The rotation by \(2\theta = 2\pi/n\) about e carries the rosette onto itself and ray <i>k</i> onto ray <i>k</i>+1, so it carries each lettered point of one ray to the same letter on the next. Rotations preserve distance from e. The reflection in ray <i>k</i> swaps its two b’s, so they are equidistant from e too. ∎</p></details>
+</div>
+
+<div class="prop">
+<p><b>Result 3 (a ratio that ignores the width).</b></p>
+\[ \frac{|c|}{|d|} = \frac{\sin 2\theta}{\sin\theta} = 2\cos\theta = 2\cos\frac{\pi}{n}. \]
+<p>However wide or narrow the rays, the inner mid-circle is always \(2\cos(\pi/n)\) times the in-circle. For a 10-rosette that is \(2\cos 18^\circ \approx 1.902\).</p>
+<details class="proof"><summary>Proof</summary><p>Divide the formulas in Result 1 and use \(\sin 2\theta = 2\sin\theta\cos\theta\). ∎</p></details>
+</div>
+
+<div class="prop">
+<p><b>Result 4 (how wide a ray can be).</b> The petals and kites exist only while b is farther out than c along the side, that is, while</p>
+\[ w < \tfrac12 R\sin\tfrac{2\pi}{n}. \]
+<details class="proof"><summary>Proof</summary><p>Along the line \(y=w\), b has \(x_b = R - w\tan\theta\) and c has \(x_c = w\cot\theta\). We need \(x_b > x_c\):</p>
+\[ R > w(\tan\theta + \cot\theta) = \frac{w}{\sin\theta\cos\theta} = \frac{2w}{\sin 2\theta}. \]
+<p>So \(w < \tfrac12 R\sin 2\theta\). At equality b and c coincide: the cap runs straight into the neighbouring side, and the petal loses its two shoulders. ∎</p></details>
+</div>
+<p>For a 10-rosette with \(R = 1\) the limit is \(w < \tfrac12\sin 36^\circ \approx 0.294\). Try it in the explorer below by dragging the width up.</p>
+
+<h2 id="cells">5. The cells and their angles</h2>
+<p>With Result 1 in hand, the shapes of the cells follow. Each is bounded by the lines found above.</p>
+<ul>
+  <li><b>Petal</b> (outer cell): the hexagon \(a,\ b,\ c,\ d,\ c',\ b'\). Its bottom corner is the d on its own ray, where the two neighbouring rays’ sides meet.</li>
+  <li><b>Kite</b> (mid-cell): \(c,\ d,\ \text{dent},\ d'\), between two neighbouring petals.</li>
+  <li><b>Central star</b>: an <i>n</i>-pointed star with its tips at the d’s and its inner corners at the dents.</li>
+</ul>
+<div class="prop">
+<p><b>Result 5 (the angles).</b> With collinear caps and parallel sides, writing \(\theta = \pi/n\):</p>
+<div class="scroll"><table class="ang">
+<thead><tr><th>Cell</th><th>Corner</th><th>Angle</th><th>n = 10</th><th>n = 12</th></tr></thead>
+<tbody>
+<tr><td rowspan="4">Petal</td><td>a</td><td>\(\pi - 2\theta\)</td><td>144°</td><td>150°</td></tr>
+<tr><td>b (twice)</td><td>\(\tfrac{\pi}{2} + \theta\)</td><td>108°</td><td>105°</td></tr>
+<tr><td>c (twice)</td><td>\(\pi - 2\theta\)</td><td>144°</td><td>150°</td></tr>
+<tr><td>d</td><td>\(4\theta\)</td><td>72°</td><td>60°</td></tr>
+<tr><td rowspan="3">Kite</td><td>c</td><td>\(2\theta\)</td><td>36°</td><td>30°</td></tr>
+<tr><td>d (twice)</td><td>\(\pi - 4\theta\)</td><td>108°</td><td>120°</td></tr>
+<tr><td>dent</td><td>\(6\theta\)</td><td>108°</td><td>90°</td></tr>
+<tr><td rowspan="2">Star</td><td>tip (d)</td><td>\(4\theta\)</td><td>72°</td><td>60°</td></tr>
+<tr><td>inner corner (dent)</td><td>\(2\pi - 6\theta\)</td><td>252°</td><td>270°</td></tr>
+</tbody></table></div>
+<p>None of these depend on <i>w</i>: changing the width scales the inner parts but leaves every angle alone.</p>
+<details class="proof"><summary>Proof</summary>
+<p>Every edge of every cell lies on a side or a cap. Ray <i>k</i>’s sides point in direction \(2k\theta\), so two sides from rays <i>j</i> apart cross at angle \(2j\theta\) (or its supplement).</p>
+<p><b>At a</b>, the two caps lie along two sides of the regular <i>n</i>-gon, whose interior angle is \(\pi - 2\pi/n = \pi - 2\theta\).</p>
+<p><b>At b</b>, the side runs inward along \(y=w\) (direction π) and the cap runs to \(a_0\), along the chord, whose direction is \(\theta - \pi/2\) (perpendicular to the radius at angle θ). The angle between them measured through the petal is \(\pi - (\pi/2 - \theta) = \pi/2 + \theta\).</p>
+<p><b>At c</b>, sides of neighbouring rays cross at angle 2θ. The four angles there are \(2\theta,\ \pi-2\theta,\ 2\theta,\ \pi-2\theta\): the kite takes the 2θ pointing inward, the gap outside the rosette takes the 2θ pointing outward, and the two petals take \(\pi - 2\theta\) each.</p>
+<p><b>At d</b> (on ray <i>k</i>), sides of rays \(k\pm1\), two rays apart, cross at angle 4θ. The petal and the star tip take the 4θ angles (outward and inward); the kites take \(\pi - 4\theta\) on either side.</p>
+<p><b>At a dent</b>, sides of rays three apart cross at 6θ. The kite takes 6θ; the sides stop there, so the star’s inner corner is the reflex angle \(2\pi - 6\theta\).</p>
+<p><b>Check.</b> The petal is a hexagon, so its angles should sum to \(4\pi\): \((\pi-2\theta) + 2(\tfrac\pi2+\theta) + 2(\pi - 2\theta) + 4\theta = 4\pi\). ✓ The kite: \(2\theta + 2(\pi-4\theta) + 6\theta = 2\pi\). ✓ The star is a \(2n\)-gon: \(n\cdot4\theta + n(2\pi - 6\theta) = 2n\pi - 2n\theta = (2n-2)\pi\). ✓ ∎</p>
+</details>
+</div>
+
+<h2 id="vary">6. Caps and sides: the variations</h2>
+<p>Lee’s vocabulary for how rosettes differ (pp. 3–4):</p>
+<ul>
+  <li><b>Caps</b> can be <b>collinear</b> (as above; the usual case), <b>acute</b> (tilted toward the centre, so the point at a is sharper; also common) or <b>obtuse</b> (tilted away; rare, and Lee finds it unsatisfying).</li>
+  <li><b>Sides</b> can be <b>parallel</b> to the principal radius (usual), <b>convergent</b> (closing in toward the centre) or <b>divergent</b> (rare).</li>
+</ul>
+<figure>
+  <div class="grid6" id="figVary"></div>
+  <figcaption>Top row: parallel sides with collinear, acute and obtuse caps. Bottom row: convergent sides with the same three caps. The middle of the bottom row, acute caps with convergent sides, is Lee’s Fig. 7.</figcaption>
+</figure>
+<p>The two choices are not independent in practice. Lee observes (p. 4, p. 10) that collinear caps go naturally with parallel sides, and acute caps with convergent ones; his Fig. 6, acute caps with parallel sides, he marks as unusual. His rule of thumb: <b>the cap should be no longer than the side</b>. Why the pairings come out this way is a question about how rosettes meet their neighbours in a pattern, and it is the subject of Lesson 2.</p>
+<div class="tip"><b>Joining two rosettes.</b> Two rosettes normally share an outer point a, placed on the line between their centres, and their caps cross there as two straight lines: a <b>continuous junction</b>. Lee calls any other joint ugly, especially when the lines are interlaced (pp. 3–4). If two joined rosettes differ in size they can’t both have collinear caps: usually the smaller keeps them and the larger’s become acute.</div>
+<p>Lee also defines two simpler relatives (pp. 5–6). In a <b>Type II</b> rosette a, b and c line up, so caps and sides merge into straight lines and there are no inner points d: the figure is a plain star polygon (the 10-ray version is a \(\{10/3\}\) star with its inner segments removed). A <b>Type III</b> rosette enlarges Type II’s petals until neighbours overlap in small rhombi. These return in Lesson 5.</p>
+
+<h2 id="explore">7. Explorer</h2>
+<p>Change the number of rays, the width and the tilt of caps and sides. The numbers update as you go; compare them with Results 1–5.</p>
+<div class="explorer">
+  <svg id="exSvg" class="ros-svg" role="img" aria-label="Interactive rosette"></svg>
+  <div class="ctrls">
+    <label>Rays <i>n</i> <output id="oN"></output><input id="iN" type="range" min="7" max="16" step="1" value="10"></label>
+    <label>Half-width <i>w</i> <output id="oW"></output><input id="iW" type="range" min="0.03" max="0.42" step="0.005" value="0.22"></label>
+    <label>Caps: tilt from collinear <output id="oC"></output><input id="iC" type="range" min="-25" max="25" step="1" value="0"></label>
+    <label>Sides: convergence <output id="oP"></output><input id="iP" type="range" min="-6" max="12" step="0.5" value="0"></label>
+    <div class="chk"><label><input id="cCirc" type="checkbox"> Circles</label><label><input id="cRad" type="checkbox" checked> Radii</label><label><input id="cLab" type="checkbox" checked> Labels</label><button id="reset" type="button">Reset</button></div>
+    <div id="exOut" class="readout"></div>
+  </div>
+</div>
+
+<h2 id="ex">8. Exercises</h2>
+<p>Tick each one off as you finish. Answers are folded under each exercise.</p>
+
+<div class="ex" data-id="1-1">
+<h3><label><input type="checkbox"> Exercise 1 · Compute a 12-rosette</label></h3>
+<p>A 12-rosette has collinear caps, parallel sides, \(R = 1\) and \(w = 0.2\). Find \(|b|, |c|, |d|\) and the dent radius to three decimal places, and the angles of its petal. Then check your numbers in the explorer.</p>
+<details><summary>Answer</summary>
+<p>\(\theta = 15^\circ\). \(b = (1 - 0.2\tan15^\circ,\ 0.2) = (0.946,\ 0.2)\), so \(|b| = \sqrt{0.946^2 + 0.2^2} \approx 0.967\). \(|c| = 0.2/\sin15^\circ \approx 0.773\), \(|d| = 0.2/\sin30^\circ = 0.4\), dent \(= 0.2/\sin45^\circ \approx 0.283\).</p>
+<p>Petal angles: a 150°, b 105°, c 150°, d 60°. Sum \(150 + 2(105) + 2(150) + 60 = 720^\circ\). ✓</p>
+</details></div>
+
+<div class="ex" data-id="1-2">
+<h3><label><input type="checkbox"> Exercise 2 · The width limit</label></h3>
+<p>(a) Using Result 4, find the widest ray a 10-rosette and an 8-rosette can have when \(R=1\). (b) At the limiting width, what shape does the petal become, and what are its angles? (c) Set the explorer to the limit for <i>n</i> = 10 and see what happens just beyond it.</p>
+<details><summary>Answer</summary>
+<p>(a) \(w_{\max} = \tfrac12\sin36^\circ \approx 0.294\) for <i>n</i> = 10, and \(\tfrac12\sin45^\circ \approx 0.354\) for <i>n</i> = 8.</p>
+<p>(b) b and c merge, so the hexagon loses two corners and becomes a quadrilateral \(a,\ m,\ d,\ m'\), where <i>m</i> is the merged point: a kite. Its angles still include \(\pi - 2\theta\) at a and \(4\theta\) at d, and the four sum to \(2\pi\), so each merged corner is \(\tfrac12\big(2\pi - (\pi - 2\theta) - 4\theta\big) = \tfrac{\pi}{2} - \theta\). For <i>n</i> = 10: 144°, 72°, 72°, 72°.</p>
+<p>(c) Past the limit the cap would meet the neighbouring side before its own, and the figure stops being a rosette; the explorer says so.</p>
+</details></div>
+
+<div class="ex" data-id="1-3">
+<h3><label><input type="checkbox"> Exercise 3 · Prove it</label></h3>
+<p>Show that for any rosette with parallel sides (caps of any kind) the ratio \(|c|/|d|\) is \(2\cos(\pi/n)\). Does the result survive if the sides converge?</p>
+<details><summary>Answer</summary>
+<p>The proof of Result 1 never used the caps: c and d are crossings of sides only, so \(|c| = w/\sin\theta\) and \(|d| = w/\sin2\theta\) for any caps, and the ratio is \(2\cos\theta\).</p>
+<p>With convergent sides it fails. The side is no longer the line \(y = w\) but a line tilted toward the axis, and the distances to its crossings with the radii at θ and 2θ no longer have the same factor <i>w</i>. Set the explorer’s convergence to a few degrees and watch \(|c|/|d|\) in the readout move away from 1.902.</p>
+</details></div>
+
+<div class="ex" data-id="1-4">
+<h3><label><input type="checkbox"> Exercise 4 · Special values of <i>n</i></label></h3>
+<p>(a) For which <i>n</i> does the central star have right-angled tips? (b) For which <i>n</i> is the petal’s angle at a equal to its angle at d? (c) For that <i>n</i>, what does the central star become? Use the formula for the dent angle.</p>
+<details><summary>Answer</summary>
+<p>(a) \(4\pi/n = \pi/2\) gives <i>n</i> = 8: the familiar eight-pointed star with square tips.</p>
+<p>(b) \(\pi - 2\pi/n = 4\pi/n\) gives \(6\pi/n = \pi\), so <i>n</i> = 6, both angles 120°.</p>
+<p>(c) The kite’s angle at the dent is \(6\pi/n = \pi\), a straight angle, and the star’s inner corner is \(2\pi - \pi = \pi\) too. The dents disappear: the central “star” is a regular hexagon. Geometrically, the side of ray 0 and the facing side of ray 3 (the opposite ray) are the same line when <i>n</i> = 6, so there is no crossing to make a dent.</p>
+</details></div>
+
+<div class="ex" data-id="1-5">
+<h3><label><input type="checkbox"> Exercise 5 · Build a 10-rosette in the Workbench</label></h3>
+<p>This construction uses only Result 1’s insight that every side passes through two c-points on the same circle. Open the <a href="../" target="_blank" rel="noopener">Workbench</a>, choose <span class="ui">New → Circle</span>, and in View turn on <span class="ui">Show points</span>.</p>
+<ol>
+  <li><b>Principal radii.</b> Set symmetry to 10. With the Line tool, draw the line through O and U. You get 5 lines through O: the 10 principal radii, crossing the circle at the 10 outer points a.</li>
+  <li><b>Caps.</b> Still at 10-fold, draw a Line through U and the next outer point anticlockwise. You get the regular decagon’s sides, extended: these are the collinear caps.</li>
+  <li><b>Secondary radii.</b> The extended decagon sides cross each other outside the circle. Pick one crossing that sits on the bisector between two neighbouring rays (it is the crossing of the two sides on either side of a single side), and draw a Line through it and O, at 10-fold.</li>
+  <li><b>Choose the width.</b> With the Point tool, put a point on a secondary radius inside the circle. This is c. Draw a Circle centred at O through it: the inner mid-circle.</li>
+  <li><b>Sides.</b> The inner mid-circle crosses the secondary radii at 10 points. Draw a Line through c and the c-point four steps round the circle from it (at 18° and 162° if c is at 18°). At 10-fold this gives all the sides.</li>
+  <li><b>Pattern.</b> With the Pattern tool, at 10-fold with Mirror, trace one half-ray: a → b → c → d → dent. Hide the Scaffolding to see the rosette.</li>
+  <li><b>Explore.</b> Drag c along its secondary radius and watch the rosette change. Can you find the width where the shoulders vanish (Exercise 2)?</li>
+</ol>
+<details><summary>Why step 5 works</summary>
+<p>A point at distance \(r_c\) on the radius at angle θ has height \(r_c\sin\theta\), and so does the point on the radius at angle \(\pi - \theta\). The line through both is therefore horizontal, \(y = r_c\sin\theta = w\): exactly the side of ray 0. With θ = 18°, \(\pi - \theta = 162^\circ\), which is four secondary radii further round.</p>
+</details>
+<details><summary>Why step 3 works</summary>
+<p>The decagon sides on either side of side \(a_0a_1\) are mirror images of each other in the secondary radius through the midpoint of \(a_0a_1\), so where they cross lies on that mirror line.</p>
+</details></div>
+
+<div class="ex" data-id="1-6">
+<h3><label><input type="checkbox"> Exercise 6 · Read Lee</label></h3>
+<p>Open Lee’s <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=7" target="_blank" rel="noopener">p. 2</a>. In Fig. 1, find a, b, c, d and e. In Fig. 4, find the cap, the sides, the principal radius and the secondary radius. Are the sides in his Fig. 4 parallel or convergent? Then look at <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=9" target="_blank" rel="noopener">p. 4</a>: which of Figs 5–7 matches which cell of the 2 × 3 grid in section 6?</p>
+<details><summary>Answer</summary>
+<p>Fig. 4’s sides converge (Lee notes the variants beside it). On p. 4, Fig. 5 is collinear caps with parallel sides (top left of the grid), Fig. 6 is acute caps with parallel sides (top middle, which Lee calls unusual), and Fig. 7 is acute caps with convergent sides (bottom middle).</p>
+</details></div>
+
+<nav class="next"><a href="./">All lessons</a><span>Next: Lesson 2 · Stars on a rhombus (coming soon)</span></nav>
+
+<footer>© 2026 April Albertine. Lessons written from Tony Lee’s notebooks on Islamic star patterns (scans courtesy of <a href="https://tilingsearch.mit.edu/tony/" target="_blank" rel="noopener">Tiling Search, MIT</a>); text and diagrams are my own. · <a href="../">Workbench</a> · <a href="../sketchpad.html">Sketchpad</a></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="rosette.js"></script>
+<script src="lessons.js"></script>
+<script>
+(function(){
+  const {build, draw, angles, dist, el} = Rosette;
+  const deg = Math.PI/180;
+  // figures
+  draw(document.getElementById('figWhat'), build({n:10, w:0.22}), {radii:true});
+  draw(document.getElementById('figParts'), build({n:10, w:0.22}), {circles:true, labels:true});
+  (function(){
+    // one ray in coordinates: ray 0 along +x
+    const svg = document.getElementById('figRay');
+    const r = build({n:10, w:0.22, start:0});
+    svg.setAttribute('viewBox','-0.12 -0.98 1.32 1.12');
+    const g = el('g',{class:'ros'},svg);
+    r.petals.forEach(p=>el('polygon',{points:p.map(q=>q[0]+','+(-q[1])).join(' '),class:'petal faint'},g));
+    r.kites.forEach(p=>el('polygon',{points:p.map(q=>q[0]+','+(-q[1])).join(' '),class:'kite faint'},g));
+    el('polygon',{points:r.star.map(q=>q[0]+','+(-q[1])).join(' '),class:'star faint'},g);
+    el('line',{x1:-0.05,y1:0,x2:1.15,y2:0,class:'axis'},g);
+    for (const j of [1,2,3]) { const t=j*18*deg; el('line',{x1:0,y1:0,x2:1.1*Math.cos(t),y2:-1.1*Math.sin(t),class:'rad2'},g); }
+    el('line',{x1:-0.05,y1:-0.22,x2:1.15,y2:-0.22,class:'focus'},g);
+    const a0=r.a[0], a1=r.a[1];
+    el('line',{x1:a0[0]+(a0[0]-a1[0])*0.15,y1:-(a0[1]+(a0[1]-a1[1])*0.15),x2:a1[0],y2:-a1[1],class:'chord'},g);
+    const pts=[['a₀',a0,[0.03,0.07]],['b',r.b[1][0],[0.03,-0.04]],['c',r.c[0],[0.0,-0.05]],['d',r.d[1],[-0.02,-0.05]],['dent',r.dent[1],[-0.09,-0.04]],['e',[0,0],[-0.06,0.06]],['a₁',a1,[0.03,-0.02]]];
+    for (const [nm,p,o] of pts){ el('circle',{cx:p[0],cy:-p[1],r:0.012,class:'dot'},g); const t=el('text',{x:p[0]+o[0],y:-p[1]+o[1],class:'lab','font-size':0.055},g); t.textContent=nm; }
+    const lab=(x,y,s,cls)=>{const t=el('text',{x,y,class:cls||'lab small','font-size':0.045},g); t.textContent=s;};
+    lab(1.0,-0.235,'y = w'); lab(0.25,-0.02,'θ'); lab(0.16,-0.09,'2θ'); lab(0.09,-0.16,'3θ'); lab(0.6,-0.64,'cap chord a₀a₁');
+  })();
+  (function(){
+    const box=document.getElementById('figVary');
+    const caps=[[0,'collinear caps'],[22,'acute caps'],[-12,'obtuse caps']], sides=[[0,'parallel sides'],[5,'convergent sides']];
+    for (const [ph,sl] of sides) for (const [ct,cl] of caps) {
+      const f=document.createElement('div'); f.className='cell';
+      const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','ros-svg');
+      const n=10, ch=Math.PI/2-Math.PI/n - ct*deg;
+      draw(s, build({n, w: ph? 0.25:0.2, phi:ph*deg, capHalf:ch}), {pad:0.06});
+      const c=document.createElement('div'); c.className='cap'; c.textContent=cl+', '+sl;
+      f.append(s,c); box.append(f);
+    }
+  })();
+  // explorer
+  const $=id=>document.getElementById(id);
+  const ex={svg:$('exSvg')};
+  function upd(){
+    const n=+$('iN').value, w=+$('iW').value, ct=+$('iC').value, ph=+$('iP').value;
+    $('oN').textContent=n; $('oW').textContent=w.toFixed(3); $('oC').textContent=(ct>0?'+':'')+ct+'° '+(ct>0?'(acute)':ct<0?'(obtuse)':'(collinear)'); $('oP').textContent=(ph>0?'+':'')+ph+'° '+(ph>0?'(convergent)':ph<0?'(divergent)':'(parallel)');
+    const r=build({n,w,phi:ph*deg,capHalf:Math.PI/2-Math.PI/n-ct*deg});
+    draw(ex.svg,r,{radii:$('cRad').checked,circles:$('cCirc').checked,labels:$('cLab').checked,labelDents:true});
+    const out=$('exOut');
+    if(!r.ok){ out.innerHTML='<p class="warn">Not a proper rosette: the points no longer come in the order b, c, d, dent along the side. Try a narrower ray or less tilt.</p>'; return; }
+    const f=x=>x.toFixed(3), A=angles(r.petals[0]).map(x=>x.toFixed(1)), K=angles(r.kites[0]).map(x=>x.toFixed(1)), S=angles(r.star).map(x=>x.toFixed(1));
+    const wmax=0.5*Math.sin(2*Math.PI/n);
+    out.innerHTML=`<table><tbody>
+      <tr><th>|b|</th><td>${f(dist(r.b[1][0]))}</td><th>|c|</th><td>${f(dist(r.c[0]))}</td></tr>
+      <tr><th>|d|</th><td>${f(dist(r.d[0]))}</td><th>dent</th><td>${f(dist(r.dent[0]))}</td></tr>
+      <tr><th>|c| / |d|</th><td>${f(dist(r.c[0])/dist(r.d[0]))}</td><th>2cos(π/n)</th><td>${f(2*Math.cos(Math.PI/n))}</td></tr>
+      <tr><th>Petal a, b, c, d</th><td colspan="3">${A[0]}°, ${A[1]}°, ${A[2]}°, ${A[3]}°</td></tr>
+      <tr><th>Kite c, d, dent</th><td colspan="3">${K[0]}°, ${K[1]}°, ${K[2]}°</td></tr>
+      <tr><th>Star tip, inner corner</th><td colspan="3">${S[0]}°, ${S[1]}°</td></tr>
+      <tr><th>Width limit</th><td colspan="3">${f(wmax)} (Result 4, for collinear caps and parallel sides)</td></tr></tbody></table>`;
+  }
+  ['iN','iW','iC','iP','cCirc','cRad','cLab'].forEach(id=>$(id).addEventListener('input',upd));
+  $('reset').onclick=()=>{ $('iN').value=10; $('iW').value=0.22; $('iC').value=0; $('iP').value=0; upd(); };
+  upd();
+})();
+</script>
+</body>
+</html>
