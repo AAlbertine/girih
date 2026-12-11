@@ -1,9 +1,9 @@
 /* Minimal: one column, type and thin rules, one accent colour. */
 :root { --bg: #fcfcfb; --ink: #1b1d1c; --muted: #6b716f; --rule: #e3e5e3; --accent: #0f5e5a; --soft: #f4f5f4;
-  --petal: #ecebe6; --kite: #dcdfdc; --star: #cfd5d3; --line: #1b1d1c; --rad: #b5bbb9; --focus: #0f5e5a;
+  --petal: #f1d9a4; --kite: #a9d6ca; --star: #b9cdee; --line: #1b1d1c; --rad: #b5bbb9; --focus: #c0392b;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
 @media (prefers-color-scheme: dark) { :root { --bg: #141615; --ink: #e8eae9; --muted: #9aa19e; --rule: #2a2e2c; --accent: #7cc4bb; --soft: #1b1e1d;
-  --petal: #262a28; --kite: #2f3432; --star: #3a403d; --line: #e8eae9; --rad: #4a504d; --focus: #7cc4bb; color-scheme: dark; } }
+  --petal: #6b5627; --kite: #24584e; --star: #2e4a74; --line: #e8eae9; --rad: #4a504d; --focus: #ff8a7a; color-scheme: dark; } }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 var(--body); overflow-x: clip; }
