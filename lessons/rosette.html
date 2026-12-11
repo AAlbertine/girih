@@ -23,7 +23,7 @@
 <nav class="toc" aria-label="In this lesson">
   <b>In this lesson</b>
   <ol>
-    <li><a href="#what">What a rosette is</a></li>
+    <li><a href="#what">What a rosette is, and its symmetry</a></li>
     <li><a href="#parts">Naming the parts</a></li>
     <li><a href="#coords">One ray in coordinates</a></li>
     <li><a href="#props">Four results</a></li>
@@ -50,8 +50,41 @@
 </figure>
 
 <h3>Symmetry</h3>
-<p>Every principal radius and every secondary radius is a mirror line. A mirror line through the centre is made of two opposite half-lines, so the 2<i>n</i> radii make <i>n</i> mirror lines. Add the rotations by multiples of \(2\pi/n\) and you have the full symmetry: the dihedral group \(D_n\) of order \(2n\), with <i>n</i> rotations and <i>n</i> reflections. Lee puts it as “<i>n</i> planes of symmetry” through the centre.</p>
-<div class="tip"><b>Interlacing breaks the mirrors.</b> When the lines are drawn as bands that weave over and under, a reflection would swap “over” with “under”. Only the rotations survive, and the symmetry drops to the cyclic group \(C_n\): the rosette becomes left- or right-handed (Lee, p. 1).</div>
+<p>A <b>symmetry</b> of a figure is a motion of the plane that lands the figure exactly on top of itself. For a figure built around a centre, like a rosette, there are two kinds:</p>
+<ul>
+  <li><b>Rotations</b> about the centre. A rosette with <i>n</i> rays fits onto itself after turning by \(2\pi/n\) (36° for <i>n</i> = 10), and so after any whole number of such turns: \(0,\ 2\pi/n,\ 2\cdot 2\pi/n,\ \dots,\ (n-1)\cdot 2\pi/n\). That is <i>n</i> rotations. The turn by 0, “do nothing”, counts: it is called the <b>identity</b>.</li>
+  <li><b>Reflections</b> in a line through the centre, as if the line were a mirror. Every principal radius and every secondary radius is a mirror line. Each mirror line is made of two opposite half-lines, so the 2<i>n</i> radii make <i>n</i> mirror lines, and <i>n</i> reflections.</li>
+</ul>
+<p>So a rosette has <i>n</i> + <i>n</i> = 2<i>n</i> symmetries. Lee puts it as “<i>n</i> planes of symmetry” through the centre.</p>
+
+<h3>Groups: the language for collections of symmetries</h3>
+<p>Symmetries can be combined: do one, then another. If each lands the figure on itself, so does doing both. Combining two symmetries always gives a third symmetry of the same figure. The collection of all the symmetries of a figure has three properties:</p>
+<ol>
+  <li><b>Closure:</b> combining any two symmetries gives a symmetry in the collection.</li>
+  <li><b>Identity:</b> “do nothing” is in the collection.</li>
+  <li><b>Inverses:</b> every symmetry can be undone by another one in the collection. A rotation by θ is undone by a rotation by −θ, and a reflection undoes itself.</li>
+</ol>
+<p>Any collection of motions with these three properties is called a <b>group</b>, and the number of motions in it is its <b>order</b>. Mathematicians classify figures by their symmetry group rather than by how they look. A snowflake and a hexagonal tile look nothing alike but have the same group. For figures with a centre, only two families of groups can occur:</p>
+<div class="prop">
+<p><b>The cyclic group \(C_n\)</b> consists of the <i>n</i> rotations by multiples of \(2\pi/n\), and nothing else. Its order is <i>n</i>. Every element is a repeat of one basic turn <i>r</i> by \(2\pi/n\): the elements are \(r, r^2, \dots, r^n\), where \(r^n\), a full turn, is the identity. That “going round in a cycle” gives the group its name. A figure with symmetry \(C_n\) has a sense of turning: a pinwheel, a propeller, a whirl.</p>
+<p><b>The dihedral group \(D_n\)</b> consists of those <i>n</i> rotations plus <i>n</i> reflections in mirror lines through the centre, equally spaced at angle \(\pi/n\). Its order is 2<i>n</i>. The name is Greek for “two faces”: a flat figure with this symmetry looks the same when turned face down. An equilateral triangle has \(D_3\) (3 rotations, 3 mirrors), a square \(D_4\) (4 rotations, 4 mirrors), and an <i>n</i>-rosette \(D_n\).</p>
+</div>
+<figure>
+  <div class="grid2">
+    <div class="cell"><svg id="figDn" class="ros-svg" role="img" aria-label="A 10-rosette with its ten mirror lines and one wedge shaded"></svg><div class="cap">\(D_{10}\): 10 rotations, 10 mirrors (purple). The shaded wedge, of angle \(\pi/10\), is enough to make the whole figure.</div></div>
+    <div class="cell"><svg id="figCn" class="ros-svg" role="img" aria-label="A ten-bladed pinwheel with only rotational symmetry and one wedge shaded"></svg><div class="cap">\(C_{10}\): 10 rotations, no mirrors. Any mirror would reverse the blades’ direction of turn. The repeating wedge is twice as wide, \(2\pi/10\).</div></div>
+  </div>
+</figure>
+<p>Three facts about these groups come up again and again:</p>
+<div class="prop">
+<p><b>(i) Two reflections make a rotation.</b> Reflecting in one mirror and then in a second mirror that meets it at angle α is the same as rotating by 2α about the point where they meet.</p>
+<details class="proof"><summary>Why</summary><p>Put the first mirror along the angle 0 and the second along α. A point at angle φ goes to −φ under the first reflection; the second reflection sends angle ψ to \(2\alpha - \psi\), so −φ goes to \(2\alpha + \varphi\). Distances from the centre never change, so the net effect is a turn by 2α. ∎</p></details>
+<p>In a rosette, neighbouring mirrors (a principal radius and the next secondary radius) meet at \(\pi/n\), so the two reflections together give the basic turn by \(2\pi/n\). The whole of \(D_n\) is therefore made from just two reflections.</p>
+<p><b>(ii) A rotation and a reflection make a reflection.</b> So combining symmetries can never produce anything outside the <i>n</i> rotations and <i>n</i> reflections, and \(D_n\) really has exactly 2<i>n</i> elements.</p>
+<p><b>(iii) \(C_n\) sits inside \(D_n\).</b> The rotations of \(D_n\) form a group on their own, \(C_n\). Taking away the mirrors from a \(D_n\) figure leaves a \(C_n\) figure, never the other way round.</p>
+</div>
+<p><b>Why it matters in practice.</b> The smallest piece that the symmetries copy to fill the whole figure is the <b>fundamental region</b>. For \(D_n\) it is a wedge of angle \(\pi/n\), between a principal radius and the next secondary radius. For \(C_n\) it is twice that, \(2\pi/n\). This is why, when you draw with Mirror turned on in the Workbench, you only draw half a ray and the rest appears. And it is why Lee only ever needs to work out one half-ray of a rosette.</p>
+<div class="tip"><b>Interlacing breaks the mirrors.</b> When the lines are drawn as bands that weave over and under, a reflection would swap “over” with “under”, so it is no longer a symmetry. The rotations still are, because turning the figure keeps every crossing the way it was. An interlaced rosette therefore has symmetry \(C_n\), not \(D_n\): it becomes left- or right-handed, like the pinwheel above (Lee, p. 1).</div>
 
 <h2 id="parts">2. Naming the parts</h2>
 <p>Lee labels the points of one ray with letters, working inward from the rim (p. 2, Figs 1 and 4):</p>
@@ -250,6 +283,15 @@
 <p>Fig. 4’s sides converge (Lee notes the variants beside it). On p. 4, Fig. 5 is collinear caps with parallel sides (top left of the grid), Fig. 6 is acute caps with parallel sides (top middle, which Lee calls unusual), and Fig. 7 is acute caps with convergent sides (bottom middle).</p>
 </details></div>
 
+<div class="ex" data-id="1-7">
+<h3><label><input type="checkbox"> Exercise 7 · Symmetry groups</label></h3>
+<p>(a) List the 8 symmetries of a square. Which group is it? (b) In a 10-rosette, reflect in the principal radius of ray 0 and then in the secondary radius 18° anticlockwise from it. Which single symmetry is that? What if you do them in the other order? (c) Give the symmetry group of: an equilateral triangle; a plain 8-pointed star; the same star drawn as interlaced bands; the letter S; the letter H (treat it as centred).</p>
+<details><summary>Answer</summary>
+<p>(a) Rotations by 0°, 90°, 180°, 270°, and reflections in the two diagonals and the two lines joining midpoints of opposite sides: \(D_4\), order 8.</p>
+<p>(b) By fact (i) it is the rotation by \(2 \times 18^\circ = 36^\circ\), anticlockwise, taking each ray to the next. In the other order it is the rotation by −36°, clockwise. So the order matters: dihedral groups are not commutative.</p>
+<p>(c) Triangle \(D_3\); plain 8-star \(D_8\); interlaced 8-star \(C_8\); S has only the half-turn, \(C_2\); H has the half-turn and two mirrors, \(D_2\).</p>
+</details></div>
+
 <nav class="next"><a href="./">All lessons</a><span>Next: Lesson 2 · Stars on a rhombus (coming soon)</span></nav>
 
 <footer>© 2026 April Albertine. Lessons written from Tony Lee’s notebooks on Islamic star patterns (scans courtesy of <a href="https://tilingsearch.mit.edu/tony/" target="_blank" rel="noopener">Tiling Search, MIT</a>); text and diagrams are my own. · <a href="../">Workbench</a> · <a href="../sketchpad.html">Sketchpad</a></footer>
@@ -266,6 +308,22 @@
   // figures
   draw(document.getElementById('figWhat'), build({n:10, w:0.22}), {radii:true});
   draw(document.getElementById('figParts'), build({n:10, w:0.22}), {circles:true, labels:true});
+  (function(){
+    const NS='http://www.w3.org/2000/svg', n=10;
+    const dn=document.getElementById('figDn'); draw(dn, build({n, w:0.22}), {});
+    const g=dn.querySelector('g');
+    const wedge=(svg,from,to,R)=>{ const p=[[0,0]]; for(let i=0;i<=12;i++){const t=from+(to-from)*i/12; p.push([R*Math.cos(t),R*Math.sin(t)]);} el('polygon',{points:p.map(q=>q[0]+','+(-q[1])).join(' '),class:'wedge'},svg); };
+    wedge(g, Math.PI/2, Math.PI/2+Math.PI/n, 1.12);
+    for(let k=0;k<n;k++){ const t=Math.PI/2+k*Math.PI/n; el('line',{x1:-1.12*Math.cos(t),y1:1.12*Math.sin(t),x2:1.12*Math.cos(t),y2:-1.12*Math.sin(t),class:'mir'},g); }
+    const cn=document.getElementById('figCn'); cn.setAttribute('viewBox','-1.18 -1.18 2.36 2.36');
+    const h=el('g',{class:'ros'},cn);
+    wedge(h, Math.PI/2, Math.PI/2+2*Math.PI/n, 1.12);
+    for(let k=0;k<n;k++){ const t=Math.PI/2+k*2*Math.PI/n, s=2*Math.PI/n;
+      const P=[[0.18*Math.cos(t+s*0.5),0.18*Math.sin(t+s*0.5)],[Math.cos(t),Math.sin(t)],[0.62*Math.cos(t+s*0.62),0.62*Math.sin(t+s*0.62)]];
+      el('polygon',{points:P.map(q=>q[0]+','+(-q[1])).join(' '),class:k%2?'kite':'petal'},h);
+      el('polygon',{points:P.map(q=>q[0]+','+(-q[1])).join(' '),class:'pl'},h); }
+    el('circle',{cx:0,cy:0,r:0.2,class:'star'},h); el('circle',{cx:0,cy:0,r:0.2,class:'pl'},h);
+  })();
   (function(){
     // one ray in coordinates: ray 0 along +x
     const svg = document.getElementById('figRay');

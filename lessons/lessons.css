@@ -48,6 +48,11 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; text-align: 
 .ros .lab { fill: var(--ink); font-family: var(--body); font-weight: 500; paint-order: stroke; stroke: var(--bg); stroke-width: .014; }
 .ros .lab.small { font-weight: 400; }
 .ros .warn { fill: var(--muted); font: 0.075px var(--body); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid2 .cap { font-size: 14px; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.45; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.ros .mir { stroke: #8e5bd0; stroke-width: .006; stroke-dasharray: .04 .015 .008 .015; }
+.ros .wedge { fill: #8e5bd0; opacity: .16; }
 .grid6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
 .grid6 .cell .ros-svg { max-width: none; }
 .grid6 .cap { font-size: 13px; color: var(--muted); text-align: center; margin-top: 2px; line-height: 1.35; }
