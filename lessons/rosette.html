@@ -118,6 +118,13 @@
 </ul>
 <p>“Collinear caps” means the cap of ray 0 and the facing cap of ray 1 lie on one straight line, the chord \(a_0a_1\): a side of the regular <i>n</i>-gon through the outer points. That chord is perpendicular to the secondary radius at angle θ, at distance \(R\cos\theta\) from the centre, so it is the line</p>
 \[ x\cos\theta + y\sin\theta = R\cos\theta. \]
+<details class="proof"><summary>Where this equation comes from</summary>
+<p><b>A line’s “normal form”.</b> Any line can be described by a unit vector \(\mathbf u\) perpendicular to it and its distance <i>p</i> from the origin. A point \(P = (x, y)\) lies on the line exactly when its shadow on \(\mathbf u\), the dot product \(P\cdot\mathbf u\), equals <i>p</i>. In coordinates, with \(\mathbf u = (\cos\alpha, \sin\alpha)\), that is \(x\cos\alpha + y\sin\alpha = p\).</p>
+<p><b>Step 1: the direction perpendicular to the chord.</b> \(a_0\) is at angle 0 and \(a_1\) at angle \(2\theta\), both at distance <i>R</i> from e. They are mirror images of each other in the secondary radius at angle θ, so the chord joining them is perpendicular to that radius. Take \(\mathbf u = (\cos\theta, \sin\theta)\), the unit vector along it.</p>
+<p><b>Step 2: the distance from the centre.</b> The chord crosses the secondary radius at its midpoint <i>M</i>. In the triangle \(e\,a_0\,M\), the angle at <i>M</i> is a right angle, the angle at e is θ, and the hypotenuse \(ea_0\) is <i>R</i>. So \(|eM| = R\cos\theta\).</p>
+<p><b>Step 3: put them together.</b> With \(\mathbf u = (\cos\theta, \sin\theta)\) and \(p = R\cos\theta\), the normal form is \(x\cos\theta + y\sin\theta = R\cos\theta\).</p>
+<p><b>Check.</b> \(a_0 = (R, 0)\) gives \(R\cos\theta\). ✓ \(a_1 = (R\cos2\theta, R\sin2\theta)\) gives \(R(\cos2\theta\cos\theta + \sin2\theta\sin\theta) = R\cos(2\theta - \theta) = R\cos\theta\). ✓</p>
+</details>
 <figure class="pair">
   <svg id="figRay" class="ros-svg wide" role="img" aria-label="One ray of a 10-rosette in coordinates: the side y = w meets the cap chord at b, the secondary radius at angle θ at c, the next principal radius at d, and the next secondary radius at the dent"></svg>
   <figcaption>The upper side \(y=w\) of ray 0, and the lines it crosses. Dotted lines are radii at angles θ, 2θ and 3θ.</figcaption>
@@ -341,7 +348,7 @@
     const pts=[['a₀',a0,[0.03,0.07]],['b',r.b[1][0],[0.03,-0.04]],['c',r.c[0],[0.0,-0.05]],['d',r.d[1],[-0.02,-0.05]],['dent',r.dent[1],[-0.09,-0.04]],['e',[0,0],[-0.06,0.06]],['a₁',a1,[0.03,-0.02]]];
     for (const [nm,p,o] of pts){ el('circle',{cx:p[0],cy:-p[1],r:0.012,class:'dot'},g); const t=el('text',{x:p[0]+o[0],y:-p[1]+o[1],class:'lab','font-size':0.055},g); t.textContent=nm; }
     const lab=(x,y,s,cls)=>{const t=el('text',{x,y,class:cls||'lab small','font-size':0.045},g); t.textContent=s;};
-    lab(1.0,-0.235,'y = w'); lab(0.25,-0.02,'θ'); lab(0.16,-0.09,'2θ'); lab(0.09,-0.16,'3θ'); lab(0.6,-0.64,'cap chord a₀a₁');
+    lab(1.0,-0.235,'y = w'); lab(0.25,-0.02,'θ'); lab(0.16,-0.09,'2θ'); lab(0.09,-0.16,'3θ'); lab(0.84,-0.42,'cap chord');
   })();
   (function(){
     const box=document.getElementById('figVary');
