@@ -119,7 +119,41 @@
 <p>“Collinear caps” means the cap of ray 0 and the facing cap of ray 1 lie on one straight line, the chord \(a_0a_1\): a side of the regular <i>n</i>-gon through the outer points. That chord is perpendicular to the secondary radius at angle θ, at distance \(R\cos\theta\) from the centre, so it is the line</p>
 \[ x\cos\theta + y\sin\theta = R\cos\theta. \]
 <details class="proof"><summary>Where this equation comes from</summary>
-<p><b>A line’s “normal form”.</b> Any line can be described by a unit vector \(\mathbf u\) perpendicular to it and its distance <i>p</i> from the origin. A point \(P = (x, y)\) lies on the line exactly when its shadow on \(\mathbf u\), the dot product \(P\cdot\mathbf u\), equals <i>p</i>. In coordinates, with \(\mathbf u = (\cos\alpha, \sin\alpha)\), that is \(x\cos\alpha + y\sin\alpha = p\).</p>
+<p><b>The dot product as a shadow.</b> Take a unit vector \(\mathbf u\) (length 1) and draw the line through the origin in its direction. Shine light onto that line at right angles to it. The arrow from the origin to a point <i>P</i> casts a shadow along the line, and the dot product \(P\cdot\mathbf u\) is the length of that shadow.</p>
+<figure>
+<svg class="shadow-svg" viewBox="0 0 330 200" role="img" aria-label="An arrow from O to P casts a shadow of length r cos φ along the direction u; every point on the dashed line through P perpendicular to u casts the same shadow">
+  <g class="sh-light"><path d="M236 18 l10.4 38.6 M256 12 l10.4 38.6 M276 6 l10.4 38.6"/><path class="tip" d="M244 52 l2.4 4.6 l1.6-5 M264 46 l2.4 4.6 l1.6-5 M284 40 l2.4 4.6 l1.6-5"/><text x="250" y="14">light</text></g>
+  <line class="sh-axis" x1="40" y1="160" x2="312" y2="87"/>
+  <path class="sh-tip" d="M312 87 l-9 -1 l3 8 z"/>
+  <text class="sh-lab" x="304" y="108">u</text>
+  <line class="sh-same" x1="117.3" y1="4.6" x2="158.8" y2="159.2"/>
+  <line class="sh-shadow" x1="40" y1="160" x2="151" y2="130.2"/>
+  <line class="sh-drop" x1="126" y1="37.1" x2="151" y2="130.2"/>
+  <path class="sh-right" d="M143.3 132.3 l-2.1 -7.7 l7.7 -2.1"/>
+  <line class="sh-vec" x1="40" y1="160" x2="126" y2="37.1"/>
+  <path class="sh-vtip" d="M126 37.1 l-1.2 10.6 l-7.6 -5.3 z"/>
+  <line class="sh-vec2" x1="40" y1="160" x2="140.6" y2="91.6"/>
+  <circle class="sh-pt" cx="140.6" cy="91.6" r="3"/>
+  <path class="sh-arc" d="M69 152.2 A30 30 0 0 0 57.2 135.4"/>
+  <text class="sh-lab" x="70" y="139">φ</text>
+  <text class="sh-lab" x="62" y="92">r</text>
+  <text class="sh-lab" x="116" y="32">P</text>
+  <text class="sh-lab" x="147" y="89">Q</text>
+  <text class="sh-lab" x="26" y="172">O</text>
+  <text class="sh-note" x="58" y="190">shadow = P · u = r cos φ</text>
+  <text class="sh-note2" x="168" y="150">every point on this line,</text>
+  <text class="sh-note2" x="168" y="163">like P and Q, casts</text>
+  <text class="sh-note2" x="168" y="176">the same shadow</text>
+</svg>
+<figcaption>The arrow OP, its drop at right angles onto the u line, and its shadow (red). Q is on the same dashed line as P, so it casts the same shadow.</figcaption>
+</figure>
+<p><b>Why the shadow is \(r\cos\varphi\).</b> If the arrow has length <i>r</i> and makes an angle φ with \(\mathbf u\), the arrow, its shadow and the drop from <i>P</i> make a right triangle with hypotenuse <i>r</i>. The shadow is the side next to φ, so its length is \(r\cos\varphi\).</p>
+<p><b>Why the coordinate formula gives the same thing.</b> Write \(\mathbf u = (\cos\alpha, \sin\alpha)\) and put <i>P</i> in polar form, \(P = (r\cos\beta,\ r\sin\beta)\). Then</p>
+\[ P\cdot\mathbf u = r\cos\beta\cos\alpha + r\sin\beta\sin\alpha = r\cos(\beta - \alpha), \]
+<p>and \(\beta - \alpha\) is exactly φ, the angle between them.</p>
+<p><b>Quick checks.</b> If \(\mathbf u = (1, 0)\), the light falls straight onto the <i>x</i>-axis and \(P\cdot\mathbf u = x\): a point’s shadow is its <i>x</i>-coordinate. An arrow pointing along \(\mathbf u\) casts its full length (\(\cos 0 = 1\)); one at right angles casts no shadow (\(\cos 90^\circ = 0\)); one pointing partly backwards casts its shadow behind the origin, and the dot product is negative.</p>
+<p><b>Why this gives a line.</b> All the points with shadow <i>p</i> sit directly “above” the same spot on the \(\mathbf u\) line, so together they make a straight line crossing it at right angles, at distance <i>p</i> from the origin: the dashed line in the figure.</p>
+<p><b>A line’s “normal form”.</b> So any line can be described by a unit vector \(\mathbf u\) perpendicular to it and its distance <i>p</i> from the origin. A point \(P = (x, y)\) lies on the line exactly when its shadow on \(\mathbf u\), the dot product \(P\cdot\mathbf u\), equals <i>p</i>. In coordinates, with \(\mathbf u = (\cos\alpha, \sin\alpha)\), that is \(x\cos\alpha + y\sin\alpha = p\).</p>
 <p><b>Step 1: the direction perpendicular to the chord.</b> \(a_0\) is at angle 0 and \(a_1\) at angle \(2\theta\), both at distance <i>R</i> from e. They are mirror images of each other in the secondary radius at angle θ, so the chord joining them is perpendicular to that radius. Take \(\mathbf u = (\cos\theta, \sin\theta)\), the unit vector along it.</p>
 <p><b>Step 2: the distance from the centre.</b> The chord crosses the secondary radius at its midpoint <i>M</i>. In the triangle \(e\,a_0\,M\), the angle at <i>M</i> is a right angle, the angle at e is θ, and the hypotenuse \(ea_0\) is <i>R</i>. So \(|eM| = R\cos\theta\).</p>
 <p><b>Step 3: put them together.</b> With \(\mathbf u = (\cos\theta, \sin\theta)\) and \(p = R\cos\theta\), the normal form is \(x\cos\theta + y\sin\theta = R\cos\theta\).</p>
