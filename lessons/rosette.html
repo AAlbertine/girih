@@ -90,18 +90,17 @@
 <p>Lee labels the points of one ray with letters, working inward from the rim (p. 2, Figs 1 and 4):</p>
 <figure class="pair">
   <svg id="figParts" class="ros-svg" role="img" aria-label="A 10-rosette with the points of one ray labelled a, b, c, d and the centre e, and the circle through each set of points"></svg>
-  <figcaption>The points of the top ray, and the circle each family of points lies on: the a-, b-, c- and d-circles (dashed), plus one through the dents.</figcaption>
+  <figcaption>The points of the top ray, and the circle each family of points lies on.</figcaption>
 </figure>
 <div class="scroll"><table class="defs">
 <thead><tr><th>Point</th><th>What it is</th><th>Lies on</th></tr></thead>
 <tbody>
-<tr><td>a</td><td>the tip of the ray, its <b>outer point</b></td><td>the <b>a-circle</b> (Lee: circumcircle)</td></tr>
-<tr><td>b</td><td>where the cap turns into the side: the ray’s “shoulder”</td><td>the <b>b-circle</b> (Lee: outer mid-circle)</td></tr>
-<tr><td>c</td><td>where the side crosses the side of the neighbouring ray</td><td>the <b>c-circle</b> (Lee: inner mid-circle)</td></tr>
-<tr><td>d</td><td>a point of the central star</td><td>the <b>d-circle</b> (Lee: in-circle)</td></tr>
+<tr><td>a</td><td>the tip of the ray, its <b>outer point</b></td><td>the circumcircle</td></tr>
+<tr><td>b</td><td>where the cap turns into the side: the ray’s “shoulder”</td><td>the outer mid-circle</td></tr>
+<tr><td>c</td><td>where the side crosses the side of the neighbouring ray</td><td>the inner mid-circle</td></tr>
+<tr><td>d</td><td>a point of the central star</td><td>the in-circle</td></tr>
 <tr><td>e</td><td>the centre</td><td></td></tr>
 </tbody></table></div>
-<div class="tip"><b>Circles and radii are different things.</b> The <b>circles</b> are all centred on e, one for each letter: every a lies on the a-circle, every b on the b-circle, and so on (the dents have one too, with no special name). The <b>radii</b> are straight lines out from e: <b>principal</b> radii run through the tips of the rays, and <b>secondary</b> radii run halfway between them. So “secondary” always describes a radius, never a circle. Lee’s own names for the circles are given in the table; this lesson uses the letter names because his “mid-circle” is easy to confuse with “mid-cell”, his name for the kites.</div>
 <p>The two short segments meeting at <b>a</b> are the <b>cap</b> (Lee’s <em>terminal segments</em>). The long straight runs from <b>b</b> inward are the <b>sides</b> (<em>lateral segments</em>). On p. 21 Lee revises these names into a fuller system of terminal, subterminal, outer, middle and inner points and segments; the letters above are enough for everything that follows.</p>
 <p>Two observations on p. 1 do a lot of work later:</p>
 <ol>
@@ -113,7 +112,7 @@
 <h2 id="coords">3. One ray in coordinates</h2>
 <p>To make this exact, take the simplest and commonest rosette: <b>collinear caps</b> and <b>parallel sides</b> (section 6 explains these words). Set up coordinates with the centre e at the origin and ray 0 along the positive <i>x</i>-axis. Write</p>
 <ul>
-  <li><i>R</i> for the radius of the a-circle, so \(a_0 = (R, 0)\), and the outer points are \(a_k = R(\cos 2\pi k/n,\ \sin 2\pi k/n)\);</li>
+  <li><i>R</i> for the radius of the circumcircle, so \(a_0 = (R, 0)\), and the outer points are \(a_k = R(\cos 2\pi k/n,\ \sin 2\pi k/n)\);</li>
   <li><i>w</i> for the half-width of a ray: its two sides are the lines \(y = \pm w\);</li>
   <li>\(\theta = \pi/n\), half the angle between neighbouring rays.</li>
 </ul>
@@ -188,7 +187,7 @@
 <div class="prop">
 <p><b>Result 3 (a ratio that ignores the width).</b></p>
 \[ \frac{|c|}{|d|} = \frac{\sin 2\theta}{\sin\theta} = 2\cos\theta = 2\cos\frac{\pi}{n}. \]
-<p>However wide or narrow the rays, the c-circle is always \(2\cos(\pi/n)\) times the d-circle. For a 10-rosette that is \(2\cos 18^\circ \approx 1.902\).</p>
+<p>However wide or narrow the rays, the inner mid-circle is always \(2\cos(\pi/n)\) times the in-circle. For a 10-rosette that is \(2\cos 18^\circ \approx 1.902\).</p>
 <details class="proof"><summary>Proof</summary><p>Divide the formulas in Result 1 and use \(\sin 2\theta = 2\sin\theta\cos\theta\). ∎</p></details>
 </div>
 
@@ -302,13 +301,13 @@
 
 <div class="ex" data-id="1-5">
 <h3><label><input type="checkbox"> Exercise 5 · Build a 10-rosette in the Workbench</label></h3>
-<p>This construction uses only Result 1’s insight that every side passes through two points of the c-circle. Open the <a href="../" target="_blank" rel="noopener">Workbench</a>, choose <span class="ui">New → Circle</span>, and in View turn on <span class="ui">Show points</span>.</p>
+<p>This construction uses only Result 1’s insight that every side passes through two c-points on the same circle. Open the <a href="../" target="_blank" rel="noopener">Workbench</a>, choose <span class="ui">New → Circle</span>, and in View turn on <span class="ui">Show points</span>.</p>
 <ol>
   <li><b>Principal radii.</b> Set symmetry to 10. With the Line tool, draw the line through O and U. You get 5 lines through O: the 10 principal radii, crossing the circle at the 10 outer points a.</li>
   <li><b>Caps.</b> Still at 10-fold, draw a Line through U and the next outer point anticlockwise. You get the regular decagon’s sides, extended: these are the collinear caps.</li>
   <li><b>Secondary radii.</b> The extended decagon sides cross each other outside the circle. Pick one crossing that sits on the bisector between two neighbouring rays (it is the crossing of the two sides on either side of a single side), and draw a Line through it and O, at 10-fold.</li>
-  <li><b>Choose the width.</b> With the Point tool, put a point on a secondary radius inside the a-circle. This is c. Draw a Circle centred at O through it: the c-circle.</li>
-  <li><b>Sides.</b> The c-circle crosses the secondary radii at 10 points. Draw a Line through c and the point four steps round the c-circle from it (at 18° and 162° if c is at 18°). At 10-fold this gives all the sides.</li>
+  <li><b>Choose the width.</b> With the Point tool, put a point on a secondary radius inside the circle. This is c. Draw a Circle centred at O through it: the inner mid-circle.</li>
+  <li><b>Sides.</b> The inner mid-circle crosses the secondary radii at 10 points. Draw a Line through c and the c-point four steps round the circle from it (at 18° and 162° if c is at 18°). At 10-fold this gives all the sides.</li>
   <li><b>Pattern.</b> With the Pattern tool, at 10-fold with Mirror, trace one half-ray: a → b → c → d → dent. Hide the Scaffolding to see the rosette.</li>
   <li><b>Explore.</b> Drag c along its secondary radius and watch the rosette change. Can you find the width where the shoulders vanish (Exercise 2)?</li>
 </ol>
