@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="April Albertine">
+<meta name="description" content="Lesson 2 of a course on Tony Lee's geometry of Islamic star patterns: stars on the corners of a rhombus, and the equation p/m + q/n = 1/2.">
+<title>Lesson 2: Stars on a rhombus · Lee's star patterns</title>
+<meta name="theme-color" content="#0f4a48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="lessons.css?v=6">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="crumb" href="./">Lee’s star patterns</a><span class="kicker">Lesson 2</span><h1>Stars on a rhombus</h1></header>
+
+<p class="lede">Lesson 1 took one rosette apart. Real patterns are made of many stars, repeating across a wall. This lesson shows how Lee turned “which stars can go together?” into a single equation, and how that equation can be solved completely, so that every possible pair of stars for a given layout can be listed with nothing missed.</p>
+
+<nav class="toc" aria-label="In this lesson">
+  <b>In this lesson</b>
+  <ol>
+    <li><a href="#repeat">How patterns repeat</a></li>
+    <li><a href="#corners">Why the corners must fit the stars</a></li>
+    <li><a href="#equation">The equation</a></li>
+    <li><a href="#solve">Solving it completely</a></li>
+    <li><a href="#graph">The picture: a hyperbola</a></li>
+    <li><a href="#explore">Explorer</a></li>
+    <li><a href="#more">Equal stars, near misses and curved worlds</a></li>
+    <li><a href="#ex">Exercises</a></li>
+  </ol>
+</nav>
+
+<aside class="src"><b>In Lee’s notebooks:</b> pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=12" target="_blank" rel="noopener">7</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=13" target="_blank" rel="noopener">8</a> (rhombic patterns, Fig. 13), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=16" target="_blank" rel="noopener">11</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=19" target="_blank" rel="noopener">14</a> (the formulas, the graph and the tables, Figs 16–19), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=20" target="_blank" rel="noopener">15</a> (his shorthand), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=26" target="_blank" rel="noopener">22</a> (which corner is which). Links open the scans at MIT.</aside>
+
+<h2 id="repeat">1. How patterns repeat</h2>
+<p>A wall pattern doesn’t stop at the edge of the drawing: it is meant to go on forever in every direction. Patterns that do that are built by sliding one piece over and over. The piece is called a <b>repeat unit</b> (or tile), and the slides that carry it into place are <b>translations</b>.</p>
+<p>The most widespread of all star patterns, Lee says (p. 7), is made of 10-rosettes that touch at their outer points. Their centres sit on the corners of a grid of identical rhombi, the diamond shapes outlined below.</p>
+<figure>
+  <svg id="figLattice" class="lat-svg" role="img" aria-label="Ten-rosettes on the corners of a rhombic grid, with one rhombus outlined in red and its corners labelled M and N"></svg>
+  <figcaption>10-rosettes on a rhombic grid. One rhombus is outlined in red. Its blunt corners, M, are 108°; its sharp corners, N, are 72°. Each rosette touches its neighbours at their shared outer points, halfway along each edge.</figcaption>
+</figure>
+<p>Once you have the rhombus with the right piece of pattern inside it, you have the whole pattern: copy the rhombus edge to edge and the lines join up across every edge. That is why Lee studies the rhombus rather than the whole wall. The questions he asks on p. 7 are the questions of this lesson:</p>
+<ul>
+  <li>Can a rhombus of a different shape carry 10-rosettes?</li>
+  <li>Can this rhombus carry stars with other numbers of points?</li>
+  <li>Can two different stars share one rhombus, one kind at the blunt corners and another at the sharp ones?</li>
+</ul>
+
+<h2 id="corners">2. Why the corners must fit the stars</h2>
+<p>Write <b>M</b> for the two blunt corners and <b>N</b> for the two sharp ones, and suppose an <i>m</i>-pointed star sits at every M and an <i>n</i>-pointed star at every N. (Opposite corners of a rhombus are equal, so the two M’s carry the same kind of star, and so do the two N’s.)</p>
+<p>Now look along one edge, from M to its neighbour N. In Lesson 1 we saw that two rosettes are joined <b>continuously</b> at a shared outer point that lies on the line between their centres. So the edge MN must run straight out along one of M’s rays, and straight out along one of N’s rays too. Both edges leaving M must therefore be rays of the M-star.</p>
+<div class="tip"><b>This is the key step.</b> The rays of an <i>m</i>-star are spaced \(2\pi/m\) apart (36° for a 10-star). If both edges at M lie along rays, the angle between them has to be a whole number of those spaces: no other angle can be measured out between two rays. If the corner were 100°, say, the second edge would leave M between two rays, and the neighbouring star would meet this one off-centre, with the ugly discontinuous joint Lee warns against.</div>
+<figure>
+  <svg id="figCorner" class="lat-svg narrow" role="img" aria-label="A rhombus with corner angles split into equal gaps: the blunt corner into three 36-degree gaps, the sharp corner into two"></svg>
+  <figcaption>The (3×2) rhombus for 10 &amp; 10. The 108° corner at M is 3 gaps of 36°; the 72° corner at N is 2 gaps of 36°. Shaded: the quarter-triangle MNE, with its right angle at the centre E.</figcaption>
+</figure>
+<p>So there are whole numbers <i>p</i> and <i>q</i> with</p>
+\[ \text{angle at M} = p\cdot\frac{2\pi}{m}, \qquad \text{angle at N} = q\cdot\frac{2\pi}{n}. \]
+<p>For the 10 &amp; 10 pattern, \(108^\circ = 3 \times 36^\circ\) and \(72^\circ = 2\times36^\circ\), so <i>p</i> = 3 and <i>q</i> = 2. Lee names a rhombus by these two numbers: this is the <b>(3×2) rhombus</b>.</p>
+<p><b>Lee’s quarter-triangle.</b> Lee usually counts in a slightly different way, and it is worth seeing that it is the same thing. The two diagonals of a rhombus cross at right angles at its centre E and cut it into four identical right triangles, like MNE in the figure. The diagonal through M halves M’s angle, so the triangle’s angle at M is \(p\pi/m\): with 10-stars that is 3 steps of 18°, the spacing between a principal radius and the next secondary radius. Lee counts those 18° steps in the quarter-triangle and gets the same (3, 2).</p>
+
+<h2 id="equation">3. The equation</h2>
+<p>Here is the one fact about rhombi we need: <b>neighbouring corners of a rhombus add up to 180°</b>. (A rhombus is a parallelogram, and going along one side from one corner to the next you turn through the two angles of a pair of parallel lines cut by a crossing line, which add to π.) So</p>
+\[ p\cdot\frac{2\pi}{m} + q\cdot\frac{2\pi}{n} = \pi. \]
+<p>Divide by 2π:</p>
+<div class="prop">
+\[ \frac{p}{m} + \frac{q}{n} = \frac12. \]
+<p>An <i>m</i>-star and an <i>n</i>-star can share a (<i>p</i>×<i>q</i>) rhombus exactly when this holds with whole numbers.</p>
+</div>
+<p>Lee writes it as \(\frac pm + \frac qn + \frac12 = 1\), which is the same equation read off the quarter-triangle: its three angles \(\frac{p\pi}{m}\), \(\frac{q\pi}{n}\) and \(\frac{\pi}{2}\) must add to π. Keep that form in mind; it comes back in section 7.</p>
+<p><b>Check it.</b> For 10 &amp; 10 on (3×2): \(\frac3{10} + \frac2{10} = \frac5{10} = \frac12\). ✓</p>
+<p><b>Use it.</b> Fix the rhombus at (3×2) and try <i>m</i> = 8: \(\frac38 + \frac2n = \frac12\) leaves \(\frac2n = \frac18\), so <i>n</i> = 16. An 8-star and a 16-star fit, on a rhombus with corners \(3\times45^\circ = 135^\circ\) and \(2\times22.5^\circ = 45^\circ\): much thinner. Now try <i>m</i> = 11: \(\frac2n = \frac12 - \frac3{11} = \frac5{22}\), so \(n = 8.8\). No star has 8.8 points, so 11-stars cannot go on a (3×2) rhombus with anything.</p>
+
+<h2 id="solve">4. Solving it completely</h2>
+<p>Trying values of <i>m</i> one at a time finds solutions, but it can never tell you that you have found them all. Lee wanted the complete list. The trick is to rearrange the equation into a form where the whole-number solutions can be read off.</p>
+<p><b>Step 1: clear the fractions.</b> Multiply \(\frac pm + \frac qn = \frac12\) by \(2mn\):</p>
+\[ 2pn + 2qm = mn, \qquad\text{so}\qquad mn - 2qm - 2pn = 0. \]
+<p><b>Step 2: complete the rectangle.</b> The left side looks almost like the product \((m - 2p)(n - 2q)\). Multiply that out:</p>
+\[ (m-2p)(n-2q) = mn - 2qm - 2pn + 4pq. \]
+<p>It is our left side plus \(4pq\). So adding \(4pq\) to both sides of Step 1 gives</p>
+<div class="prop">
+\[ (m - 2p)(n - 2q) = 4pq. \]
+</div>
+<p><b>Why this helps.</b> For a (3×2) rhombus the right side is \(4\cdot3\cdot2 = 24\). So \(m-6\) and \(n-4\) are two whole numbers that multiply to 24. Both must be positive: \(\frac pm\) is less than \(\frac12\), because \(\frac qn\) takes up part of the half, so \(m > 2p\); in the same way \(n > 2q\). And the positive factor pairs of 24 are easy to list:</p>
+<div class="scroll"><table class="pairs">
+<thead><tr><th>\(m-6\)</th><th>\(n-4\)</th><th>m &amp; n</th><th>angle at M</th><th>angle at N</th></tr></thead>
+<tbody id="pairs32"></tbody></table></div>
+<p>That is exactly Lee’s list of eight pairs for the (3×2) rhombus (p. 12), and the factoring shows there can be no ninth. In general:</p>
+<div class="prop">
+<p><b>The number of star pairs that fit a (p×q) rhombus is the number of divisors of 4pq.</b></p>
+<p>Each divisor <i>k</i> of \(4pq\) gives the pair \(m = 2p + k,\ n = 2q + 4pq/k\).</p>
+<p>The smallest divisor, <i>k</i> = 1, gives the fewest points at M and the most at N: \(m = 2p+1,\ n = 2q(2p+1)\). The largest, \(k = 4pq\), gives the reverse: \(m = 2p(2q+1),\ n = 2q+1\). These are the two extremes in Lee’s table (p. 14).</p>
+</div>
+<div class="tip"><b>If the rearranging feels like a magic trick.</b> It is a standard move for equations with a product <i>mn</i> and single terms in <i>m</i> and <i>n</i>, sometimes called “completing the rectangle”, by analogy with completing the square. Picture an <i>m</i> by <i>n</i> rectangle. Cut a strip of width 2<i>p</i> off one side and a strip of width 2<i>q</i> off the other, and the corner piece where the strips overlap, 2<i>p</i> by 2<i>q</i> with area 4<i>pq</i>, has been removed twice, so it must be added back once. The leftover rectangle, \((m-2p)\) by \((n-2q)\), therefore has area \(mn - 2qm - 2pn + 4pq\).</div>
+
+<h2 id="graph">5. The picture: a hyperbola</h2>
+<p>Plot <i>n</i> against <i>m</i> for one rhombus and the equation \((m-2p)(n-2q) = 4pq\) traces a <b>hyperbola</b>, the curve of “two numbers with a fixed product”, shifted so that it hugs the lines \(m = 2p\) and \(n = 2q\) instead of the axes. Lee draws exactly this graph on pp. 11–12 (Figs 16 and 17). The star pairs are the points where the curve passes exactly through a grid crossing.</p>
+<figure>
+  <svg id="figHyper" class="hyp-svg" role="img" aria-label="Graph of n against m for the (3 by 2) rhombus: a hyperbola with eight whole-number points marked"></svg>
+  <figcaption>The (3×2) rhombus. Dashed: the lines \(m = 6\) and \(n = 4\) that the curve approaches but never reaches. Dots: the eight whole-number pairs. Dotted: the line \(m = n\), crossing the curve at 10 &amp; 10.</figcaption>
+</figure>
+<p>The shape explains a few things at a glance. As <i>m</i> grows, <i>n</i> falls toward 4 but never gets there: more points at M means fewer at N. And the curve is symmetric in a lopsided way: swap the roles of <i>m</i> and <i>n</i> and you get the curve for the (2×3) rhombus, which is the same rhombus looked at from its other corner. To avoid naming every rhombus twice, Lee fixes the convention (p. 22) that <b>p ≥ q</b>, and if p = q, that m ≥ n.</p>
+
+<h2 id="explore">6. Explorer</h2>
+<p>Choose a rhombus and a star for its M corners. The explorer works out <i>n</i>, draws the rhombus with both stars, and marks every whole-number pair on the curve. Pick a pair from the list to jump to it.</p>
+<div class="explorer">
+  <svg id="rxSvg" class="lat-svg" role="img" aria-label="Interactive rhombus"></svg>
+  <div class="ctrls">
+    <label><i>p</i> (gaps at M) <output id="oP"></output><input id="iP" type="range" min="1" max="6" step="1" value="3"></label>
+    <label><i>q</i> (gaps at N) <output id="oQ"></output><input id="iQ" type="range" min="1" max="6" step="1" value="2"></label>
+    <label><i>m</i> (points of the M star) <output id="oM"></output><input id="iM" type="range" min="3" max="40" step="1" value="10"></label>
+    <div id="rxOut" class="readout"></div>
+    <div id="rxPairs" class="pairbtns"></div>
+    <svg id="rxHyp" class="hyp-svg small" role="img" aria-label="The curve for the chosen rhombus"></svg>
+  </div>
+</div>
+
+<h2 id="more">7. Equal stars, near misses and curved worlds</h2>
+<h3>Equal stars</h3>
+<p>When the same star sits at every corner, <i>m</i> = <i>n</i>, and the equation becomes \(\frac{p+q}{m} = \frac12\), that is</p>
+\[ m = 2(p+q). \]
+<p>So only even stars can tile a rhombus on their own, and an <i>m</i>-star fits every rhombus with \(p + q = m/2\). With Lee’s convention \(p \ge q \ge 1\), <i>q</i> can be 1, 2, … up to half of \(m/2\), so the number of rhombi is the whole-number part of \(m/4\) (p. 13). A 10-star fits two: (4×1) and (3×2).</p>
+
+<h3>Near misses</h3>
+<p>Remember 11 &amp; 9 on the (3×2) rhombus? It fails, but only just: \(\frac3{11} + \frac29 = \frac{49}{99}\), a hair under \(\frac12\), and in the factored form \((11-6)(9-4) = 25\) instead of 24. In degrees, the two corners add to 178.2° instead of 180°: the rhombus doesn’t quite close. Lee notes (p. 12) that this pair is so close that a craftsman could hide the difference, and that a rhombus for 11 &amp; 9 and one for 9 &amp; 11 can even be fitted together into a repeating pattern. How craftsmen fudged such near misses is the subject of Lesson 9.</p>
+
+<h3>Curved worlds: why “one half”?</h3>
+<p>In Lee’s form, the equation says the quarter-triangle’s three angles add up to π, which is true of every triangle on a flat surface. On a curved surface it isn’t. On a sphere, triangles have angle sums <i>greater</i> than π (draw one from the North Pole down two meridians to the equator: two right angles at the equator plus whatever is at the pole). On a saddle-shaped “hyperbolic” surface, they have sums <i>less</i> than π.</p>
+<p>So the equation is really a statement about flatness:</p>
+<ul>
+  <li>\(\frac pm + \frac qn = \frac12\): the rhombi lie flat. A wall pattern.</li>
+  <li>\(\frac pm + \frac qn > \frac12\): the corners add up to too much; the rhombi only fit together by curling into a closed ball. A pattern on a dome or a polyhedron.</li>
+  <li>\(\frac pm + \frac qn < \frac12\): too little; they fit only on an ever-more-crinkled hyperbolic surface.</li>
+</ul>
+<p>This is why Lee’s shorthand (p. 15) tags every rhombus E, S or H, for Euclidean (flat), spherical or hyperbolic, before the numbers: <b>ER(3×2)10,10</b> is the flat (3×2) rhombus carrying 10-stars at both corners.</p>
+
+<h2 id="ex">8. Exercises</h2>
+<p>Tick each one off as you finish. Answers are folded under each exercise.</p>
+
+<div class="ex" data-id="2-1">
+<h3><label><input type="checkbox"> Exercise 1 · The eight rhombi</label></h3>
+<p>For each of the eight (3×2) pairs, work out the corner angles at M and N, and check they add to 180°. Which rhombus is a square? Which is the thinnest?</p>
+<details><summary>Answer</summary>
+<p>Angle at M = \(3\cdot360^\circ/m\), angle at N = \(2\cdot360^\circ/n\):</p>
+<p>7 &amp; 28: 154.3° and 25.7°. 8 &amp; 16: 135° and 45°. 9 &amp; 12: 120° and 60°. 10 &amp; 10: 108° and 72°. 12 &amp; 8: 90° and 90°. 14 &amp; 7: 77.1° and 102.9°. 18 &amp; 6: 60° and 120°. 30 &amp; 5: 36° and 144°.</p>
+<p>12 &amp; 8 is a square, which is why Lee files that pattern with the square repeats. The thinnest is 7 &amp; 28, with a 25.7° point. Notice that from 14 &amp; 7 on, M is no longer the blunt corner: the names M and N follow the stars, not the shape.</p>
+</details></div>
+
+<div class="ex" data-id="2-2">
+<h3><label><input type="checkbox"> Exercise 2 · Another rhombus</label></h3>
+<p>Use \((m-2p)(n-2q) = 4pq\) to list every pair of stars that fits the (4×1) rhombus. How many should there be, before you start?</p>
+<details><summary>Answer</summary>
+<p>\(4pq = 16\), which has 5 divisors (1, 2, 4, 8, 16), so 5 pairs. With \(m = 8 + k\) and \(n = 2 + 16/k\): 9 &amp; 18, 10 &amp; 10, 12 &amp; 6, 16 &amp; 4, 24 &amp; 3. Check one: \(\frac4{24} + \frac13 = \frac16 + \frac26 = \frac12\). ✓</p>
+</details></div>
+
+<div class="ex" data-id="2-3">
+<h3><label><input type="checkbox"> Exercise 3 · One star, several rhombi</label></h3>
+<p>(a) How many rhombi can carry 14-stars at every corner? List them with their corner angles. (b) Without listing, how many can carry 24-stars? (c) Explain why no rhombus can carry 9-stars at every corner.</p>
+<details><summary>Answer</summary>
+<p>(a) \(p + q = 7\) with \(p \ge q \ge 1\): (6×1), (5×2), (4×3), three rhombi, as the rule \(\lfloor 14/4 \rfloor = 3\) predicts. Each gap is \(360^\circ/14 \approx 25.7^\circ\), so the corners are 154.3° &amp; 25.7°, 128.6° &amp; 51.4°, and 102.9° &amp; 77.1°.</p>
+<p>(b) \(\lfloor 24/4 \rfloor = 6\).</p>
+<p>(c) Equal stars need \(m = 2(p+q)\), an even number.</p>
+</details></div>
+
+<div class="ex" data-id="2-4">
+<h3><label><input type="checkbox"> Exercise 4 · The extremes</label></h3>
+<p>Show that for every (p×q) rhombus the pair with the fewest points at M is \(m = 2p+1\), \(n = 2q(2p+1)\). Then check it against the (3×2) list.</p>
+<details><summary>Answer</summary>
+<p>\(m = 2p + k\) is smallest when the divisor <i>k</i> is smallest, <i>k</i> = 1. Then \(n = 2q + 4pq = 2q(1 + 2p)\). For (3×2): \(m = 7\), \(n = 4\cdot7 = 28\), the pair 7 &amp; 28. ✓</p>
+</details></div>
+
+<div class="ex" data-id="2-5">
+<h3><label><input type="checkbox"> Exercise 5 · Near misses</label></h3>
+<p>(a) By how many degrees does the 11 &amp; 9 rhombus fail to close? (b) Find another near miss on the (3×2) rhombus where \((m-6)(n-4)\) is 23 or 25. (c) Set the explorer to (3×2) with <i>m</i> = 11 and look at what it says about <i>n</i>.</p>
+<details><summary>Answer</summary>
+<p>(a) \(3\cdot\frac{360}{11} + 2\cdot\frac{360}{9} = 98.18^\circ + 80^\circ = 178.18^\circ\), about 1.8° short.</p>
+<p>(b) 23 is prime, so \((m-6)(n-4) = 23\) gives 7 &amp; 27 or 29 &amp; 5. 25 gives 7 &amp; 29, 11 &amp; 9 (the one above), or 31 &amp; 5. For example 29 &amp; 5: \(3\cdot\frac{360}{29} + 2\cdot\frac{360}{5} = 37.24^\circ + 144^\circ = 181.24^\circ\), over by 1.2°.</p>
+<p>(c) It gives \(n = 8.8\) and says no star fits.</p>
+</details></div>
+
+<div class="ex" data-id="2-6">
+<h3><label><input type="checkbox"> Exercise 6 · A curved world</label></h3>
+<p>Take the (1×1) rhombus with a 5-star at M and a 3-star at N. (a) Is \(\frac pm + \frac qn\) more or less than \(\frac12\)? (b) What are the corner angles? How many rhombi meet at an M corner, and at an N corner? (c) Those rhombi close up into a solid. Which one?</p>
+<details><summary>Answer</summary>
+<p>(a) \(\frac15 + \frac13 = \frac8{15}\), more than \(\frac12\): spherical.</p>
+<p>(b) 72° at M and 120° at N, adding to 192°. Five rhombi meet at each M (5 × 72° = 360°) and three at each N (3 × 120° = 360°), but on a flat page they would overlap.</p>
+<p>(c) Curled into a ball, they make the <b>rhombic triacontahedron</b>: 30 rhombic faces, with five meeting at 12 corners and three at 20. Its real face angles are about 63.4° and 116.6°, adding to exactly 180°; it is the curving that absorbs the extra 12°.</p>
+</details></div>
+
+<div class="ex" data-id="2-7">
+<h3><label><input type="checkbox"> Exercise 7 · Tile your rosette in the Workbench</label></h3>
+<p>Open the 10-rosette you built in Lesson 1, Exercise 5 (or build it again). You will slide copies of it across the (3×2) rhombus grid.</p>
+<ol>
+  <li>Open the <span class="ui">Tiling</span> group and click <span class="ui">Pick the repeat directions</span>.</li>
+  <li><b>First direction:</b> tap any tip, then the tip directly opposite it, on the far side of the centre. That arrow is two radii long: exactly the distance to the next rosette, which will share the second tip.</li>
+  <li><b>Second direction:</b> from the first tip you tapped, count three tips round (108° away). Tap that tip, then the tip directly opposite it.</li>
+  <li>Set <span class="ui">Copies in each direction</span> to 3 or 4.</li>
+</ol>
+<p>(a) Check that neighbouring rosettes share tips and that their caps run straight through the shared point. (b) Look at the gaps left between the rosettes: what shapes do you see? (c) Drag c along its secondary radius, as in Lesson 1, and watch the gaps change. Which width looks best to you? Make a note of it: Lesson 3 finds the width Lee’s construction gives.</p>
+<details><summary>Answer</summary>
+<p>(a) The caps are collinear, so each cap continues straight into the facing cap of the neighbour: a continuous junction.</p>
+<p>(b) Each gap is surrounded by four rosettes, two at M corners and two at N corners. Its outline is made of the caps and sides of those rosettes, so its shape changes as the width changes; at narrow widths the gaps are large and many-sided, and as the rays widen they shrink.</p>
+<p>(c) There’s no single right answer by eye. Lee’s Type I construction fixes the width exactly from the geometry of the rhombus, through the median point (Lesson 3).</p>
+</details>
+<details><summary>Why these directions work</summary>
+<p>The tiling vector must carry one star centre to the next. Neighbouring rosettes touch tip to tip, so their centres are 2<i>R</i> apart along a shared ray. The arrow from the bottom tip \(-a_0\) to the top tip \(a_0\) is exactly \(2a_0\): the right length and direction. The Workbench only lets you pick points on pattern lines, and the centre isn’t one, which is why we use opposite tips instead.</p>
+</details></div>
+
+<nav class="next"><a href="rosette.html">← Lesson 1 · The rosette</a><span>Next: Lesson 3 · The median point (coming soon)</span></nav>
+
+<footer>© 2026 April Albertine. Lessons written from Tony Lee’s notebooks on Islamic star patterns (scans courtesy of <a href="https://tilingsearch.mit.edu/tony/" target="_blank" rel="noopener">Tiling Search, MIT</a>); text and diagrams are my own. · <a href="../">Workbench</a> · <a href="../sketchpad.html">Sketchpad</a></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="rosette.js?v=6"></script>
+<script src="lessons.js?v=6"></script>
+<script>
+(function(){
+  const {build, el} = Rosette;
+  const deg = Math.PI/180, NS='http://www.w3.org/2000/svg';
+  const P = q => q[0].toFixed(4)+','+(-q[1]).toFixed(4);
+  const poly = pts => pts.map(P).join(' ');
+  const $ = id => document.getElementById(id);
+
+  // ---------- figure 1: 10-rosettes on the rhombic grid ----------
+  (function(){
+    const svg=$('figLattice');
+    svg.setAttribute('viewBox','-3.2 -3.0 6.4 4.6');
+    const r=build({n:10, w:0.2, start:0});
+    const v1=[2,0], v2=[2*Math.cos(108*deg), 2*Math.sin(108*deg)];
+    const g=el('g',{class:'ros'},svg);
+    for(let i=-3;i<=3;i++) for(let j=-1;j<=2;j++){
+      const o=[i*v1[0]+j*v2[0], i*v1[1]+j*v2[1]];
+      if (o[0]<-4.5||o[0]>4.5||o[1]<-2.5||o[1]>4) continue;
+      const t=el('g',{transform:`translate(${o[0]},${-o[1]})`},g);
+      r.petals.forEach(p=>el('polygon',{points:poly(p),class:'petal'},t));
+      r.kites.forEach(p=>el('polygon',{points:poly(p),class:'kite'},t));
+      el('polygon',{points:poly(r.star),class:'star'},t);
+      r.lines.forEach(L=>el('polyline',{points:poly(L),class:'pl'},t));
+    }
+    // rhombus grid (dashed) and one rhombus in red
+    for(let i=-4;i<=4;i++){ const a=[i*v1[0]-3*v2[0], i*v1[1]-3*v2[1]], b=[i*v1[0]+4*v2[0], i*v1[1]+4*v2[1]]; el('line',{x1:a[0],y1:-a[1],x2:b[0],y2:-b[1],class:'grid'},g); }
+    for(let j=-3;j<=4;j++){ const a=[-5*v1[0]+j*v2[0], j*v2[1]], b=[5*v1[0]+j*v2[0], j*v2[1]]; el('line',{x1:a[0],y1:-a[1],x2:b[0],y2:-b[1],class:'grid'},g); }
+    const M=[0,0], N1=v1, M2=[v1[0]+v2[0],v1[1]+v2[1]], N2=v2;
+    el('polygon',{points:poly([M,N1,M2,N2]),class:'rhomb'},g);
+    const lab=(p,s,dx,dy)=>{const t=el('text',{x:p[0]+dx,y:-p[1]+dy,class:'lab big','font-size':0.32,'text-anchor':'middle'},g); t.textContent=s;};
+    lab(M,'M',-0.05,0.42); lab(M2,'M',0.05,-0.18); lab(N1,'N',0.18,0.42); lab(N2,'N',-0.2,-0.18);
+  })();
+
+  // ---------- figure 2: corner gaps and quarter triangle ----------
+  function rhombFig(svg, p, q, m, n, opts={}){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const A = p*2*Math.PI/m;            // angle at M
+    const L = 1;
+    const M=[0,0], N1=[L,0], N2=[L*Math.cos(A), L*Math.sin(A)], M2=[N1[0]+N2[0], N1[1]+N2[1]];
+    const xs=[M[0],N1[0],N2[0],M2[0]], ys=[M[1],N1[1],N2[1],M2[1]];
+    const pad=opts.pad||0.32, x0=Math.min(...xs)-pad, x1=Math.max(...xs)+pad, y0=Math.min(...ys)-pad, y1=Math.max(...ys)+pad;
+    svg.setAttribute('viewBox',`${x0} ${-y1} ${x1-x0} ${y1-y0}`);
+    const g=el('g',{class:'ros'},svg);
+    const E=[M2[0]/2, M2[1]/2];
+    if(opts.quarter!==false) el('polygon',{points:poly([M,N1,E]),class:'quarter'},g);
+    el('polygon',{points:poly([M,N1,M2,N2]),class:'rhomb'},g);
+    el('line',{x1:M[0],y1:-M[1],x2:M2[0],y2:-M2[1],class:'diag'},g);
+    el('line',{x1:N1[0],y1:-N1[1],x2:N2[0],y2:-N2[1],class:'diag'},g);
+    // gap rays at M and N1
+    const fan=(c,a0,steps,step,len,cls)=>{ for(let i=0;i<=steps;i++){ const t=a0+i*step; el('line',{x1:c[0],y1:-c[1],x2:c[0]+len*Math.cos(t),y2:-(c[1]+len*Math.sin(t)),class:cls},g);} };
+    const gm=2*Math.PI/m, gn=2*Math.PI/n;
+    fan(M,0,p,gm,0.42,'fanM');
+    fan(N1,Math.PI-q*gn,q,gn,0.42,'fanN');
+    // arcs labelling each gap
+    const arc=(c,a0,a1,r,cls)=>{ const s=[c[0]+r*Math.cos(a0),c[1]+r*Math.sin(a0)], e=[c[0]+r*Math.cos(a1),c[1]+r*Math.sin(a1)]; el('path',{d:`M${s[0]} ${-s[1]} A${r} ${r} 0 0 0 ${e[0]} ${-e[1]}`,class:cls},g); };
+    for(let i=0;i<p;i++) arc(M,i*gm+0.03,(i+1)*gm-0.03,0.3,'arcM');
+    for(let i=0;i<q;i++) arc(N1,Math.PI-q*gn+i*gn+0.03,Math.PI-q*gn+(i+1)*gn-0.03,0.3,'arcN');
+    const lab=(pt,s,dx,dy,cls)=>{const t=el('text',{x:pt[0]+dx,y:-pt[1]+dy,class:cls||'lab big','font-size':0.1,'text-anchor':'middle'},g); t.textContent=s;};
+    lab(M,'M',-0.08,0.1); lab(N1,'N',0.08,0.1); lab(M2,'M',0.08,-0.03); lab(N2,'N',-0.08,-0.03);
+    if(opts.quarter!==false) lab(E,'E',0.07,-0.02);
+    const fmt=x=>(Math.round(x*10)/10)+'°';
+    lab([0.4*Math.cos(A/2),0.4*Math.sin(A/2)], fmt(A/deg), 0,0.03,'lab angM');
+    lab([L-0.4*Math.cos(q*gn/2),0.4*Math.sin(q*gn/2)], fmt(q*gn/deg), 0,0.03,'lab angN');
+  }
+  rhombFig($('figCorner'),3,2,10,10);
+
+  // ---------- pairs table for (3x2) ----------
+  (function(){
+    const tb=$('pairs32'); const divs=[1,2,3,4,6,8,12,24];
+    for(const k of divs){ const m=6+k, n=4+24/k; const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${k}</td><td>${24/k}</td><td><b>${m} &amp; ${n}</b></td><td>${(1080/m).toFixed(1).replace('.0','')}°</td><td>${(720/n).toFixed(1).replace('.0','')}°</td>`; tb.append(tr); }
+  })();
+
+  // ---------- hyperbola graph ----------
+  function hyper(svg, p, q, mark, small){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const K=4*p*q;
+    const pairs=[]; for(let k=1;k<=K;k++) if(K%k===0) pairs.push([2*p+k, 2*q+K/k]);
+    const maxv=Math.max(34, ...pairs.map(x=>Math.min(x[0],60)), ...pairs.map(x=>Math.min(x[1],60)));
+    const W=small?260:420, H=small?220:340, ml=34, mb=28, mt=10, mr=12;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const X=v=>ml+(W-ml-mr)*v/maxv, Y=v=>H-mb-(H-mb-mt)*v/maxv;
+    const g=el('g',{class:'hyp'},svg);
+    for(let v=0;v<=maxv;v+= (maxv>40?10:4)){ el('line',{x1:X(v),y1:Y(0),x2:X(v),y2:Y(maxv),class:'gl'},g); el('line',{x1:X(0),y1:Y(v),x2:X(maxv),y2:Y(v),class:'gl'},g);
+      const t=el('text',{x:X(v),y:H-mb+16,class:'tick','text-anchor':'middle'},g); t.textContent=v; if(v){const u=el('text',{x:ml-6,y:Y(v)+4,class:'tick','text-anchor':'end'},g); u.textContent=v;} }
+    el('line',{x1:X(0),y1:Y(0),x2:X(maxv),y2:Y(0),class:'ax'},g); el('line',{x1:X(0),y1:Y(0),x2:X(0),y2:Y(maxv),class:'ax'},g);
+    const tm=el('text',{x:X(maxv)-2,y:Y(0)-6,class:'axl','text-anchor':'end'},g); tm.textContent='m';
+    const tn=el('text',{x:X(0)+6,y:Y(maxv)+12,class:'axl'},g); tn.textContent='n';
+    el('line',{x1:X(2*p),y1:Y(0),x2:X(2*p),y2:Y(maxv),class:'asy'},g);
+    el('line',{x1:X(0),y1:Y(2*q),x2:X(maxv),y2:Y(2*q),class:'asy'},g);
+    el('line',{x1:X(0),y1:Y(0),x2:X(maxv),y2:Y(maxv),class:'diag2'},g);
+    let d=''; for(let i=0;i<=400;i++){ const m=2*p+0.02+i*(maxv-2*p)/400; const n=2*q+K/(m-2*p); if(n>maxv*1.05) continue; d+=(d?'L':'M')+X(m).toFixed(1)+' '+Y(n).toFixed(1); }
+    el('path',{d,class:'curve'},g);
+    for(const [m,n] of pairs){ if(m>maxv||n>maxv) continue; el('circle',{cx:X(m),cy:Y(n),r:small?3.2:4,class:'pt'+(mark&&mark[0]===m&&mark[1]===n?' on':'')},g);
+      if(!small){ const right=X(m)>W-70; const t=el('text',{x:X(m)+(right?-6:6),y:Y(n)-7,class:'ptl','text-anchor':right?'end':'start'},g); t.textContent=m+' & '+n; } }
+    if(mark && !Number.isInteger(mark[1])) el('circle',{cx:X(mark[0]),cy:Y(Math.min(mark[1],maxv)),r:4,class:'pt miss'},g);
+    return pairs;
+  }
+  hyper($('figHyper'),3,2,[10,10]);
+
+  // ---------- explorer ----------
+  function star(g, c, k, R, rot, cls){
+    // a {k/2}-style star with its points along rays rot + 2πi/k
+    const pts=[], inner = R*Math.min(0.5, k>=5 ? Math.cos(2*Math.PI/k)/Math.cos(Math.PI/k) : 0.45);
+    for(let i=0;i<2*k;i++){ const t=rot+i*Math.PI/k, rr=i%2?inner:R; pts.push([c[0]+rr*Math.cos(t), c[1]+rr*Math.sin(t)]); }
+    el('polygon',{points:poly(pts),class:cls},g);
+  }
+  function upd(){
+    let p=+$('iP').value, q=+$('iQ').value, m=+$('iM').value;
+    $('iM').min = 2*p+1; if(m<2*p+1){ m=2*p+1; $('iM').value=m; }
+    $('oP').textContent=p; $('oQ').textContent=q; $('oM').textContent=m;
+    const n = 2*m*q/(m-2*p), whole = Math.abs(n-Math.round(n))<1e-9;
+    const svg=$('rxSvg'); let padx=0.32; if(whole){ const tm0=Math.tan(Math.PI/m), tn0=Math.tan(Math.PI/Math.round(n)); const x0=tn0/(tm0+tn0); padx=Math.max(x0,1-x0)+0.06; }
+    rhombFig(svg,p,q,m, whole?Math.round(n):n,{quarter:false,pad:padx});
+    const g=svg.querySelector('g');
+    if(whole){
+      const N=Math.round(n), A=p*2*Math.PI/m;
+      const M=[0,0], N1=[1,0], N2=[Math.cos(A),Math.sin(A)], M2=[N1[0]+N2[0],N1[1]+N2[1]];
+      // meet point along an edge: Lee's median point (Lesson 3)
+      const tm=Math.tan(Math.PI/m), tn=Math.tan(Math.PI/N), x=tn/(tm+tn);
+      [[M,0,'sM'],[M2,Math.PI,'sM']].forEach(([c,r0,cls])=>star(g,c,m,x,r0,cls));
+      [[N1,Math.PI,'sN'],[N2,0,'sN']].forEach(([c,r0,cls])=>star(g,c,N,1-x,r0,cls));
+      g.querySelectorAll('.sM,.sN').forEach(e=>g.insertBefore(e,g.firstChild));
+    }
+    const A=p*360/m, B=whole? q*360/Math.round(n) : q*360/n;
+    $('rxOut').innerHTML = `<table><tbody>
+      <tr><th>n</th><td>${whole? '<b>'+Math.round(n)+'</b>' : n.toFixed(3)+' <span class="warn">not a whole number: no star fits this corner</span>'}</td></tr>
+      <tr><th>p/m + q/n</th><td>${p}/${m} + ${q}/${whole?Math.round(n):n.toFixed(2)} = ½</td></tr>
+      <tr><th>Corners</th><td>${A.toFixed(1)}° at M, ${B.toFixed(1)}° at N</td></tr>
+      <tr><th>Shorthand</th><td>${whole? 'ER('+p+'×'+q+')'+m+','+Math.round(n) : '—'}</td></tr></tbody></table>`;
+    const pairs = hyper($('rxHyp'),p,q,[m,whole?Math.round(n):n],true);
+    const box=$('rxPairs'); box.innerHTML='';
+    const h=document.createElement('div'); h.className='ph'; h.textContent=`All ${pairs.length} pairs for (${p}×${q}), one for each divisor of 4pq = ${4*p*q}:`; box.append(h);
+    for(const [mm,nn] of pairs){ const b=document.createElement('button'); b.type='button'; b.textContent=mm+' & '+nn; if(mm===m) b.className='on';
+      b.onclick=()=>{ if(mm>+$('iM').max) $('iM').max=mm; $('iM').value=mm; upd(); }; box.append(b); }
+  }
+  ['iP','iQ','iM'].forEach(id=>$(id).addEventListener('input',upd));
+  upd();
+})();
+</script>
+</body>
+</html>
