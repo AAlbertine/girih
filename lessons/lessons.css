@@ -164,3 +164,33 @@ footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--rule);
 .pairbtns button { font: inherit; font-size: 13.5px; height: 34px; padding: 0 10px; margin: 0 6px 6px 0; border-radius: 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
 .pairbtns button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 table.pairs td:nth-child(3) { white-space: nowrap; }
+
+/* Lesson 3 */
+.med-svg { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; font-family: var(--body); }
+.med-svg.narrow { max-width: 380px; }
+.explorer .med-svg { max-width: none; }
+.med .mn { stroke: var(--ink); stroke-width: .006; }
+.med .rM { stroke: #2a6fb0; stroke-width: .004; }
+.med .rN { stroke: #b0662a; stroke-width: .004; }
+.med .sec { stroke-dasharray: .015 .012; }
+.med .tri { fill: var(--accent); opacity: .1; }
+.med .tri2 { fill: var(--accent); fill-opacity: .08; stroke: var(--ink); stroke-width: .006; }
+.med .inc { fill: none; stroke: var(--accent); stroke-width: .006; }
+.med .perp { stroke: var(--focus); stroke-width: .006; }
+.med .rt { fill: none; stroke: var(--focus); stroke-width: .004; }
+.med .arcB { fill: none; stroke: #8e5bd0; stroke-width: .005; stroke-dasharray: .02 .01; }
+.med .ptB { fill: #8e5bd0; }
+.med .hk { fill: var(--petal); fill-opacity: .55; stroke: var(--ink); stroke-width: .005; }
+.med .ctr { fill: var(--ink); }
+.med .pt { fill: var(--ink); }
+.med .med { fill: var(--focus); }
+.med .bis { stroke: var(--muted); stroke-width: .004; stroke-dasharray: .015 .012; }
+.med .tg1 { stroke: #2a6fb0; stroke-width: .016; stroke-linecap: round; opacity: .7; }
+.med .tg2 { stroke: #b0662a; stroke-width: .016; stroke-linecap: round; opacity: .7; }
+.med .tg3 { stroke: #8e5bd0; stroke-width: .016; stroke-linecap: round; opacity: .7; }
+.med .ml { fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: .012; font-weight: 500; }
+.med .ml.big { font-weight: 600; }
+.med .ml.mM { fill: #2a6fb0; }
+.med .ml.mN { fill: #b0662a; }
+.med .ml.medl { fill: var(--focus); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .med .rM, .med .tg1 { stroke: #7fb3e6; } .med .ml.mM { fill: #7fb3e6; } .med .rN, .med .tg2 { stroke: #e6a36b; } .med .ml.mN { fill: #e6a36b; } }

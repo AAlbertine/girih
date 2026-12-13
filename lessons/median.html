@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="April Albertine">
+<meta name="description" content="Lesson 3 of a course on Tony Lee's geometry of Islamic star patterns: the median point, where two stars meet.">
+<title>Lesson 3: The median point · Lee's star patterns</title>
+<meta name="theme-color" content="#0f4a48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="lessons.css?v=7">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="crumb" href="./">Lee’s star patterns</a><span class="kicker">Lesson 3</span><h1>The median point</h1></header>
+
+<p class="lede">Lesson 2 decided which stars can share a rhombus. It left one question open: along the edge between two stars, where exactly do they meet? When the stars are equal the answer is obviously “halfway”. When they aren’t, the bigger star should reach further. Lee’s answer is a point he calls the <em>median point</em>, and finding it brings in a surprising amount of classical geometry: angle bisectors, the incircle of a triangle, and Hankin’s polygons in contact.</p>
+
+<nav class="toc" aria-label="In this lesson">
+  <b>In this lesson</b>
+  <ol>
+    <li><a href="#centres">Star-centres and their radii</a></li>
+    <li><a href="#names">Naming the radii</a></li>
+    <li><a href="#collateral">Collateral intersections</a></li>
+    <li><a href="#incircle">Background: the incircle</a></li>
+    <li><a href="#median">The median point, two ways</a></li>
+    <li><a href="#formula">A formula</a></li>
+    <li><a href="#hankin">Why Lee agrees with Hankin</a></li>
+    <li><a href="#explore">Explorer</a></li>
+    <li><a href="#ex">Exercises</a></li>
+  </ol>
+</nav>
+
+<aside class="src"><b>In Lee’s notebooks:</b> pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=27" target="_blank" rel="noopener">23</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=28" target="_blank" rel="noopener">24</a> (star-centres), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=29" target="_blank" rel="noopener">25</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=30" target="_blank" rel="noopener">26</a> (naming the radii, collateral intersections), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=31" target="_blank" rel="noopener">27</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=32" target="_blank" rel="noopener">28</a> (the median point), and in Part 3, p. <a href="https://tilingsearch.mit.edu/tony/spart3.pdf#page=28" target="_blank" rel="noopener">228</a> (the general proof). Links open the scans at MIT.</aside>
+
+<h2 id="centres">1. Star-centres and their radii</h2>
+<p>Strip a star down to its skeleton and what is left is its centre and the lines through it: an <i>m</i>-pointed star has <i>m</i> <b>principal radii</b> running out through its points and <i>m</i> <b>secondary radii</b> (Lee also calls them <em>interradii</em>) halfway between. Together that is 2<i>m</i> half-lines, spaced \(\pi/m\) apart. Lee calls this skeleton a <b>star-centre</b> (pp. 23–24) and does all his constructions with it, before any star is drawn.</p>
+<div class="tip"><b>An ideal, not a description.</b> In red on p. 23 Lee adds that perfectly regular star-centres are an idealisation. Measured carefully, real patterns only approximate them, and many seem to have been laid out without exact methods. The geometry in this lesson is what the craftsmen were aiming at, not necessarily what they did.</div>
+
+<h2 id="names">2. Naming the radii</h2>
+<p>Put an <i>m</i>-star at M and an <i>n</i>-star at N, and look only at the side of the line MN where the pattern between them lies. Lee numbers the radii from the line MN outward (p. 25):</p>
+<ul>
+  <li>from M: \(m_0\) runs along MN itself, \(m_1\) is the next radius, at angle \(\pi/m\) from MN, then \(m_2\) at \(2\pi/m\), and so on;</li>
+  <li>from N, the same: \(n_0\) along NM, \(n_1\) at \(\pi/n\), \(n_2\) at \(2\pi/n\), …</li>
+</ul>
+<p>Because principal and secondary radii alternate and \(m_0\) is a principal radius (the stars point at each other along MN), the even-numbered radii \(m_0, m_2, m_4, \dots\) are principal and the odd ones \(m_1, m_3, \dots\) are secondary.</p>
+<figure>
+  <svg id="figNames" class="med-svg" role="img" aria-label="Two star-centres M and N joined by a line, with the first few radii from each numbered 0, 1, 2, 3"></svg>
+  <figcaption>An 8-star at M and a 16-star at N. Radii from M (blue) and from N (orange), numbered from the line MN. Solid: principal radii. Dashed: secondary.</figcaption>
+</figure>
+
+<h2 id="collateral">3. Collateral intersections</h2>
+<p>Where a radius from M crosses the radius with the same number from N, Lee calls the crossing a <b>collateral intersection</b> and writes it with a dot:</p>
+<ul>
+  <li>the <b>first collateral intersection</b>, \(m_1.n_1\), where the first radii cross;</li>
+  <li>the <b>second collateral intersection</b>, \(m_2.n_2\), where the second radii cross.</li>
+</ul>
+<p>Join M, N and \(m_2.n_2\) and you get what Lee calls the <b>second collateral triangle</b>. It has a remarkable property, which is the key to everything else in the lesson:</p>
+<div class="prop">
+<p><b>Result 1.</b> The first collateral intersection \(m_1.n_1\) is the <b>incentre</b> of the second collateral triangle (p. 25).</p>
+<details class="proof"><summary>Proof</summary>
+<p>At M, the triangle’s two sides are \(m_0\) (along MN) and \(m_2\), at angle \(2\pi/m\) from it. The radius \(m_1\), at angle \(\pi/m\), sits exactly halfway between them: it is the bisector of the triangle’s angle at M. In the same way \(n_1\) bisects the triangle’s angle at N. The incentre of a triangle is where its angle bisectors meet (see the next section), and \(m_1\) and \(n_1\) meet at \(m_1.n_1\). ∎</p>
+</details>
+</div>
+<p>“Incentre” needs explaining before we can use this, so here is the background.</p>
+
+<h2 id="incircle">4. Background: the incircle</h2>
+<p>Every triangle has exactly one circle that sits inside it touching all three sides: its <b>incircle</b>. Its centre is the <b>incentre</b>. Three facts about it are all we need, and each has a short reason.</p>
+<figure>
+  <svg id="figIn" class="med-svg narrow" role="img" aria-label="A triangle with its incircle, the three angle bisectors meeting at the incentre, and equal tangent lengths marked from each corner"></svg>
+  <figcaption>A triangle ABC, its angle bisectors (dashed) meeting at the incentre I, and its incircle. The two tangent lengths from each corner are equal, shown in matching colours.</figcaption>
+</figure>
+<div class="prop">
+<p><b>Fact A: the incentre is where the angle bisectors meet.</b> A point on the bisector of an angle is the same distance from both arms of the angle; that is what “halfway between” means for lines. So the point where the bisectors at A and B cross is equally far from all three sides, and a circle centred there, with that distance as radius, touches all three. That is the incircle.</p>
+<p><b>Fact B: the incircle touches each side at the foot of a perpendicular.</b> A circle touches a line at the point where the radius meets it at a right angle. So to find where the incircle touches side AB, drop a perpendicular from I to AB.</p>
+<p><b>Fact C: the two tangent lengths from a corner are equal.</b> From corner A, the distances along the two sides to the points where the incircle touches are the same. (The two right triangles formed by A, I and the two touching points are mirror images in the bisector AI.) If the sides are <i>a</i> = BC, <i>b</i> = CA, <i>c</i> = AB and \(s = \tfrac12(a+b+c)\) is the <b>semi-perimeter</b>, these tangent lengths are</p>
+\[ \text{from A: } s - a, \qquad \text{from B: } s - b, \qquad \text{from C: } s - c. \]
+<details class="proof"><summary>Why the tangent lengths are s − a and so on</summary>
+<p>Call the tangent lengths from A, B, C by <i>x</i>, <i>y</i>, <i>z</i>. Each side is made of two of them: \(c = x + y\), \(a = y + z\), \(b = z + x\). Add all three: \(a + b + c = 2(x+y+z)\), so \(x + y + z = s\). Then \(x = s - (y+z) = s - a\), and likewise for the others. ∎</p>
+</details>
+</div>
+
+<h2 id="median">5. The median point, two ways</h2>
+<p>Lee defines the <b>median point</b> of M and N as the point on MN where the incircle of the second collateral triangle touches it. It is where the two stars meet: the shared outer point <b>a</b> of both rosettes (Lesson 1). He gives two ways to construct it (p. 27):</p>
+<figure>
+  <svg id="figMed" class="med-svg" role="img" aria-label="Constructing the median point between an 8-star and a 16-star: the second collateral triangle, its incircle, the perpendicular from m1.n1, and the two arcs of method b"></svg>
+  <figcaption>8-star at M, 16-star at N. The second collateral triangle (shaded), its incircle centred at \(m_1.n_1\), the perpendicular of method a, and the two arcs of method b. All three land on the same point.</figcaption>
+</figure>
+<div class="prop">
+<p><b>Method a.</b> Drop a perpendicular from \(m_1.n_1\) to the line MN. Where it lands is the median point.</p>
+<p>This is Fact B: the perpendicular from the incentre lands where the incircle touches. Lee thought the original designers knew this method.</p>
+</div>
+<div class="prop">
+<p><b>Method b.</b> With compasses centred on M, draw an arc through \(m_2.n_2\) and mark where it crosses MN. Do the same centred on N. The median point is halfway between the two marks.</p>
+<details class="proof"><summary>Why method b gives the same point</summary>
+<p>Write <i>X</i> for \(m_2.n_2\), and measure positions along MN from M, with \(L = |MN|\). The arc from M has radius \(|MX|\), so its mark is at \(|MX|\). The arc from N has radius \(|NX|\), so its mark is \(|NX|\) back from N, at \(L - |NX|\). Halfway between them is</p>
+\[ \tfrac12\big(|MX| + L - |NX|\big). \]
+<p>Now apply Fact C to the triangle MNX. The side opposite M is NX, so the tangent length from M is \(s - |NX|\), with \(s = \tfrac12(|MX| + |NX| + L)\). That is \(\tfrac12(|MX| + L - |NX|)\): the same number. ∎</p>
+</details>
+<p>Lee found method b more accurate in practice and recommends it for drawing: it uses only compasses and avoids having to construct a right angle.</p>
+</div>
+<div class="tip"><b>Why there is any question at all.</b> If the stars are equal, the whole figure is symmetric across the perpendicular bisector of MN, so the stars must meet at the midpoint. With unequal stars there is no such symmetry, and “where should they meet?” has no obvious answer. What the median point offers is a meeting place fixed by the stars’ own radii, so that the pattern lines leaving it line up with both stars. Lesson 4 shows how the whole of a Type I pattern grows from it.</div>
+
+<h2 id="formula">6. A formula</h2>
+<p>The perpendicular of method a gives a formula, because \(m_1.n_1\) is easy to locate. Let <i>x</i> be the distance from M to the median point and <i>h</i> the height of \(m_1.n_1\) above MN. Looking along \(m_1\) from M and along \(n_1\) from N, the right triangles on either side of the perpendicular give</p>
+\[ h = x\tan\frac{\pi}{m} = (L - x)\tan\frac{\pi}{n}. \]
+<p>Solve the second equation for <i>x</i>:</p>
+<div class="prop">
+\[ \frac{x}{L} = \frac{\tan(\pi/n)}{\tan(\pi/m) + \tan(\pi/n)}. \]
+</div>
+<p>Two checks. If \(m = n\), the fraction is \(\frac12\): the midpoint, as it should be. If \(m < n\), then \(\pi/m > \pi/n\), so \(\tan(\pi/m)\) is the bigger term in the denominator and \(x/L < \frac12\): the median point is <b>nearer the star with fewer points</b>, and the bigger star reaches further. For 8 &amp; 16 it is 0.324 of the way from the 8-star.</p>
+<p>Notice what the formula doesn’t contain: <i>p</i> and <i>q</i>. The median point depends only on the two stars and the distance between them, not on the shape of the rhombus.</p>
+
+<h2 id="hankin">7. Why Lee agrees with Hankin</h2>
+<p>E. H. Hankin, writing in the 1920s, explained star patterns by his method of <b>polygons in contact</b>: lay out regular polygons edge to edge, then draw the pattern lines from the midpoints of their edges. The Hankin Sketchpad works this way. Lee’s construction looks completely different, yet for whole-numbered stars it gives the same meeting point (p. 28, proved in general on p. 228).</p>
+<figure>
+  <svg id="figHank" class="med-svg" role="img" aria-label="A regular octagon centred at M and a regular 16-gon centred at N sharing one edge; the shared edge's midpoint is the median point and its ends are at m1.n1"></svg>
+  <figcaption>An octagon centred at M and a 16-gon centred at N, sharing an edge. Its midpoint is the median point; its ends are \(m_1.n_1\) and its mirror image below MN.</figcaption>
+</figure>
+<div class="prop">
+<p><b>Result 2.</b> If <i>m</i> and <i>n</i> are whole numbers, a regular <i>m</i>-gon centred at M and a regular <i>n</i>-gon centred at N can be placed so that they share an edge crossing MN. That edge is bisected by MN at the median point, and its ends are \(m_1.n_1\) and its mirror image. So the distance from \(m_1.n_1\) to the median point is half the shared edge.</p>
+<details class="proof"><summary>Proof</summary>
+<p>A regular <i>m</i>-gon centred at M with an edge perpendicular to MN, at distance <i>x</i> from M, has that edge’s ends at angles \(\pm\pi/m\) from MN, because each edge of an <i>m</i>-gon subtends \(2\pi/m\) at the centre, split equally either side of the line to its midpoint. So the upper end lies on the radius \(m_1\), at height \(x\tan(\pi/m)\), and the edge has length \(2x\tan(\pi/m)\).</p>
+<p>In the same way, an <i>n</i>-gon centred at N with an edge at distance \(L - x\) from N has its upper corner on \(n_1\), at height \((L-x)\tan(\pi/n)\).</p>
+<p>The two edges coincide exactly when their upper corners coincide, that is, when \(x\tan(\pi/m) = (L-x)\tan(\pi/n)\). That is the equation of section 6. So the shared corner is \(m_1.n_1\) and the shared edge’s midpoint is the median point. ∎</p>
+</details>
+</div>
+<p>So the Sketchpad’s “attach polygons edge to edge” is Lee’s Type I construction for whole-numbered stars, and the median point is where the two polygons touch. Lee’s version has two advantages, which he points out:</p>
+<ul>
+  <li>It works when <i>m</i> or <i>n</i> isn’t a whole number. A regular 8.8-gon doesn’t exist, but the radii at angle \(\pi/8.8\) do, so near misses like 11 &amp; 9 (Lesson 2) can still be drawn.</li>
+  <li>It needs far less drawing. On p. 9 Lee is mildly critical of Hankin for drawing complete nets of polygons; with circles you construct one star in detail and swing the rest.</li>
+</ul>
+
+<h2 id="explore">8. Explorer</h2>
+<p>Choose the two stars. Turn on the layers one at a time to follow the constructions, and check that method a, method b and Hankin’s polygons all land on the same point.</p>
+<div class="explorer">
+  <svg id="mxSvg" class="med-svg" role="img" aria-label="Interactive median point construction"></svg>
+  <div class="ctrls">
+    <label><i>m</i> (star at M) <output id="oM"></output><input id="iM" type="range" min="5" max="30" step="1" value="8"></label>
+    <label><i>n</i> (star at N) <output id="oN"></output><input id="iN" type="range" min="5" max="30" step="1" value="16"></label>
+    <div class="chk"><label><input id="cFrac" type="checkbox"> Allow fractions</label></div>
+    <div class="chk">
+      <label><input id="lRad" type="checkbox" checked> Radii</label>
+      <label><input id="lTri" type="checkbox" checked> Triangle &amp; incircle</label>
+      <label><input id="lA" type="checkbox" checked> Method a</label>
+      <label><input id="lB" type="checkbox"> Method b</label>
+      <label><input id="lH" type="checkbox"> Hankin polygons</label>
+    </div>
+    <div id="mxOut" class="readout"></div>
+  </div>
+</div>
+
+<h2 id="ex">9. Exercises</h2>
+<p>Tick each one off as you finish. Answers are folded under each exercise.</p>
+
+<div class="ex" data-id="3-1">
+<h3><label><input type="checkbox"> Exercise 1 · Where they meet</label></h3>
+<p>With \(L = 1\), find the median point \(x\) for 9 &amp; 12, 12 &amp; 8 and 30 &amp; 5, to three decimal places. In each case, which star does it lie nearer, and does that agree with the rule “nearer the star with fewer points”?</p>
+<details><summary>Answer</summary>
+<p>9 &amp; 12: \(\frac{\tan15^\circ}{\tan20^\circ + \tan15^\circ} = \frac{0.2679}{0.3640 + 0.2679} \approx 0.424\), nearer the 9-star.</p>
+<p>12 &amp; 8: \(\frac{\tan22.5^\circ}{\tan15^\circ + \tan22.5^\circ} \approx 0.607\), so 0.393 from the 8-star, nearer it.</p>
+<p>30 &amp; 5: \(\frac{\tan36^\circ}{\tan6^\circ + \tan36^\circ} \approx 0.874\), so 0.126 from the 5-star. Yes in every case.</p>
+</details></div>
+
+<div class="ex" data-id="3-2">
+<h3><label><input type="checkbox"> Exercise 2 · The sizes of the two stars</label></h3>
+<p>The two rosettes meeting at the median point have circumradii \(R_M = x\) and \(R_N = L - x\). Show that</p>
+\[ \frac{R_M}{R_N} = \frac{\tan(\pi/n)}{\tan(\pi/m)}, \]
+<p>and use it to say how much bigger the 16-rosette is than the 8-rosette in an 8 &amp; 16 pattern.</p>
+<details><summary>Answer</summary>
+<p>From section 6, \(x\tan(\pi/m) = (L-x)\tan(\pi/n)\); divide both sides by \((L-x)\tan(\pi/m)\). For 8 &amp; 16: \(R_{16}/R_8 = \tan22.5^\circ/\tan11.25^\circ = 0.4142/0.1989 \approx 2.08\). The 16-rosette is just over twice the size.</p>
+</details></div>
+
+<div class="ex" data-id="3-3">
+<h3><label><input type="checkbox"> Exercise 3 · Construct it by hand</label></h3>
+<p>On paper, draw MN 10 cm long. Using only compasses and a straightedge, construct the median point for 8 &amp; 16 by method b. (You will need angles of 45° and 22.5° at M, and 22.5° and 11.25° at N: build them by bisecting a right angle.) Measure: is your point about 3.2 cm from M? Then construct \(m_1.n_1\) and drop the perpendicular for method a. How close do the two methods come on your drawing?</p>
+<details><summary>Hints and answer</summary>
+<p>At M: erect a perpendicular to MN, bisect the right angle to get 45° (that is \(m_2\)), and bisect again for 22.5° (\(m_1\)). At N: bisect three times for 45°, 22.5° (\(n_2\)) and 11.25° (\(n_1\)).</p>
+<p>The median point is 3.24 cm from M. On a careful drawing the two methods should agree to within a millimetre or so; Lee found method b the more accurate of the two in practice.</p>
+</details></div>
+
+<div class="ex" data-id="3-4">
+<h3><label><input type="checkbox"> Exercise 4 · Polygons in the Sketchpad</label></h3>
+<p>Open the <a href="../sketchpad.html" target="_blank" rel="noopener">Hankin Sketchpad</a>. Every shape there starts with sides of the same length, so any two can share an edge. Attach an octagon to one side of a 12-gon. (a) Imagine the line joining their centres: where does it cross the shared edge? (b) Using the fact that a regular <i>k</i>-gon with side 1 has apothem (centre-to-edge distance) \(\frac{1}{2\tan(\pi/k)}\), compute how far along the line from the 12-gon’s centre the shared edge lies, as a fraction of the distance between the centres. Compare with the 12 &amp; 8 median point from Exercise 1.</p>
+<details><summary>Answer</summary>
+<p>(a) At the midpoint of the shared edge, by symmetry.</p>
+<p>(b) Apothems: 12-gon \(\frac{1}{2\tan15^\circ} \approx 1.866\), octagon \(\frac{1}{2\tan22.5^\circ} \approx 1.207\). The fraction is \(\frac{1.866}{1.866 + 1.207} \approx 0.607\): exactly the 12 &amp; 8 median point. That is Result 2 in action, and it is why the Sketchpad’s patterns are Lee’s Type I patterns.</p>
+</details></div>
+
+<div class="ex" data-id="3-5">
+<h3><label><input type="checkbox"> Exercise 5 · A near miss</label></h3>
+<p>11 &amp; 9 doesn’t fit a (3×2) rhombus exactly (Lesson 2), but the median point still exists. (a) Find it with \(L = 1\). (b) Could you find it with Hankin’s polygons? (c) Turn on <span class="ui">Allow fractions</span> in the explorer and try 11 &amp; 8.8, the pair the equation actually asks for.</p>
+<details><summary>Answer</summary>
+<p>(a) \(\frac{\tan20^\circ}{\tan16.36^\circ + \tan20^\circ} = \frac{0.3640}{0.2936 + 0.3640} \approx 0.554\).</p>
+<p>(b) For 11 &amp; 9, yes: both are whole numbers, so an 11-gon and a 9-gon can share an edge. For 11 &amp; 8.8, no: there is no 8.8-gon. Lee’s radii still work, since an angle of \(180^\circ/8.8\) is perfectly drawable.</p>
+</details></div>
+
+<div class="ex" data-id="3-6">
+<h3><label><input type="checkbox"> Exercise 6 · Prove it yourself</label></h3>
+<p>Without looking back: (a) explain why \(m_1\) bisects the angle at M of the second collateral triangle; (b) prove that the two tangent lengths from a corner of a triangle to its incircle are equal; (c) use (b) to show the tangent length from A is \(s - a\).</p>
+<details><summary>Answer</summary>
+<p>(a) The triangle’s sides at M are \(m_0\) and \(m_2\), at angles 0 and \(2\pi/m\); \(m_1\) is at \(\pi/m\), halfway.</p>
+<p>(b) Let the incircle touch AB at P and AC at Q. The triangles AIP and AIQ both have a right angle (at P and Q), share the side AI, and have \(IP = IQ\) (both radii). By Pythagoras \(AP = \sqrt{AI^2 - IP^2} = AQ\).</p>
+<p>(c) See the proof under Fact C.</p>
+</details></div>
+
+<nav class="next"><a href="rhombus.html">← Lesson 2 · Stars on a rhombus</a><span>Next: Lesson 4 · Type I patterns (coming soon)</span></nav>
+
+<footer>© 2026 April Albertine. Lessons written from Tony Lee’s notebooks on Islamic star patterns (scans courtesy of <a href="https://tilingsearch.mit.edu/tony/" target="_blank" rel="noopener">Tiling Search, MIT</a>); text and diagrams are my own. · <a href="../">Workbench</a> · <a href="../sketchpad.html">Sketchpad</a></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="rosette.js?v=7"></script>
+<script src="lessons.js?v=7"></script>
+<script>
+(function(){
+  const {el, inter} = Rosette;
+  const $ = id => document.getElementById(id);
+  const P = q => q[0].toFixed(4)+','+(-q[1]).toFixed(4);
+  const dir = t => [Math.cos(t), Math.sin(t)];
+
+  // geometry for stars m at M=(0,0) and n at N=(1,0), radii on the upper side
+  function geo(m, n){
+    const M=[0,0], N=[1,0], am=Math.PI/m, an=Math.PI/n;
+    const r = (c, t) => ({p:c, u:dir(t)});
+    const mR = k => r(M, k*am), nR = k => r(N, Math.PI - k*an);
+    const X1 = inter(M, dir(am), N, dir(Math.PI-an));
+    const X2 = inter(M, dir(2*am), N, dir(Math.PI-2*an));
+    const x = Math.tan(an)/(Math.tan(am)+Math.tan(an)), h = x*Math.tan(am);
+    const dMX = Math.hypot(X2[0],X2[1]), dNX = Math.hypot(X2[0]-1, X2[1]);
+    return {M,N,am,an,X1,X2,x,h,bM:dMX,bN:1-dNX,dMX,dNX};
+  }
+
+  function draw(svg, m, n, L){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const G = geo(m,n);
+    const ymax = Math.max(G.X2 ? G.X2[1]*1.08 : 0.5, L.hankin ? G.h*1.1 : 0, 0.45);
+    const ymin = L.hankin ? -Math.max(G.h*1.6, 0.35) : -0.16;
+    svg.setAttribute('viewBox', `-0.12 ${-ymax-0.06} 1.24 ${ymax-ymin+0.08}`);
+    const g = el('g',{class:'med'},svg);
+    const line=(a,b,cls)=>el('line',{x1:a[0],y1:-a[1],x2:b[0],y2:-b[1],class:cls},g);
+    const txt=(p,s,dx,dy,cls,size)=>{const t=el('text',{x:p[0]+dx,y:-p[1]+dy,class:cls||'ml','font-size':size||0.045,'text-anchor':'middle'},g); t.textContent=s; return t;};
+    if(L.hankin && Number.isInteger(m) && Number.isInteger(n)){
+      const poly=(c,k,apo,rot)=>{ const R=apo/Math.cos(Math.PI/k), pts=[]; for(let i=0;i<k;i++){ const t=rot+Math.PI/k+i*2*Math.PI/k; pts.push([c[0]+R*Math.cos(t), c[1]+R*Math.sin(t)]); } el('polygon',{points:pts.map(P).join(' '),class:'hk'},g); };
+      poly(G.M,m,G.x,0); poly(G.N,n,1-G.x,Math.PI);
+    }
+    if(L.tri && G.X2 && G.X2[1]>0){
+      el('polygon',{points:[G.M,G.N,G.X2].map(P).join(' '),class:'tri'},g);
+      el('circle',{cx:G.X1[0],cy:-G.X1[1],r:G.h,class:'inc'},g);
+    }
+    line([-0.06,0],[1.06,0],'mn');
+    if(L.rad){
+      const len = Math.max(ymax*1.6, 0.6);
+      for(let k=1;k<=4;k++){
+        const tm=k*G.am; if(tm<Math.PI){ const e=[len*Math.cos(tm), len*Math.sin(tm)]; line(G.M,e,k%2?'rM sec':'rM'); if(L.names) txt([0.34*Math.cos(tm),0.34*Math.sin(tm)],'m'+k,0,0,'ml mM',0.04); }
+        const tn=Math.PI-k*G.an; if(tn>0){ const e=[1+len*Math.cos(tn), len*Math.sin(tn)]; line(G.N,e,k%2?'rN sec':'rN'); if(L.names) txt([1+0.42*Math.cos(tn),0.42*Math.sin(tn)],'n'+k,0,0,'ml mN',0.04); }
+      }
+      if(L.names){ txt([0.22,0],'m₀ / n₀',0,0.05,'ml',0.035); }
+    }
+    if(L.methodB && G.X2){
+      const arc=(c,r,a0,a1)=>{ const s=[c[0]+r*Math.cos(a0),c[1]+r*Math.sin(a0)], e=[c[0]+r*Math.cos(a1),c[1]+r*Math.sin(a1)]; el('path',{d:`M${s[0]} ${-s[1]} A${r} ${r} 0 0 ${a1<a0?1:0} ${e[0]} ${-e[1]}`,class:'arcB'},g); };
+      const tM=Math.atan2(G.X2[1],G.X2[0]), tN=Math.atan2(G.X2[1],G.X2[0]-1);
+      arc(G.M,G.dMX,tM+0.05,-0.02); arc(G.N,G.dNX,tN-0.05,Math.PI+0.02);
+      el('circle',{cx:G.bM,cy:0,r:0.011,class:'ptB'},g); el('circle',{cx:G.bN,cy:0,r:0.011,class:'ptB'},g);
+    }
+    if(L.methodA){ line(G.X1,[G.x,0],'perp'); el('path',{d:`M${G.x-0.025} 0 v-0.025 h0.025`,class:'rt'},g); }
+    // points
+    const dot=(p,cls,r)=>el('circle',{cx:p[0],cy:-p[1],r:r||0.013,class:cls||'pt'},g);
+    dot(G.M,'ctr',0.016); dot(G.N,'ctr',0.016);
+    txt(G.M,'M',-0.05,0.055,'ml big',0.055); txt(G.N,'N',0.05,0.055,'ml big',0.055);
+    if(G.X1 && !L.noX) { dot(G.X1,'pt'); txt(G.X1,'m₁.n₁',0.0,-0.03,'ml',0.04); }
+    if(G.X2 && (L.tri||L.methodB)) { dot(G.X2,'pt'); txt(G.X2,'m₂.n₂',0,-0.03,'ml',0.04); }
+    if(L.methodA||L.methodB||L.hankin){ dot([G.x,0],'med',0.017); txt([G.x,0],'median point',0,0.075,'ml medl',0.04); }
+    return G;
+  }
+
+  draw($('figNames'),8,16,{rad:true,names:true,noX:true});
+  draw($('figMed'),8,16,{rad:true,tri:true,methodA:true,methodB:true});
+  draw($('figHank'),8,16,{rad:true,hankin:true,methodA:false});
+
+  // incircle background figure
+  (function(){
+    const svg=$('figIn'); svg.setAttribute('viewBox','-0.1 -0.86 1.2 0.98');
+    const g=el('g',{class:'med'},svg);
+    const A=[0,0], B=[1,0], C=[0.3,0.75];
+    const d=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+    const a=d(B,C), b=d(C,A), c=d(A,B), s=(a+b+c)/2;
+    const I=[(a*A[0]+b*B[0]+c*C[0])/(a+b+c),(a*A[1]+b*B[1]+c*C[1])/(a+b+c)];
+    const area=Math.abs((B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]))/2, r=area/s;
+    el('polygon',{points:[A,B,C].map(P).join(' '),class:'tri2'},g);
+    el('circle',{cx:I[0],cy:-I[1],r,class:'inc'},g);
+    for(const V of [A,B,C]) el('line',{x1:V[0],y1:-V[1],x2:I[0],y2:-I[1],class:'bis'},g);
+    const along=(p,q,t)=>[p[0]+(q[0]-p[0])*t/d(p,q), p[1]+(q[1]-p[1])*t/d(p,q)];
+    const seg=(p,q,t,cls)=>{ const e=along(p,q,t); el('line',{x1:p[0],y1:-p[1],x2:e[0],y2:-e[1],class:cls},g); return e; };
+    const tA=s-a, tB=s-b, tC=s-c;
+    seg(A,B,tA,'tg1'); seg(A,C,tA,'tg1'); seg(B,A,tB,'tg2'); seg(B,C,tB,'tg2'); seg(C,A,tC,'tg3'); seg(C,B,tC,'tg3');
+    for(const [p,q,t] of [[A,B,tA],[A,C,tA],[B,C,tB]]) { const e=along(p,q,t); el('circle',{cx:e[0],cy:-e[1],r:0.012,class:'pt'},g); }
+    el('circle',{cx:I[0],cy:-I[1],r:0.014,class:'pt'},g);
+    const t=(p,s2,dx,dy)=>{const e=el('text',{x:p[0]+dx,y:-p[1]+dy,class:'ml big','font-size':0.055,'text-anchor':'middle'},g); e.textContent=s2;};
+    t(A,'A',-0.04,0.05); t(B,'B',0.04,0.05); t(C,'C',0,-0.03); t(I,'I',0.04,-0.02);
+  })();
+
+  // explorer
+  function upd(){
+    const frac=$('cFrac').checked; ['iM','iN'].forEach(id=>$(id).step = frac? 0.1 : 1);
+    let m=+$('iM').value, n=+$('iN').value; if(!frac){ m=Math.round(m); n=Math.round(n); $('iM').value=m; $('iN').value=n; }
+    $('oM').textContent=m; $('oN').textContent=n;
+    const G=draw($('mxSvg'),m,n,{rad:$('lRad').checked,tri:$('lTri').checked,methodA:$('lA').checked,methodB:$('lB').checked,hankin:$('lH').checked,names:true});
+    const whole=Number.isInteger(m)&&Number.isInteger(n);
+    const f=v=>v.toFixed(4);
+    $('mxOut').innerHTML=`<table><tbody>
+      <tr><th>Method a (formula)</th><td>x = ${f(G.x)}</td></tr>
+      <tr><th>Method b</th><td>x = ${f((G.bM+G.bN)/2)} &nbsp;(marks at ${f(G.bM)} and ${f(G.bN)})</td></tr>
+      <tr><th>Hankin</th><td>${whole? `${m}-gon side ${f(2*G.x*Math.tan(Math.PI/m))}, ${n}-gon side ${f(2*(1-G.x)*Math.tan(Math.PI/n))}` : '<span class="warn">no regular polygon with a fractional number of sides</span>'}</td></tr>
+      <tr><th>R<sub>M</sub> / R<sub>N</sub></th><td>${f(G.x/(1-G.x))}</td></tr></tbody></table>`;
+  }
+  ['iM','iN','cFrac','lRad','lTri','lA','lB','lH'].forEach(id=>$(id).addEventListener('input',upd));
+  upd();
+})();
+</script>
+</body>
+</html>
