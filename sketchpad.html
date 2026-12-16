@@ -103,6 +103,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
 .row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .row span { color: var(--muted); font-size: 14px; min-width: 5.2em; }
 .checks { display: grid; gap: 6px; }
+.rosbox { display: grid; gap: 8px; padding-left: 24px; }
+.rosbox output { font-size: 14px; font-weight: 500; color: var(--muted); }
+.label.small { font-size: 13px; }
 .checks label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
 .checks input { accent-color: var(--accent); width: 16px; height: 16px; margin: 3px 0 0; flex: none; }
 .main { display: grid; gap: 8px; min-width: 0; }
@@ -122,7 +125,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad <span class="ver" title="App version">v29</span></h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v30</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
@@ -173,6 +176,19 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
       </div>
 
       <div class="group">
+        <div class="checks"><label><input type="checkbox" id="rosOn"> Full rosettes</label></div>
+        <div id="rosBox" class="rosbox" hidden>
+          <label class="label small" for="rosMin">In regular shapes with at least</label>
+          <select id="rosMin"><option value="5">5 sides</option><option value="6">6 sides</option><option value="8">8 sides</option><option value="10">10 sides</option><option value="12">12 sides</option></select>
+          <div class="angle"><label class="label small" for="rosW">Ray width</label><output id="rosWOut"></output></div>
+          <input type="range" id="rosW" min="0.1" max="0.98" step="0.01" value="0.75">
+          <div class="angle"><label class="label small" for="rosPhi">Sides</label><output id="rosPhiOut"></output></div>
+          <input type="range" id="rosPhi" min="-6" max="15" step="0.5" value="0">
+          <p class="note" id="rosNote"></p>
+        </div>
+      </div>
+
+      <div class="group">
         <label class="label" for="palette">Colors</label>
         <select id="palette"></select>
         <div class="swatches" id="swatches" role="group" aria-label="Paint color"></div>
@@ -208,7 +224,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
     </div>
   </div>
 
-  <p class="note"><b>How it works.</b> Every shape starts with sides of the same length, so any shape can sit against any other; Reshape then lets you drag corners to stretch or shrink sides, and Segment adds single sides; any gap they close off becomes a polygon. From the middle of each side, two lines go into the polygon at the contact angle, one aimed at each end of the side; the two lines aimed at the same corner meet. A side two or more units long counts as that many sides. Where two polygons share a side, the lines run straight through from one to the next.</p>
+  <p class="note"><b>How it works.</b> Every shape starts with sides of the same length, so any shape can sit against any other; Reshape then lets you drag corners to stretch or shrink sides, and Segment adds single sides; any gap they close off becomes a polygon. From the middle of each side, two lines go into the polygon at the contact angle, one aimed at each end of the side; the two lines aimed at the same corner meet. A side two or more units long counts as that many sides. Where two polygons share a side, the lines run straight through from one to the next. With <b>Full rosettes</b> on, a regular shape with enough sides gets Lee’s geometrical rosette instead of a plain star: a central star, a ring of petals and a kite between each pair. Its caps leave the midpoints at the contact angle, so it still joins its neighbours. <b>Ray width</b> sets how wide the petals are, up to the widest that keeps their shoulders, and <b>Sides</b> tilts them: parallel to the rays, or closing in toward the center (convergent). A sketch with rosettes opens in the Workbench as fixed lines.</p>
   <p class="note foot">© 2026 April Albertine · <span id="verFoot"></span> · A companion to the <a id="wbHome" href="https://aalbertine.github.io/girih/">Girih Workbench</a></p>
 </div>
 
@@ -321,7 +337,7 @@ function palLine() { const p = palOf(state.palette); return p === SKETCHPAD_PAL 
 const mixHex = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
 const toHex = c => { if (/^#[0-9a-f]{6}$/i.test(c)) return c; const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : '#ffffff'; };
 const KIND_ORDER = ['p3', 'p4', 'p5', 'p6', 'p8', 'p10', 'p12', 'rh', 'thin', 'bow', 'long', 'free'];
-const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: [0, 0], sym: 1, showCenter: true, palette: 'sketchpad', paint: 0, shapeCols: {}, faceCols: {}, name: 'Untitled sketch', sketchId: null, savedAs: '' };
+const state = { shape: 'p5', turn: 0, tool: 'add', angle: 54, weight: 2.5, tilesOn: true, mids: false, fill: true, pattern: true, shapes: false, tiles: [], segs: [], center: [0, 0], sym: 1, showCenter: true, palette: 'sketchpad', rosettes: false, rosMin: 8, rosW: 0.75, rosPhi: 0, paint: 0, shapeCols: {}, faceCols: {}, name: 'Untitled sketch', sketchId: null, savedAs: '' };
 let restored = false;
 try { const s = JSON.parse(localStorage.getItem('hankin-sketchpad-2') || 'null'); if (s && Array.isArray(s.tiles)) { Object.assign(state, s); restored = true; } } catch (e) {}
 if (!(state.sym >= 1)) state.sym = 1;
@@ -388,8 +404,8 @@ function polyColor(t, tok) {
   return mixHex(F[Math.max(0, KIND_ORDER.indexOf(t.kind)) % F.length], paper, 0.55);
 }
 function patternFaces(all) {
-  const NF = palFills() ? palFills().length : 5, k = state.angle + JSON.stringify(all.map(t => t.pts)) + NF + JSON.stringify(state.shapeCols); if (k === pfKey) return pfCache; pfKey = k;
-  const S = []; for (const t of all) for (const p of hankin(t.pts, state.angle).paths) for (let i = 0; i + 1 < p.length; i++) if (dist(p[i], p[i + 1]) > 1e-6) S.push([p[i], p[i + 1], [0, 1]]);
+  const NF = palFills() ? palFills().length : 5, k = state.angle + rosKey() + JSON.stringify(all.map(t => t.pts)) + NF + JSON.stringify(state.shapeCols); if (k === pfKey) return pfCache; pfKey = k;
+  const S = []; for (const t of all) for (const p of patternOf(t.pts).paths) for (let i = 0; i + 1 < p.length; i++) if (dist(p[i], p[i + 1]) > 1e-6) S.push([p[i], p[i + 1], [0, 1]]);
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {
     const A = S[i], B = S[j], r = sub(A[1], A[0]), e = sub(B[1], B[0]), den = crs(r, e); if (Math.abs(den) < 1e-9) continue;
     const w = sub(B[0], A[0]), t = crs(w, e) / den, u = crs(w, r) / den; if (t > -1e-6 && t < 1 + 1e-6 && u > -1e-6 && u < 1 + 1e-6) { A[2].push(Math.max(0, Math.min(1, t))); B[2].push(Math.max(0, Math.min(1, u))); }
@@ -442,6 +458,11 @@ function sketchPayload() {
   const mv = p => [+(p[0] - cx).toFixed(6), +(p[1] - cy).toFixed(6)];
   const frame = new Map(); for (const t of all) t.pts.forEach((p, i) => { const q = t.pts[(i + 1) % t.pts.length]; if (dist(p, q) > 1e-6) frame.set(ekey(p, q), [p, q]); });
   for (const g of state.segs) frame.set(ekey(g[0], g[1]), g);
+  if (state.rosettes && all.some(t => rosetteOf(t.pts))) { // rosettes are drawn as fixed lines in the Workbench, one segment each
+    const segsOut = []; for (const t of all) for (const p of patternOf(t.pts).paths) for (let i = 0; i + 1 < p.length; i++) if (dist(p[i], p[i + 1]) > 1e-6) segsOut.push([p[i], p[i + 1]]);
+    const fl = list => { const o = []; for (const [a, b] of list) o.push(...mv(a), ...mv(b)); return o; };
+    return { hankinSketch: 1, v: 3, a: state.angle, f: fl([...frame.values()]), p: fl(segsOut) };
+  }
   const rays = []; for (const t of all) for (const p of hankin(t.pts, state.angle).paths) { const end = p[1]; for (const o of p.length === 3 ? [p[0], p[2]] : [p[0]]) if (dist(o, end) > 1e-6) rays.push([o, end]); }
   // a line that runs straight on through a shared side is one pattern line made of two rays
   const k = p => Math.round(p[0] * 1000) + ':' + Math.round(p[1] * 1000), at = new Map(), partner = new Array(rays.length).fill(-1);
@@ -461,7 +482,7 @@ function workbenchLink() {
 }
 // ---------- saving sketches: a list kept in this browser, and files ----------
 const SK_KEY = 'hankin-sketches';
-const drawing = () => ({ tiles: state.tiles, segs: state.segs, center: state.center, sym: state.sym, angle: state.angle, weight: state.weight, tilesOn: state.tilesOn, mids: state.mids, fill: state.fill, pattern: state.pattern, shapes: state.shapes, showCenter: state.showCenter, palette: state.palette, shapeCols: state.shapeCols, faceCols: state.faceCols });
+const drawing = () => ({ tiles: state.tiles, segs: state.segs, center: state.center, sym: state.sym, angle: state.angle, weight: state.weight, tilesOn: state.tilesOn, mids: state.mids, fill: state.fill, pattern: state.pattern, shapes: state.shapes, showCenter: state.showCenter, palette: state.palette, shapeCols: state.shapeCols, faceCols: state.faceCols, rosettes: state.rosettes, rosMin: state.rosMin, rosW: state.rosW, rosPhi: state.rosPhi });
 const drawingKey = () => JSON.stringify(drawing());
 function readList() { try { const l = JSON.parse(localStorage.getItem(SK_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return null; } }
 function writeList(l) { try { localStorage.setItem(SK_KEY, JSON.stringify(l)); return true; } catch (e) { return false; } }
@@ -476,7 +497,7 @@ function thumbnail() {
   if (state.shapes) for (const f of patternFaces(all)) { poly(f.pts); g.fillStyle = shapeColor(f.col, tk); g.fill(); }
   else for (const t of all) { poly(t.pts); g.fillStyle = polyColor(t, tk); g.fill(); }
   g.strokeStyle = palLine() || tk('--line'); g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath();
-  for (const t of all) for (const path of hankin(t.pts, state.angle).paths) path.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  for (const t of all) for (const path of patternOf(t.pts).paths) path.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); });
   g.stroke(); try { return c.toDataURL('image/png'); } catch (e) { return ''; }
 }
 function saveSketch(asNew) {
@@ -490,7 +511,7 @@ function saveSketch(asNew) {
   state.sketchId = it.id; state.savedAs = drawingKey(); $('sname').value = state.name; sync(); listSketches(); say('Saved “' + state.name + '”.');
 }
 function loadDrawing(d, name, id) {
-  pushUndo(); const keep = ['tiles', 'segs', 'center', 'sym', 'angle', 'weight', 'tilesOn', 'mids', 'fill', 'pattern', 'shapes', 'showCenter', 'palette', 'shapeCols', 'faceCols'];
+  pushUndo(); const keep = ['tiles', 'segs', 'center', 'sym', 'angle', 'weight', 'tilesOn', 'mids', 'fill', 'pattern', 'shapes', 'showCenter', 'palette', 'shapeCols', 'faceCols', 'rosettes', 'rosMin', 'rosW', 'rosPhi'];
   for (const k of keep) if (d[k] !== undefined) state[k] = JSON.parse(JSON.stringify(d[k]));
   if (!Array.isArray(state.segs)) state.segs = []; if (!Array.isArray(state.center)) state.center = [0, 0];
   state.name = name || 'Untitled sketch'; state.sketchId = id || null; state.savedAs = id ? drawingKey() : '';
@@ -610,6 +631,51 @@ function hankin(pts, deg) {
   });
   return { mids, paths };
 }
+// ---------- full rosettes (Lee's geometrical rosette) ----------
+// In a regular polygon with enough sides, the Hankin star can be replaced by a full rosette: a central star, a ring of
+// petals and a kite between each pair of petals. Its outer points are the midpoints of the sides and its caps leave them
+// at the contact angle, so it joins the Hankin lines of the neighbouring polygons without a break.
+const rosKey = () => state.rosettes ? [state.rosMin, state.rosW, state.rosPhi].join(',') : '';
+function regularCentre(pts) {
+  const n = pts.length; if (n < 3) return null; const c = center(pts), r0 = dist(c, pts[0]), s0 = dist(pts[0], pts[1]);
+  for (let i = 0; i < n; i++) { if (Math.abs(dist(c, pts[i]) - r0) > 2e-3 * r0 || Math.abs(dist(pts[i], pts[(i + 1) % n]) - s0) > 2e-3 * s0) return null; }
+  return c;
+}
+const rosCache = new Map();
+function rosetteOf(pts) {
+  if (!state.rosettes || pts.length < state.rosMin) return null;
+  const key = rosKey() + '|' + state.angle + '|' + pts.map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(';');
+  if (rosCache.has(key)) return rosCache.get(key);
+  const out = (() => {
+    const C = regularCentre(pts); if (!C) return null; const n = pts.length;
+    const mids = pts.map((p, i) => { const q = pts[(i + 1) % n]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; });
+    const R = dist(C, mids[0]); if (R < 1e-6) return null;
+    const ang = mids.map(m => Math.atan2(m[1] - C[1], m[0] - C[0])), t0 = ang[0], TAUn = TAU / n;
+    const A = k => t0 + TAUn * k, md = k => ((k % n) + n) % n;
+    const rot = (p, t) => [p[0] * Math.cos(t) - p[1] * Math.sin(t), p[0] * Math.sin(t) + p[1] * Math.cos(t)];
+    const at = (p, t) => { const q = rot(p, t); return [C[0] + q[0], C[1] + q[1]]; };
+    const phi = state.rosPhi * Math.PI / 180, capHalf = Math.PI / 2 - state.angle * Math.PI / 180;
+    // ray width as a share of the widest that still leaves each petal its shoulders (b beyond c): R / (cot capHalf + cot π/n)
+    const w = state.rosW * R / (1 / Math.tan(capHalf) + 1 / Math.tan(Math.PI / n));
+    const side = (k, s) => ({ p: at([R, s * w], A(k)), u: rot([-Math.cos(phi), -s * Math.sin(phi)], A(k)) });
+    const cap = (k, s) => { const dir = Math.PI - s * capHalf; return { p: at([R, 0], A(k)), u: rot([Math.cos(dir), Math.sin(dir)], A(k)) }; };
+    const X = (P, Q) => { const den = crs(P.u, Q.u); if (Math.abs(den) < 1e-12) return null; const t = crs(sub(Q.p, P.p), Q.u) / den; return [P.p[0] + t * P.u[0], P.p[1] + t * P.u[1]]; };
+    const a = [], b1 = [], b2 = [], c = [], d = [], dent = [];
+    for (let k = 0; k < n; k++) {
+      a[k] = at([R, 0], A(k)); b1[k] = X(cap(k, 1), side(k, 1)); b2[k] = X(cap(k, -1), side(k, -1));
+      c[k] = X(side(k, 1), side(md(k + 1), -1)); d[k] = X(side(md(k - 1), 1), side(md(k + 1), -1)); dent[k] = X(side(md(k - 1), 1), side(md(k + 2), -1));
+    }
+    if (![b1, b2, c, d, dent].every(L => L.every(Boolean))) return null;
+    const S = side(0, 1), along = p => (p[0] - S.p[0]) * S.u[0] + (p[1] - S.p[1]) * S.u[1], seq = [b1[0], c[0], d[1], dent[1]].map(along);
+    const r = p => dist(C, p);
+    if (!(seq[0] > -1e-9 && seq[0] < seq[1] - 1e-9 && seq[1] < seq[2] - 1e-9 && seq[2] < seq[3] - 1e-9 && r(dent[0]) > 1e-6 && r(b1[0]) > r(c[0]) && r(b1[0]) < R + 1e-9)) return null;
+    const paths = [];
+    for (let k = 0; k < n; k++) { paths.push([a[k], b1[k], c[k], d[md(k + 1)], dent[md(k + 1)]]); paths.push([a[k], b2[k], c[md(k - 1)], d[md(k - 1)], dent[md(k - 2)]]); }
+    return { mids, paths };
+  })();
+  if (rosCache.size > 400) rosCache.clear(); rosCache.set(key, out); return out;
+}
+const patternOf = pts => rosetteOf(pts) || hankin(pts, state.angle);
 function exampleTiles() { // a decagon ringed by ten pentagons
   const dec = { kind: 'p10', pts: SHAPES[5].pts.map(p => p.slice()) }, out = [dec];
   dec.pts.forEach((p, i) => out.push({ kind: 'p5', pts: placed(SHAPES[2], 0, p, dec.pts[(i + 1) % 10]) }));
@@ -639,7 +705,7 @@ function draw() {
   if (state.fill) for (const t of all) { ctx.beginPath(); path(t.pts, true); ctx.fillStyle = polyColor(t, tok); ctx.fill(); }
   if (state.shapes) for (const f of patternFaces(all)) { ctx.beginPath(); path(f.pts, true); ctx.fillStyle = shapeColor(f.col, tok); ctx.fill(); }
   if (state.tilesOn) { ctx.strokeStyle = tok('--frame'); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); for (const t of all) path(t.pts, true); for (const g of state.segs) path(g); ctx.stroke(); ctx.setLineDash([]); }
-  const H2 = all.map(t => hankin(t.pts, state.angle));
+  const H2 = all.map(t => patternOf(t.pts));
   if (state.pattern) { ctx.strokeStyle = palLine() || tok('--line'); ctx.lineWidth = state.weight; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); for (const h of H2) for (const p of h.paths) path(p); ctx.stroke(); }
   if (state.mids) { ctx.fillStyle = tok('--dot'); for (const h of H2) for (const m of h.mids) { ctx.beginPath(); ctx.arc(X(m), Y(m), 3, 0, TAU); ctx.fill(); } }
   if (hoverTile >= 0 && state.tiles[hoverTile] && state.tool !== 'paint') { ctx.beginPath(); path(state.tiles[hoverTile].pts, true); ctx.strokeStyle = tok('--danger'); ctx.lineWidth = 3; ctx.stroke(); }
@@ -927,6 +993,10 @@ function sync() {
   $('toolAdd').setAttribute('aria-pressed', String(state.tool === 'add')); $('toolRemove').setAttribute('aria-pressed', String(state.tool === 'remove')); $('toolShape').setAttribute('aria-pressed', String(state.tool === 'reshape')); $('toolSeg').setAttribute('aria-pressed', String(state.tool === 'seg')); $('toolPaint').setAttribute('aria-pressed', String(state.tool === 'paint')); $('toolCenter').setAttribute('aria-pressed', String(state.tool === 'center'));
   if (state.tool !== 'seg') segStart = segHover = null; if (state.tool !== 'remove') hoverSeg = -1;
   $('angle').value = state.angle; $('angleOut').textContent = (Math.round(state.angle * 10) / 10) + '°'; $('weight').value = state.weight;
+  $('rosOn').checked = !!state.rosettes; $('rosBox').hidden = !state.rosettes; $('rosMin').value = String(state.rosMin); $('rosW').value = state.rosW; $('rosPhi').value = state.rosPhi;
+  $('rosWOut').textContent = Math.round(state.rosW * 100) + '%'; $('rosPhiOut').textContent = state.rosPhi === 0 ? 'parallel' : (state.rosPhi > 0 ? 'convergent ' : 'divergent ') + Math.abs(state.rosPhi) + '°';
+  if (state.rosettes) { const all = polys(), cand = all.filter(t => t.pts.length >= state.rosMin && regularCentre(t.pts)), got = cand.filter(t => rosetteOf(t.pts)).length;
+    $('rosNote').textContent = !cand.length ? 'No regular shape here has enough sides yet.' : got === cand.length ? 'Rosettes in ' + got + ' ' + (got === 1 ? 'shape' : 'shapes') + '. Caps leave each side at the contact angle, so they run straight on into the neighbours.' : (cand.length - got) + ' of ' + cand.length + ' shapes can’t make a rosette with these settings and keep their Hankin star. Try a narrower ray or a different contact angle.'; }
   $('showTiles').checked = state.tilesOn; $('showMids').checked = state.mids; $('showFill').checked = state.fill; $('showPattern').checked = state.pattern; $('showCenter').checked = state.showCenter !== false; $('showShapes').checked = state.shapes;
   $('undo').disabled = !undoStack.length; $('clear').disabled = !state.tiles.length && !state.segs.length;
   const sh = shapeOf(state.shape); $('turnRow').hidden = sh.turns < 2 || state.tool !== 'add';
@@ -975,6 +1045,10 @@ $('toolCenter').onclick = () => { state.tool = state.tool === 'center' ? 'add' :
 $('toolSeg').onclick = () => { state.tool = 'seg'; ghost = null; hoverTile = -1; hoverCorner = null; sync(); };
 $('toolShape').onclick = () => { state.tool = 'reshape'; ghost = null; hoverTile = -1; sync(); };
 $('angle').oninput = e => { state.angle = +e.target.value; sync(); };
+$('rosOn').onchange = e => { state.rosettes = e.target.checked; sync(); };
+$('rosMin').onchange = e => { state.rosMin = +e.target.value; sync(); };
+$('rosW').oninput = e => { state.rosW = +e.target.value; sync(); };
+$('rosPhi').oninput = e => { state.rosPhi = +e.target.value; sync(); };
 $('weight').oninput = e => { state.weight = +e.target.value; sync(); };
 for (const [id, key] of [['showTiles', 'tilesOn'], ['showMids', 'mids'], ['showFill', 'fill'], ['showPattern', 'pattern'], ['showCenter', 'showCenter'], ['showShapes', 'shapes']]) $(id).onchange = e => { state[key] = e.target.checked; sync(); };
 $('undo').onclick = () => { if (undoStack.length) { const u = JSON.parse(undoStack.pop()); state.tiles = u.tiles; state.segs = u.segs; if (u.center) state.center = u.center; if (u.shapeCols) state.shapeCols = u.shapeCols; if (u.faceCols) state.faceCols = u.faceCols; segStart = null; sync(); } };
