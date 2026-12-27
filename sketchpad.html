@@ -111,7 +111,16 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
 .main { display: grid; gap: 8px; min-width: 0; }
 .stage { position: relative; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
 canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: none; }
-@media (max-width: 860px) { canvas { height: 64vh; } }
+/* Keep the drawing in view while the options scroll past it */
+@media (min-width: 861px) {
+  .main { position: sticky; top: 12px; }
+  canvas { height: min(calc(100vh - 70px), 860px); height: min(calc(100dvh - 70px), 860px); }
+}
+@media (max-width: 860px) {
+  .main { order: -1; position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: 6px; margin-inline: -4px; padding-inline: 4px; }
+  canvas { height: 44vh; height: 44dvh; }
+  .status { font-size: 13px; }
+}
 .zoom { position: absolute; top: 10px; right: 10px; display: grid; gap: 6px; }
 .zoom button { width: 40px; height: 36px; padding: 0; background: var(--panel); }
 .status { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; color: var(--muted); font-size: 14px; }
@@ -125,7 +134,7 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 <body>
 <div class="wrap">
   <header>
-    <h1>Hankin Sketchpad <span class="ver" title="App version">v30</span></h1>
+    <h1>Hankin Sketchpad <span class="ver" title="App version">v31</span></h1>
     <p>Build a framework by attaching polygons to each other, edge to edge. Hankin’s method draws the pattern inside them as you go.</p>
   </header>
 
