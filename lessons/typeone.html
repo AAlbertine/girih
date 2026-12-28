@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="April Albertine">
+<meta name="description" content="Lesson 4 of a course on Tony Lee's geometry of Islamic star patterns: Type I patterns, the ones fixed entirely by the geometry of the rhombus.">
+<title>Lesson 4: Type I patterns · Lee's star patterns</title>
+<meta name="theme-color" content="#0f4a48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="lessons.css?v=8">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="crumb" href="./">Lee’s star patterns</a><span class="kicker">Lesson 4</span><h1>Type I patterns</h1></header>
+
+<p class="lede">The first three lessons built the pieces: the rosette, the rhombus that two kinds of star can share, and the median point where they touch. This lesson puts them together into Lee’s commonest kind of pattern, which he labels Type I. Its special feature is that nothing in it is left to taste. Once you have chosen the rhombus and the two stars, every line, every cell and every angle is fixed, and Lee can write all of them down as formulas. We will see where those formulas come from, why one circle, the <em>peripheral circle</em>, ties the whole layout together, and why the pair 10 &amp; 10 is so much more symmetrical than its neighbours.</p>
+
+<nav class="toc" aria-label="In this lesson">
+  <b>In this lesson</b>
+  <ol>
+    <li><a href="#types">What Lee means by a “type”</a></li>
+    <li><a href="#rhomb">The (3×2) rhombus, again</a></li>
+    <li><a href="#cells">Four points, four cells</a></li>
+    <li><a href="#peri">The peripheral circle</a></li>
+    <li><a href="#angles">Angles as fractions of π</a></li>
+    <li><a href="#three">The (3×2) family</a></li>
+    <li><a href="#ten">Why 10 &amp; 10 is special</a></li>
+    <li><a href="#determined">“Completely determined”</a></li>
+    <li><a href="#explore">Explorer</a></li>
+    <li><a href="#ex">Exercises</a></li>
+  </ol>
+</nav>
+
+<aside class="src"><b>In Lee’s notebooks (Part 1):</b> p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=13" target="_blank" rel="noopener">8</a> (Fig. 13A, the classic 10-rosette pattern), pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=33" target="_blank" rel="noopener">29</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=34" target="_blank" rel="noopener">30</a> (the Type I construction and the second collateral triangle), pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=69" target="_blank" rel="noopener">67</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=73" target="_blank" rel="noopener">71</a> (general angle formulas, sectors), pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=75" target="_blank" rel="noopener">73</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=76" target="_blank" rel="noopener">74</a> (angles in (3×2) rhombs), pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=83" target="_blank" rel="noopener">81</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=86" target="_blank" rel="noopener">84</a> (interstitial pairs, the list of types). Links open the scans at MIT.</aside>
+
+<h2 id="types">1. What Lee means by a “type”</h2>
+<p>Lee uses the word <em>type</em> twice, and it helps to keep the two apart.</p>
+<ul>
+  <li>A <b>Type I rosette</b> is the full rosette of Lesson 1: central star, petals and kites. A Type II rosette is a simpler, star-like figure, and Type III is made from Type II by enlarging its outer cells until they overlap (pp. 2–5).</li>
+  <li>A <b>pattern type</b> describes a whole repeating pattern in a given rhombus: which stars sit at the corners, and what fills the space between them. Lee writes a pattern as <span class="ui">(3×2) m,n / I</span>: rhombus (3×2), an <i>m</i>-star and an <i>n</i>-star, pattern type I.</li>
+</ul>
+<p>On p. 83 Lee lists the pattern types he has found in (3×2) rhombs, Roman numerals I to XII, and he stresses twice that the labels are provisional: they follow the patterns that actually occur in Islamic ornament, not a finished logical scheme. Types I to VI form his “Group A”, built on the same three intersections we are about to meet. Type I is the root of the group: in red ink beside types IX and X (p. 56) he later writes that they “should not be regarded as distinct types, but merely as elaborations of Type I”.</p>
+<div class="tip"><b>The classic example.</b> Lee’s Fig. 13A (p. 8) is one of the commonest of all Islamic patterns: 10-rayed rosettes in contact at their outer points, at the corners of a rhombus with angles 72° and 108°, repeated by translation in two directions. It is the (3×2) 10,10 / I pattern, and we will keep coming back to it.</div>
+
+<h2 id="rhomb">2. The (3×2) rhombus, again</h2>
+<p>Recall from Lesson 2: in a (<i>p</i>×<i>q</i>) rhombus an <i>m</i>-star sits at the corners with angle \(2p\pi/m\) and an <i>n</i>-star at the corners with angle \(2q\pi/n\), and the two angles fill a straight angle exactly when</p>
+\[ \frac{p}{m} + \frac{q}{n} = \frac12. \]
+<p>Draw the two diagonals. They cross at right angles at the centre C and cut the rhombus into four congruent right triangles. Lee works in one of them, the <b>quarter triangle</b> with corners M, N and C: the angle at M is \(p\pi/m\), at N it is \(q\pi/n\), and at C it is a right angle.</p>
+<p>Inside it we use the radii of Lesson 3, numbered from the edge MN: \(m_0, m_1, m_2, \dots\) at angles \(0, \pi/m, 2\pi/m, \dots\) from M, and \(n_0, n_1, n_2, \dots\) from N. In a (3×2) rhombus the angle at M is \(3\pi/m\), so the last radius from M is \(m_3\), which runs along the diagonal MC. The angle at N is \(2\pi/n\), so the last radius from N is \(n_2\), along the diagonal NC.</p>
+<figure>
+  <svg id="figRhomb" class="med-svg" role="img" aria-label="A (3×2) rhombus with 10-rosette circumcircles at its four corners, its diagonals, and the quarter triangle M N C shaded"></svg>
+  <figcaption>A (3×2) rhombus for 10 &amp; 10. Dashed circles: the rosettes’ circumcircles, with dots at the tips of their rays. They touch in pairs at the median points on the four edges. Shaded: the quarter triangle MNC.</figcaption>
+</figure>
+<p>In a (3×2) rhombus there are eight pairs of whole numbers (<i>m</i>, <i>n</i>) that fit (Lesson 2):</p>
+<div class="readout"><table><thead><tr><th><i>m</i></th><td>7</td><td>8</td><td>9</td><td>10</td><td>12</td><td>14</td><td>18</td><td>30</td></tr></thead>
+<tbody><tr><th><i>n</i></th><td>28</td><td>16</td><td>12</td><td>10</td><td>8</td><td>7</td><td>6</td><td>5</td></tr></tbody></table></div>
+
+<h2 id="cells">3. Four points, four cells</h2>
+<p>Lesson 3 named the crossing points of the radii. Four of them matter in a (3×2) Type I pattern, because each one turns out to be the centre of a cell (p. 30):</p>
+<div class="readout"><table>
+<thead><tr><th>Point</th><th>Lee’s name</th><th>The cell centred there</th></tr></thead>
+<tbody>
+<tr><td>\(m_1.n_1\)</td><td>first collateral intersection</td><td>the <b>peripheral star</b>, between the two rosettes</td></tr>
+<tr><td>\(m_2.n_2\)</td><td>second collateral intersection</td><td>the <b>interstitial cell</b>, near the centre of the rhombus</td></tr>
+<tr><td>\(m_2.n_1\)</td><td></td><td>an <b>outer cell</b> (petal) of the <i>m</i>-rosette</td></tr>
+<tr><td>\(m_1.n_2\)</td><td></td><td>an outer cell of the <i>n</i>-rosette, but only when \(m = n = 10\)</td></tr>
+</tbody></table></div>
+<p>Here the “centre” of a cell means the point where the bisectors of its angles meet. For a cell with a mirror line, such as a petal, the centre is on the mirror line. Lee finds it so convenient that he names cells after their centres: “the \(m_1.n_1\) cell” is the peripheral star.</p>
+<figure>
+  <svg id="figCells" class="med-svg" role="img" aria-label="The quarter triangle for 10 and 10 with radii from M and N and the four named intersections marked"></svg>
+  <figcaption>The quarter triangle for 10 &amp; 10, with the radii from M (blue) and N (orange). Solid: principal radii; dashed: secondary. The second collateral triangle M, N, \(m_2.n_2\) is shaded.</figcaption>
+</figure>
+<p>Two facts are visible straight away:</p>
+<ul>
+  <li><b>\(m_2.n_2\) lies on the diagonal.</b> \(n_2\) is the diagonal NC, so its crossing with \(m_2\) is on it. Reflecting the whole quarter triangle in that diagonal gives the neighbouring quarter triangle, which shares the point. Doing the same in the other half of the rhombus gives a second such point on the other half of the same diagonal. That is Lee’s <b>interstitial pair</b> (p. 81): two cells, one each side of the centre C.</li>
+  <li><b>\(m_2.n_1\) lies on a principal radius of M.</b> \(m_2\) is principal, so it is the axis of a ray of the <i>m</i>-rosette, and the petal on that ray is symmetric about it. Its centre must be somewhere on \(m_2\); Lee’s construction puts it exactly where \(n_1\) crosses.</li>
+</ul>
+
+<h2 id="peri">4. The peripheral circle</h2>
+<p>The <b>second collateral triangle</b> is the triangle M, N, \(m_2.n_2\). Lesson 3 showed that its incentre is \(m_1.n_1\): \(m_1\) bisects the angle between \(m_0\) and \(m_2\), and \(n_1\) bisects the angle between \(n_0\) and \(n_2\). Lee calls its incircle the <b>peripheral circle</b>, and on p. 30 he says that it fixes the size of everything around it: the peripheral star is drawn inside it, and it “determines the radius of the outer mid-circle of both rosettes”. Three properties explain why it plays that role.</p>
+<div class="prop">
+<p><b>Result 1.</b> The peripheral circle touches MN at the median point.</p>
+<details class="proof"><summary>Proof</summary>
+<p>The incircle touches each side of the triangle at the foot of the perpendicular from the incentre to that side, because the radius to a point of tangency is perpendicular to the tangent. The incentre is \(m_1.n_1\), and the foot of its perpendicular on MN is the median point, by method a of Lesson 3. ∎</p>
+</details>
+</div>
+<div class="prop">
+<p><b>Result 2.</b> The peripheral circle passes through three rosette tips: the shared tip at the median point, the tip of the <i>m</i>-rosette’s ray along \(m_2\), and the tip of the <i>n</i>-rosette’s ray along \(n_2\). At each of them it is tangent to the ray.</p>
+<details class="proof"><summary>Proof</summary>
+<p>The two tangent segments from a corner of a triangle to its incircle are equal (Lesson 3, Fact B). From M, one tangent runs along \(m_0\) to the median point, a distance \(R_M\): the circumradius of the <i>m</i>-rosette, since its tip is at the median point. So the other tangent, along \(m_2\), also has length \(R_M\). Its end is therefore on the <i>m</i>-rosette’s circumcircle and on the principal radius \(m_2\): it is the tip of that ray.</p>
+<p>The same argument from N, with tangent length \(R_N\), gives the tip of the <i>n</i>-rosette’s ray along \(n_2\). The circle is tangent to each side at its touching point, and here the sides are rays. ∎</p>
+</details>
+</div>
+<div class="prop">
+<p><b>Result 3.</b> The peripheral circle crosses each rosette’s circumcircle at right angles.</p>
+<details class="proof"><summary>Proof</summary>
+<p>Take the tip T on \(m_2\). A circle about M is perpendicular to its radius MT at T, so the circumcircle’s direction at T is perpendicular to \(m_2\). By Result 2 the peripheral circle is tangent to \(m_2\) at T, so its direction at T is along \(m_2\). The two directions are perpendicular. The same holds at the median point, where the peripheral circle runs along MN and both circumcircles cross MN at right angles. ∎</p>
+</details>
+</div>
+<figure>
+  <svg id="figPeri" class="med-svg" role="img" aria-label="Quarter triangle for 12 and 8 with the peripheral circle passing through three rosette tips"></svg>
+  <figcaption>12 &amp; 8. The peripheral circle (green) is the incircle of the second collateral triangle. It passes through three rosette tips (dots) and meets both circumcircles (dashed) at right angles.</figcaption>
+</figure>
+<div class="tip"><b>Why this matters for drawing.</b> The peripheral star has to fit between three rosette tips that it touches. Result 2 says those three tips lie on one circle, centred on a point you can construct with a straightedge. So you draw the peripheral star inside a known circle, just as you draw a rosette inside its circumcircle. Nothing about its size is left to judgement.</div>
+
+<h2 id="angles">5. Angles as fractions of π</h2>
+<p>Lee writes every angle as a fraction of 180°, and insists (p. 8) that a fraction like 2/10 must <em>not</em> be reduced to 1/5. The denominator tells you which star the angle belongs to: 2/10 is “two divisions of a 10-star”, while 1/5 would suggest a 5-star. Below I write the π explicitly, so Lee’s “2/<i>m</i>” is \(2\pi/m\).</p>
+<p>All of Lee’s angle formulas for Type I (p. 67) are sums and differences of 2/<i>m</i> and 2/<i>n</i>, the angles between principal radii, because the lines he measures run in the directions of the stars’ principal radii (his diagram on p. 68). This result is what turns that into arithmetic.</p>
+<div class="prop">
+<p><b>Result 4.</b> A line parallel to the principal radius \(m_{2k}\) and a line parallel to the principal radius \(n_{2j}\) cross at the angle</p>
+\[ \frac{2k\pi}{m} + \frac{2j\pi}{n} \quad\text{or its supplement}\quad \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
+<details class="proof"><summary>Proof</summary>
+<p>Put M at the origin and N on the positive <i>x</i>-axis. The radius \(m_{2k}\) points in the direction \(2k\pi/m\), measured anticlockwise from MN. The radius \(n_{2j}\) leaves N heading back toward M and then turns toward the same side by \(2j\pi/n\), so its direction is \(\pi - 2j\pi/n\). Two lines cross at the difference of their directions, or at its supplement:</p>
+\[ \Big(\pi - \frac{2j\pi}{n}\Big) - \frac{2k\pi}{m} = \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
+<p>Parallel lines have the same directions, so the same holds for any lines parallel to these radii. ∎</p>
+</details>
+</div>
+<p>With \(k = j = 1\) this gives the two angles where \(m_2\) and \(n_2\) cross at \(m_2.n_2\). Lee calls them <i>a</i> and <i>d</i> (p. 67):</p>
+\[ a = \frac{2\pi}{m} + \frac{2\pi}{n}, \qquad d = \pi - \frac{2\pi}{m} - \frac{2\pi}{n}. \]
+<p><i>d</i> is the angle of the second collateral triangle at \(m_2.n_2\). Two more of Lee’s angles come from the right triangles made by dropping the perpendicular from \(m_1.n_1\) to the median point:</p>
+\[ i = \frac{\pi}{2} - \frac{\pi}{n}, \qquad j = \frac{\pi}{2} - \frac{\pi}{m}. \]
+<p>They are the angles at \(m_1.n_1\) in the right triangles with N and with M, since the other acute angles there are \(\pi/n\) and \(\pi/m\). On p. 67 Lee lists these and nine more (<i>b, c, e, f, g, h, k, t, u, v</i>), all built the same way from 2/<i>m</i> and 2/<i>n</i>.</p>
+<p>There is one more trick, the boxed identities on p. 68. Since <i>p</i>/<i>m</i> + <i>q</i>/<i>n</i> = ½ ties <i>m</i> and <i>n</i> together, any formula in both can be rewritten in just one of them.</p>
+<div class="prop">
+<p><b>Result 5.</b> In a (<i>p</i>×<i>q</i>) rhombus,</p>
+\[ \frac1n = \frac{m - 2p}{2mq}, \qquad \frac1m = \frac{n - 2q}{2np}. \]
+<details class="proof"><summary>Proof</summary>
+<p>From \(p/m + q/n = 1/2\): \(q/n = 1/2 - p/m = (m - 2p)/(2m)\). Divide by <i>q</i>. The second identity is the same with the roles of (<i>m</i>, <i>p</i>) and (<i>n</i>, <i>q</i>) swapped. ∎</p>
+</details>
+</div>
+<p>That is why every angle in Lee’s table has two forms, one in <i>m</i> and one in <i>n</i>.</p>
+
+<h2 id="three">6. The (3×2) family</h2>
+<p>Put <i>p</i> = 3, <i>q</i> = 2 into Result 5: \(1/n = (m - 6)/(4m)\), so \(2\pi/n = \pi(m-6)/(2m)\). Then</p>
+\[ a = \frac{2\pi}{m} + \frac{(m-6)\pi}{2m} = \frac{(m-2)\pi}{2m}, \qquad d = \frac{(m+2)\pi}{2m}, \qquad i = \frac{(m+6)\pi}{4m}, \qquad j = \frac{(m-2)\pi}{2m}. \]
+<p>These are exactly the forms on Lee’s p. 73. In degrees:</p>
+<div class="readout"><table>
+<thead><tr><th><i>m</i>, <i>n</i></th><td>7, 28</td><td>8, 16</td><td>9, 12</td><td>10, 10</td><td>12, 8</td><td>14, 7</td><td>18, 6</td><td>30, 5</td></tr></thead>
+<tbody id="tbl3x2"></tbody></table></div>
+<p>Look at the rows for <i>a</i> and <i>j</i>: they are identical. That is no accident.</p>
+<div class="prop">
+<p><b>Result 6.</b> \(j = a\) holds exactly when \(3/m + 2/n = 1/2\), that is, exactly for the (3×2) rhombus.</p>
+<details class="proof"><summary>Proof</summary>
+\[ j = a \iff \frac{\pi}{2} - \frac{\pi}{m} = \frac{2\pi}{m} + \frac{2\pi}{n} \iff \frac12 = \frac3m + \frac2n. \]
+<p>The last equation is <i>p</i>/<i>m</i> + <i>q</i>/<i>n</i> = ½ with <i>p</i> = 3 and <i>q</i> = 2. ∎</p>
+</details>
+</div>
+<p>Lee uses equalities like this one. Comparing his full list on p. 74 he finds \(a = g = j = k\) and \(v = i = \tfrac12 h\), and concludes that in a (3×2) rhombus the interstitial cell is congruent to the outer cells of the <i>m</i>-rosette, whatever the pair. Result 6 is the heart of it: the coincidence happens because of the equation that defines the (3×2) rhombus. On p. 81 he shows that the same congruence can be arranged in other rhombs, but only (3×2) also leaves room for complete rosettes at both corners.</p>
+
+<h2 id="ten">7. Why 10 &amp; 10 is special</h2>
+<p>The peripheral circle passes through three tips (Result 2). Seen from its centre \(m_1.n_1\), the arcs between them are:</p>
+<ul>
+  <li>from the median point to the <i>m</i>-tip: \(2j = \pi - 2\pi/m\), the supplement of the angle at M;</li>
+  <li>from the median point to the <i>n</i>-tip: \(2i = \pi - 2\pi/n\), the supplement of the angle at N;</li>
+  <li>between the two other tips: \(a\), the supplement of the angle at \(m_2.n_2\).</li>
+</ul>
+<p>Each is the supplement of a corner angle, because the two tangents and two radii form a quadrilateral with two right angles. They add up to \(2\pi\), as they should. In a (3×2) rhombus \(2j = 2a\) by Result 6, so the arcs are \(a,\ 2a\) and \(2i\).</p>
+<div class="prop">
+<p><b>Result 7.</b> The peripheral star sits symmetrically between the two rosettes (the arcs to the <i>m</i>-tip and the <i>n</i>-tip are equal) exactly when \(m = n\). In a (3×2) rhombus that means 10 &amp; 10, and then the three tips are three corners of a regular pentagon.</p>
+<details class="proof"><summary>Proof</summary>
+<p>\(2j = 2i \iff \pi/m = \pi/n \iff m = n\). With <i>p</i> = 3, <i>q</i> = 2 and <i>m</i> = <i>n</i>, \(5/m = 1/2\), so <i>m</i> = 10. Then \(a = 72^\circ\) and the arcs are 72°, 144°, 144°: all multiples of 72°, so the three tips are corners of a regular pentagon inscribed in the peripheral circle. ∎</p>
+</details>
+</div>
+<p>This is the geometry behind the five-fold peripheral star of Fig. 13A. For every other pair the peripheral star is lopsided, leaning toward one rosette, and Lee notes the same thing about the outer <i>n</i>-cells: their centre coincides with \(m_1.n_2\) “only when <i>m</i> = <i>n</i> = 10” (p. 30). He adds a historical remark (p. 82): when <i>m</i> ≠ <i>n</i>, the craftsmen rarely got the interstitial cells right, and attempts to make them match the <i>n</i>-cells instead “lead to all kinds of irregularities”.</p>
+
+<h2 id="determined">8. “Completely determined”</h2>
+<p>On p. 71 Lee explains why he can write general formulas for Type I and not for most other types:</p>
+<blockquote>“… since those patterns are completely determined, and are not dependent on the special geometry of any particular rhomb size.”</blockquote>
+<p>In other types some lengths are free: a cell can be drawn larger or smaller and the pattern still closes up (Lesson 5). In Type I there is no such freedom. The rosettes’ sizes come from the median point (Lesson 3), the peripheral circle from the second collateral triangle (section 4), and every line is parallel to a radius (section 5). Change <i>m</i>, <i>n</i>, <i>p</i> or <i>q</i> and everything moves together.</p>
+<p>A second consequence is topological. Lee divides the quarter triangle into <b>sectors</b> by the radii from M and N, numbered 1, 2, 3, … outward from MN, and observes (p. 69) that for Type I the arrangement of lines in each sector is the same in every rhombus, whatever <i>p</i> and <i>q</i>. Crossing sector <i>k</i> from N to M, you cut the same sequence of pattern segments every time:</p>
+<div class="readout"><table>
+<thead><tr><th>Sector</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></thead>
+<tbody><tr><th>Segments crossed</th><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr></tbody></table></div>
+<p>The angles change from rhombus to rhombus; the order of the lines doesn’t. (In sectors 4 and 5 Lee notes that two of the segments “occur theoretically, but in practice they would normally be modified or omitted”.)</p>
+
+<h2 id="explore">9. Explorer</h2>
+<p>Choose a rhombus and the <i>m</i>-star; <i>n</i> follows from \(p/m + q/n = 1/2\). Turn on the layers to see the construction. The readout checks Results 2 and 3 numerically and gives Lee’s angles in degrees.</p>
+<div class="explorer">
+  <svg id="txSvg" class="med-svg" role="img" aria-label="Interactive Type I framework in a quarter triangle"></svg>
+  <div class="ctrls">
+    <label>Rhombus
+      <select id="iPQ" style="float:right;font:inherit;font-size:14px">
+        <option value="3,2" selected>(3×2)</option>
+        <option value="2,2">(2×2)</option>
+        <option value="2,1">(2×1)</option>
+        <option value="3,1">(3×1)</option>
+        <option value="4,3">(4×3)</option>
+      </select></label>
+    <label><i>m</i> (star at M) <output id="oM"></output><input id="iM" type="range" min="5" max="40" step="1" value="10"></label>
+    <p class="small" id="oN" style="margin:0 0 8px"></p>
+    <div class="chk">
+      <label><input id="lRad" type="checkbox" checked> Radii</label>
+      <label><input id="lTri" type="checkbox" checked> Collateral triangle</label>
+      <label><input id="lPeri" type="checkbox" checked> Peripheral circle</label>
+      <label><input id="lCirc" type="checkbox" checked> Circumcircles</label>
+      <label><input id="lHank" type="checkbox"> Hankin polygons</label>
+    </div>
+    <div id="txOut" class="readout"></div>
+  </div>
+</div>
+
+<h2 id="ex">10. Exercises</h2>
+<p>Tick each one off as you finish. Answers are folded under each exercise.</p>
+
+<div class="ex" data-id="4-1">
+<h3><label><input type="checkbox"> Exercise 1 · An angle table</label></h3>
+<p>For (3×2) 9,12 / I, compute <i>a</i>, <i>d</i>, <i>i</i>, <i>j</i> in degrees from the general formulas of section 5 (not the (3×2) forms), and also \(e = a + 2\pi/n\) and \(f = a + 2\pi/m\). Then check <i>a</i> and <i>d</i> against the (3×2) forms of section 6.</p>
+<details><summary>Answer</summary>
+<p>\(2\pi/9 = 40^\circ\), \(2\pi/12 = 30^\circ\). So \(a = 70^\circ\), \(d = 110^\circ\), \(i = 90^\circ - 15^\circ = 75^\circ\), \(j = 90^\circ - 20^\circ = 70^\circ\), \(e = 100^\circ\), \(f = 110^\circ\).</p>
+<p>(3×2) forms: \(a = 7\pi/18 = 70^\circ\) ✓, \(d = 11\pi/18 = 110^\circ\) ✓. These agree with Lee’s table on p. 74.</p>
+</details></div>
+
+<div class="ex" data-id="4-2">
+<h3><label><input type="checkbox"> Exercise 2 · Right angle in the (2×2) rhombus</label></h3>
+<p>On p. 30 Lee remarks that the pattern inside the second collateral triangle of a (3×2) rhombus is “topologically equivalent” to the same type in a (2×2) rhombus, and that “the angle at \(m_2.n_2\) becomes a right angle in this deformation”. Prove that in any (2×2) rhombus the second collateral triangle has a right angle at \(m_2.n_2\). Check in the explorer with 8 &amp; 8 and 6 &amp; 12.</p>
+<details><summary>Answer</summary>
+<p>With <i>p</i> = <i>q</i> = 2 the rhombus condition reads \(2/m + 2/n = 1/2\), so \(a = 2\pi/m + 2\pi/n = \pi/2\), and \(d = \pi - a = \pi/2\). Both 8,8 and 6,12 satisfy the condition.</p>
+</details></div>
+
+<div class="ex" data-id="4-3">
+<h3><label><input type="checkbox"> Exercise 3 · Through three tips, by numbers</label></h3>
+<p>Take (3×2) 12,8 with MN = 1. (a) Find the median point <i>x</i> and the peripheral radius \(\rho = x\tan(\pi/12)\). (b) Find the coordinates of \(m_1.n_1\) and of the <i>m</i>-tip on \(m_2\), at distance <i>x</i> from M in direction 30°. (c) Check that the distance between them is ρ.</p>
+<details><summary>Answer</summary>
+<p>(a) \(x = \tan22.5^\circ/(\tan15^\circ + \tan22.5^\circ) \approx 0.6072\), \(\rho \approx 0.6072 \times 0.2679 \approx 0.1627\).</p>
+<p>(b) \(m_1.n_1 = (x, \rho) \approx (0.6072, 0.1627)\). The tip is \(0.6072(\cos30^\circ, \sin30^\circ) \approx (0.5258, 0.3036)\).</p>
+<p>(c) Differences \((-0.0814, 0.1409)\), length \(\sqrt{0.00663 + 0.01985} \approx 0.1627\). ✓</p>
+</details></div>
+
+<div class="ex" data-id="4-4">
+<h3><label><input type="checkbox"> Exercise 4 · The arcs add up</label></h3>
+<p>(a) Show that \(2i + 2j + a = 2\pi\) in any rhombus. (b) In a (3×2) rhombus, write the three arcs of section 7 in terms of <i>m</i> alone, and evaluate them for 12,8 and for 9,12. Which rosette does the peripheral star lean toward in each case?</p>
+<details><summary>Answer</summary>
+<p>(a) \(2i + 2j + a = (\pi - 2\pi/n) + (\pi - 2\pi/m) + (2\pi/m + 2\pi/n) = 2\pi\).</p>
+<p>(b) \(a = (m-2)\pi/2m\), \(2j = (m-2)\pi/m\), \(2i = (m+6)\pi/2m\). For 12,8: 75°, 150° (to the <i>m</i>-tip), 135° (to the <i>n</i>-tip). For 9,12: 70°, 140°, 150°.</p>
+<p>The larger arc faces the star with more points (the 12-star in both cases), so the peripheral star’s points are spread more widely on that side.</p>
+</details></div>
+
+<div class="ex" data-id="4-5">
+<h3><label><input type="checkbox"> Exercise 5 · Only one symmetric pair</label></h3>
+<p>Without using Result 7, show directly from the table in section 2 that 10,10 is the only (3×2) pair with \(i = j\). Then prove the general statement: in a (<i>p</i>×<i>q</i>) rhombus with <i>m</i> = <i>n</i>, \(m = 2(p + q)\). Which (<i>p</i>×<i>q</i>) rhombus gives 8 &amp; 8, and which gives 12 &amp; 12?</p>
+<details><summary>Answer</summary>
+<p>\(i = j\) means \(m = n\), and 10,10 is the only pair in the table with equal entries.</p>
+<p>With <i>m</i> = <i>n</i>: \((p + q)/m = 1/2\), so \(m = 2(p+q)\). 8 &amp; 8 needs <i>p</i> + <i>q</i> = 4: the (2×2) or (3×1) rhombus. 12 &amp; 12 needs <i>p</i> + <i>q</i> = 6: (3×3), (4×2) or (5×1). Note that (3×3) is the rhombus in which Lee says the <i>t, a, a</i> triangle becomes equilateral (p. 68).</p>
+</details></div>
+
+<div class="ex" data-id="4-6">
+<h3><label><input type="checkbox"> Exercise 6 · Decagons in the Sketchpad</label></h3>
+<p>Open the <a href="../sketchpad.html" target="_blank" rel="noopener">Hankin Sketchpad</a> and place four decagons edge to edge, at the corners of a 72°/108° rhombus as in Fig. 13A. (a) What is the shape of the gap in the middle, and what are its angles? (b) Which corners of the gap are first collateral intersections \(m_1.n_1\)? (Lesson 3, Result 2.) (c) Where in the gap are the two interstitial points \(m_2.n_2\)?</p>
+<details><summary>Answer</summary>
+<p>(a) A concave hexagon, the “bow-tie” of ten-fold patterns. Four of its corners are where two decagons meet: 144° + 144° leaves 72°. The other two are single decagon corners on the short diagonal, so the gap has 360° − 144° = 216° there. Check: \(4 \times 72^\circ + 2 \times 216^\circ = 720^\circ\), the angle sum of a hexagon.</p>
+<p>(b) The four 72° corners. Each is the end of a shared edge, which Lesson 3 showed is \(m_1.n_1\). So the peripheral stars are centred on the bow-tie’s sharp corners.</p>
+<p>(c) On the long diagonal, one in each half of the bow-tie: they are the centres of its two lobes. That is Lee’s interstitial pair.</p>
+</details></div>
+
+<div class="ex" data-id="4-7">
+<h3><label><input type="checkbox"> Exercise 7 · Mirrors</label></h3>
+<p>(a) Explain why \(m_2.n_2\) lies on a mirror line of the whole pattern, and why the interstitial cell centred there must be symmetric about that line. (b) Explain why the peripheral star centred at \(m_1.n_1\), by contrast, has no mirror line when <i>m</i> ≠ <i>n</i>.</p>
+<details><summary>Answer</summary>
+<p>(a) \(m_2.n_2\) is on \(n_2\), which in a (3×2) rhombus is the diagonal NC. A rhombus is symmetric about its diagonals, and the stars at its corners are symmetric about every radius, so reflection in a diagonal maps the pattern to itself. A cell centred on the mirror line maps to a cell centred at the same point: itself. So it is symmetric about the line.</p>
+<p>(b) \(m_1\) is a mirror line of the <i>m</i>-rosette, but not of the whole pattern: reflecting in it moves N to a point where there is no star. The same goes for \(n_1\). The one candidate left is the perpendicular to MN through the median point, which passes through \(m_1.n_1\). Reflection in it swaps M and N, so it is a symmetry only if the two rosettes are identical, that is, <i>m</i> = <i>n</i>. In (3×2) that is 10,10 again (Result 7).</p>
+</details></div>
+
+<nav class="next"><a href="median.html">← Lesson 3 · The median point</a><span>Next: Lesson 5 · Types II and III (coming soon)</span></nav>
+
+<footer>© 2026 April Albertine. Lessons written from Tony Lee’s notebooks on Islamic star patterns (scans courtesy of <a href="https://tilingsearch.mit.edu/tony/" target="_blank" rel="noopener">Tiling Search, MIT</a>); text and diagrams are my own. · <a href="../">Workbench</a> · <a href="../sketchpad.html">Sketchpad</a></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="rosette.js?v=8"></script>
+<script src="lessons.js?v=8"></script>
+<script>
+(function(){
+  const {el, inter} = Rosette;
+  const $ = id => document.getElementById(id);
+  const P = q => q[0].toFixed(4)+','+(-q[1]).toFixed(4);
+  const dir = t => [Math.cos(t), Math.sin(t)];
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], mul=(a,s)=>[a[0]*s,a[1]*s];
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const deg = r => r*180/Math.PI;
+
+  function geo(m,n,p,q){
+    const M=[0,0], N=[1,0], am=Math.PI/m, an=Math.PI/n;
+    const C = inter(M, dir(p*am), N, dir(Math.PI-q*an));
+    const X1 = inter(M, dir(am), N, dir(Math.PI-an));
+    const X2 = inter(M, dir(2*am), N, dir(Math.PI-2*an));
+    const X21 = inter(M, dir(2*am), N, dir(Math.PI-an));
+    const X12 = inter(M, dir(am), N, dir(Math.PI-2*an));
+    const x = Math.tan(an)/(Math.tan(am)+Math.tan(an)), rho = x*Math.tan(am);
+    const Tm = mul(dir(2*am), x), Tn = add(N, mul(dir(Math.PI-2*an), 1-x));
+    return {M,N,C,X1,X2,X21,X12,x,rho,Tm,Tn,am,an};
+  }
+
+  function frame(svg, G, opt){
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const top = Math.max(G.C[1], opt.peri? G.X1[1]+G.rho : 0) ;
+    const ymax = top*1.1+0.06, ymin = opt.hank ? -Math.max(G.rho*1.4,0.12) : -0.12;
+    svg.setAttribute('viewBox', `-0.1 ${-ymax} 1.2 ${ymax-ymin}`);
+    const g = el('g',{class:'med'},svg);
+    const line=(a,b,cls)=>el('line',{x1:a[0],y1:-a[1],x2:b[0],y2:-b[1],class:cls},g);
+    const txt=(p,s,dx,dy,cls,size)=>{const t=el('text',{x:p[0]+dx,y:-p[1]+dy,class:cls||'ml','font-size':size||0.04,'text-anchor':'middle'},g); t.textContent=s; return t;};
+    const dot=(p,cls,r)=>el('circle',{cx:p[0],cy:-p[1],r:r||0.012,class:cls||'pt'},g);
+    const {m,n,p,q} = opt;
+    if(opt.hank && Number.isInteger(m) && Number.isInteger(n)){
+      const poly=(c,k,apo,rot,cls)=>{ const R=apo/Math.cos(Math.PI/k), pts=[]; for(let i=0;i<k;i++){ const t=rot+Math.PI/k+i*2*Math.PI/k; pts.push([c[0]+R*Math.cos(t), c[1]+R*Math.sin(t)]); } el('polygon',{points:pts.map(P).join(' '),class:cls},g); };
+      poly(G.M,m,G.x,0,'hk'); poly(G.N,n,1-G.x,Math.PI,'hkN');
+    }
+    el('polygon',{points:[G.M,G.N,G.C].map(P).join(' '),class:'rh'},g);
+    if(opt.tri && G.X2) el('polygon',{points:[G.M,G.N,G.X2].map(P).join(' '),class:'tri'},g);
+    if(opt.circ){
+      el('circle',{cx:0,cy:0,r:G.x,class:'circM'},g);
+      el('circle',{cx:1,cy:0,r:1-G.x,class:'circN'},g);
+    }
+    if(opt.rad){
+      const L=1.3;
+      for(let k=1;k<=p;k++){ const t=k*G.am; line(G.M, mul(dir(t), Math.min(L, k===p? Math.hypot(G.C[0],G.C[1]) : L)), k%2?'rM sec':'rM'); if(opt.names) txt(mul(dir(t),0.3),'m'+k,0,0,'ml mM',0.035); }
+      for(let k=1;k<=q;k++){ const t=Math.PI-k*G.an; line(G.N, add(G.N, mul(dir(t), k===q? dist(G.N,G.C) : L)), k%2?'rN sec':'rN'); if(opt.names) txt(add(G.N,mul(dir(t),0.3)),'n'+k,0,0,'ml mN',0.035); }
+    }
+    line([-0.04,0],[1.04,0],'mn');
+    if(opt.peri){
+      el('circle',{cx:G.X1[0],cy:-G.X1[1],r:G.rho,class:'peri'},g);
+      line(G.X1,[G.x,0],'tan'); line(G.X1,G.Tm,'tan'); line(G.X1,G.Tn,'tan');
+    }
+    if(opt.circ || opt.peri){ dot([G.x,0],'med',0.014); dot(G.Tm,'tipM',0.013); dot(G.Tn,'tipN',0.013); }
+    dot(G.M,'ctr',0.015); dot(G.N,'ctr',0.015); dot(G.C,'ctr',0.012);
+    txt(G.M,'M',-0.045,0.05,'ml big',0.05); txt(G.N,'N',0.045,0.05,'ml big',0.05); txt(G.C,'C',0,-0.025,'ml big',0.045);
+    if(opt.pts){
+      const lab=(X,s,dx,dy)=>{ if(X && X[1]>0 && X[1]<=G.C[1]+1e-9){ dot(X,'pt'); txt(X,s,dx,dy,'ml',0.034);} };
+      lab(G.X1,'m₁.n₁',0,-0.022); lab(G.X2,'m₂.n₂',0.07,0.012); lab(G.X21,'m₂.n₁',0.0,-0.022); lab(G.X12,'m₁.n₂',0.07,0.012);
+    } else if(opt.peri){ dot(G.X1,'pt'); txt(G.X1,'m₁.n₁',0,-0.02,'ml',0.034); }
+    if(opt.med){ txt([G.x,0],'median point',0,0.06,'ml medl',0.034); }
+    return g;
+  }
+
+  // full rhombus figure (10,10)
+  (function(){
+    const m=10,n=10,G=geo(m,n,3,2), svg=$('figRhomb');
+    const M2=mul(G.C,2), N2=add(mul(G.C,2),[-1,0]);
+    const xs=[G.M[0],G.N[0],M2[0],N2[0]], ys=[G.M[1],G.N[1],M2[1],N2[1]];
+    const pad=0.45, x0=Math.min(...xs)-pad, x1=Math.max(...xs)+pad, y0=Math.min(...ys)-pad, y1=Math.max(...ys)+pad;
+    svg.setAttribute('viewBox',`${x0} ${-y1} ${x1-x0} ${y1-y0}`);
+    const g=el('g',{class:'med'},svg);
+    el('polygon',{points:[G.M,G.N,G.C].map(P).join(' '),class:'tri'},g);
+    el('polygon',{points:[G.M,G.N,M2,N2].map(P).join(' '),class:'rh'},g);
+    el('line',{x1:G.M[0],y1:-G.M[1],x2:M2[0],y2:-M2[1],class:'diag'},g);
+    el('line',{x1:G.N[0],y1:-G.N[1],x2:N2[0],y2:-N2[1],class:'diag'},g);
+    const ros=(c,k,R,cls,tc)=>{ el('circle',{cx:c[0],cy:-c[1],r:R,class:cls},g); for(let i=0;i<k;i++){ const t=i*2*Math.PI/k; el('circle',{cx:c[0]+R*Math.cos(t),cy:-(c[1]+R*Math.sin(t)),r:0.014,class:tc},g);} };
+    ros(G.M,m,G.x,'circM','tipM'); ros(M2,m,G.x,'circM','tipM'); ros(G.N,n,1-G.x,'circN','tipN'); ros(N2,n,1-G.x,'circN','tipN');
+    const t=(p,s,dx,dy)=>{const e=el('text',{x:p[0]+dx,y:-p[1]+dy,class:'ml big','font-size':0.07,'text-anchor':'middle'},g); e.textContent=s;};
+    t(G.M,'M',-0.06,0.03); t(G.N,'N',0.07,0.03); t(G.C,'C',0.0,0.08);
+    el('circle',{cx:G.C[0],cy:-G.C[1],r:0.016,class:'ctr'},g);
+  })();
+
+  frame($('figCells'), geo(10,10,3,2), {m:10,n:10,p:3,q:2,rad:true,tri:true,pts:true,names:true});
+  frame($('figPeri'), geo(12,8,3,2), {m:12,n:8,p:3,q:2,rad:true,tri:true,peri:true,circ:true,med:true});
+
+  // (3x2) table
+  (function(){
+    const pairs=[[7,28],[8,16],[9,12],[10,10],[12,8],[14,7],[18,6],[30,5]];
+    const f=v=>{ const r=Math.round(v*100)/100; return (Number.isInteger(r)? r : r.toFixed(2))+'°'; };
+    const rows=[['a',(m,n)=>360/m+360/n],['d',(m,n)=>180-360/m-360/n],['i',(m,n)=>90-180/n],['j',(m,n)=>90-180/m]];
+    $('tbl3x2').innerHTML = rows.map(([s,fn])=>`<tr><th><i>${s}</i></th>${pairs.map(([m,n])=>`<td>${f(fn(m,n))}</td>`).join('')}</tr>`).join('');
+  })();
+
+  // explorer
+  function upd(){
+    const [p,q]=$('iPQ').value.split(',').map(Number);
+    const sl=$('iM'); sl.min = 2*p+1; if(+sl.value < 2*p+1) sl.value = 2*p+1;
+    const m=+sl.value, n = q/(0.5 - p/m);
+    $('oM').textContent=m;
+    const whole = Math.abs(n-Math.round(n))<1e-9;
+    const nn = whole? Math.round(n) : n;
+    $('oN').innerHTML = `<i>n</i> = ${whole? nn : n.toFixed(3)} &nbsp;<span class="badge ${whole?'ok':''}">${whole?'whole-number pair':'fractional n'}</span>`;
+    const G=geo(m,nn,p,q);
+    frame($('txSvg'),G,{m,n:nn,p,q,rad:$('lRad').checked,tri:$('lTri').checked,peri:$('lPeri').checked,circ:$('lCirc').checked,hank:$('lHank').checked,pts:true,names:true,med:true});
+    const am=180/m, an=180/nn, f=v=>v.toFixed(2)+'°', f4=v=>v.toFixed(4);
+    const dTm = dist(G.X1,G.Tm), dTn = dist(G.X1,G.Tn);
+    const vm = G.Tm, cosM = Math.abs((vm[0]*(G.X1[0]-vm[0]) + vm[1]*(G.X1[1]-vm[1])))/(Math.hypot(...vm)*dTm);
+    $('txOut').innerHTML=`<table><tbody>
+      <tr><th>a = 2/m + 2/n</th><td>${f(2*am+2*an)}</td></tr>
+      <tr><th>d = 1 − a</th><td>${f(180-2*am-2*an)}</td></tr>
+      <tr><th>i, j</th><td>${f(90-an)}, ${f(90-am)}${Math.abs(am*3+an*2-90)<1e-9 && p===3 && q===2 ? ' &nbsp;(j = a)' : ''}</td></tr>
+      <tr><th>Peripheral radius ρ</th><td>${f4(G.rho)}</td></tr>
+      <tr><th>Distance m₁.n₁ to tips</th><td>${f4(dTm)}, ${f4(dTn)} &nbsp;(Result 2: both equal ρ)</td></tr>
+      <tr><th>Angle at m-tip</th><td>${f(Math.acos(Math.min(1,cosM))*180/Math.PI)} &nbsp;(Result 3: 90°)</td></tr>
+      <tr><th>Arcs on peripheral circle</th><td>${f(180-2*am)} to m-tip, ${f(180-2*an)} to n-tip, ${f(2*am+2*an)} between</td></tr>
+      ${G.X2[1] > G.C[1]+1e-9 ? '<tr><th></th><td class="warn">m₂.n₂ lies outside the quarter triangle in this rhombus</td></tr>' : ''}
+      </tbody></table>`;
+  }
+  ['iPQ','iM','lRad','lTri','lPeri','lCirc','lHank'].forEach(id=>$(id).addEventListener('input',upd));
+  upd();
+})();
+</script>
+</body>
+</html>

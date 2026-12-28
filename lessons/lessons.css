@@ -194,3 +194,19 @@ table.pairs td:nth-child(3) { white-space: nowrap; }
 .med .ml.mN { fill: #b0662a; }
 .med .ml.medl { fill: var(--focus); font-weight: 600; }
 @media (prefers-color-scheme: dark) { .med .rM, .med .tg1 { stroke: #7fb3e6; } .med .ml.mM { fill: #7fb3e6; } .med .rN, .med .tg2 { stroke: #e6a36b; } .med .ml.mN { fill: #e6a36b; } }
+/* Lesson 4: type I framework */
+.med .circM { fill: none; stroke: #2a6fb0; stroke-width: .005; stroke-dasharray: .02 .012; }
+.med .circN { fill: none; stroke: #b0662a; stroke-width: .005; stroke-dasharray: .02 .012; }
+.med .peri { fill: var(--kite); fill-opacity: .35; stroke: var(--accent); stroke-width: .008; }
+.med .tipM { fill: #2a6fb0; }
+.med .tipN { fill: #b0662a; }
+.med .ipt { fill: #8e5bd0; }
+.med .rh { fill: none; stroke: var(--ink); stroke-width: .006; stroke-linejoin: round; }
+.med .diag { stroke: var(--muted); stroke-width: .004; stroke-dasharray: .012 .01; }
+.med .hkN { fill: var(--star); fill-opacity: .55; stroke: var(--ink); stroke-width: .005; }
+.med .tan { stroke: var(--accent); stroke-width: .004; }
+.med .ang { fill: var(--focus); font-weight: 600; }
+.med .wedge { fill: var(--focus); opacity: .18; }
+.badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--rule); color: var(--muted); }
+.badge.ok { border-color: var(--accent); color: var(--accent); }
+#txOut th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
