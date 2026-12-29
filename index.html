@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v145</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v146</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -616,22 +616,21 @@ function segSeg(A, B) {
   return [{ p: addv(A.a, mulv(d1, t)), ta: t, tb: u }];
 }
 function segCircle(A, C) {
-  const d = sub(A.b, A.a), f = sub(A.a, C.c);
-  const a = dot(d, d), b = 2 * dot(f, d), c = dot(f, f) - C.r * C.r;
-  let disc = b * b - 4 * a * c;
-  if (disc < -1e-10 * a) return [];
-  disc = Math.max(0, disc);
-  const sq = Math.sqrt(disc), ts = sq < 1e-9 * Math.sqrt(a) ? [-b / (2 * a)] : [(-b - sq) / (2 * a), (-b + sq) / (2 * a)];
+  // work from the foot of the perpendicular, so a line that just touches the circle gives one clean point, not none or a near-double
+  const d = sub(A.b, A.a), a = dot(d, d); if (a < 1e-24) return [];
+  const t0 = dot(sub(C.c, A.a), d) / a, P0 = addv(A.a, mulv(d, t0)), r2 = C.r * C.r, h2 = r2 - dot(sub(P0, C.c), sub(P0, C.c));
+  if (h2 < -1e-8 * r2) return [];
+  const dt = h2 < 1e-8 * r2 ? 0 : Math.sqrt(h2 / a), ts = dt === 0 ? [t0] : [t0 - dt, t0 + dt];
   const out = [];
   for (const t of ts) if (t >= -1e-9 && t <= 1 + 1e-9) { const p = addv(A.a, mulv(d, t)); out.push({ p, ta: t, tb: Math.atan2(p[1] - C.c[1], p[0] - C.c[0]) }); }
   return out;
 }
 function circCirc(A, B) {
   const d = dist(A.c, B.c);
-  if (d < 1e-12 || d > A.r + B.r + 1e-9 || d < Math.abs(A.r - B.r) - 1e-9) return [];
+  if (d < 1e-12 || d > (A.r + B.r) * (1 + 1e-9) + 1e-12 || d < Math.abs(A.r - B.r) * (1 - 1e-9) - 1e-12) return [];
   const a = (A.r * A.r - B.r * B.r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A.r * A.r - a * a));
   const u = mulv(sub(B.c, A.c), 1 / d), p0 = addv(A.c, mulv(u, a)), pr = [-u[1], u[0]];
-  const ps = h < 1e-9 ? [p0] : [addv(p0, mulv(pr, h)), sub(p0, mulv(pr, h))];
+  const ps = h < 1e-4 * Math.min(A.r, B.r) ? [p0] : [addv(p0, mulv(pr, h)), sub(p0, mulv(pr, h))]; // circles that just touch give one point
   return ps.map(p => ({ p, ta: Math.atan2(p[1] - A.c[1], p[0] - A.c[0]), tb: Math.atan2(p[1] - B.c[1], p[0] - B.c[0]) }));
 }
 function intersect(A, B) {
