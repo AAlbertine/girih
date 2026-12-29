@@ -120,6 +120,19 @@
   <figcaption>12 &amp; 8. The peripheral circle (green) is the incircle of the second collateral triangle. It passes through three rosette tips (dots) and meets both circumcircles (dashed) at right angles.</figcaption>
 </figure>
 <div class="tip"><b>Why this matters for drawing.</b> The peripheral star has to fit between three rosette tips that it touches. Result 2 says those three tips lie on one circle, centered on a point you can construct with a straightedge. So you draw the peripheral star inside a known circle, just as you draw a rosette inside its circumcircle. Nothing about its size is left to judgment.</div>
+<p>The peripheral circle also fixes how wide the rosettes’ rays are. Lee’s words (p. 30) are that it “determines the radius of the outer mid-circle of both rosettes”. Here the outer mid-circle is the circle through the outer corners of the rosette’s kites, the points where neighboring rays’ sides cross. Lee calls these points outer midpoints because they lie on the secondary radii, midway between the rays. In Lesson 1 they are the points labeled c.</p>
+<div class="prop">
+<p><b>Lee’s width rule.</b> In a Type I pattern the outer mid-circle of each rosette touches the peripheral circle. With MN = 1 and the median point at distance <i>x</i> from M, the half-width of the <i>m</i>-rosette’s rays is</p>
+\[ w_M = x\,\frac{\sin(\pi/m)\,\big(1 - \sin(\pi/m)\big)}{\cos(\pi/m)}, \]
+<p>and the same with \(1 - x\) and <i>n</i> for the <i>n</i>-rosette.</p>
+<details class="proof"><summary>Where the formula comes from</summary>
+<p>Both circles have their nearest points on the secondary radius \(m_1\). The peripheral circle’s center \(m_1.n_1\) lies on \(m_1\). The outer midpoint between the rays \(m_0\) and \(m_2\) lies on \(m_1\) too, at distance \(w/\sin(\pi/m)\) from M (Lesson 1, Result 2). So the circles touch exactly when that midpoint is the point of the peripheral circle nearest to M.</p>
+<p>The right triangle M, median point, \(m_1.n_1\) has its right angle at the median point and angle \(\pi/m\) at M. So \(m_1.n_1\) is \(x/\cos(\pi/m)\) from M, and the radius is \(\rho = x\tan(\pi/m)\). The nearest point of the circle to M is then at distance</p>
+\[ \frac{x}{\cos(\pi/m)} - x\tan\frac{\pi}{m} = x\,\frac{1 - \sin(\pi/m)}{\cos(\pi/m)}. \]
+<p>Setting \(w/\sin(\pi/m)\) equal to this gives the formula. ∎</p>
+</details>
+</div>
+<p>For 10 &amp; 10 the rule gives \(w = 0.2245R\), where <i>R</i> is the rosette’s radius. I checked it against Lee’s own drawing of the 10,10 pattern on p. 29. With this width, every line of the pattern (each a side of a ray or a chord joining two neighboring tips) falls on one of Lee’s pencil lines, to within the thickness of his pen. The pattern drawings in this lesson are built that way.</p>
 
 <h2 id="angles">5. Angles as fractions of π</h2>
 <p>Lee writes every angle as a fraction of 180°, and insists (p. 8) that a fraction like 2/10 must <em>not</em> be reduced to 1/5. The denominator tells you which star the angle belongs to: 2/10 is “two divisions of a 10-star”, while 1/5 would suggest a 5-star. Below I write the π explicitly, so Lee’s “2/<i>m</i>” is \(2\pi/m\).</p>
