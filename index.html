@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v138</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v139</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -339,6 +339,7 @@ optgroup { font-weight: 600; }
         <h2>Symmetry for what you draw next</h2>
         <div class="row" id="symRow"></div>
         <label class="check"><input type="checkbox" id="mirror"> Mirror reflections</label>
+        <div class="row prow" id="symCenterRow" hidden><span class="opt-text">Turning about</span><b class="pname" id="symCenterName"></b><button class="btn small" id="symCenterO">Back to O</button></div>
         <p class="opt-text" id="symNote"></p>
       </div>
       <div class="sec" id="tileSec">
@@ -438,10 +439,12 @@ function transforms(doc, K, sym) {
     for (let i = -K; i <= K; i++) for (let j = -K; j <= K; j++) if (i || j)
       tr.push(addv(mulv(doc.tile.v1, i), mulv(doc.tile.v2, j)));
   }
-  const out = [];
-  for (const t of tr) for (const m of M) out.push({ m, t });
+  // a step can turn about its own center c instead of O: p -> m(p - c) + c
+  const c = sym.c || [0, 0], out = [];
+  for (const t of tr) for (const m of M) out.push({ m, t: [t[0] + c[0] - m[0] * c[0] - m[1] * c[1], t[1] + c[1] - m[2] * c[0] - m[3] * c[1]] });
   return out;
 }
+const symKey = sy => sy.n + ',' + sy.mirror + (sy.c ? ',' + sy.c[0] + ',' + sy.c[1] : '');
 
 // Point index with tolerance merge
 class PointIndex {
@@ -1093,13 +1096,15 @@ function fillTs(el, K) {
 function polyLabel(poly) { const n = poly.length; return n > 40 ? 'curved' : n + '-sided'; }
 
 // ---------- recompute everything from the steps ----------
-function tfFor(d, K) { const cache = {}; return el => { const sy = el.sym || d.sym, key = sy.n + ',' + sy.mirror; return cache[key] || (cache[key] = transforms(d, K, sy)); }; }
+function tfFor(d, K) { const cache = {}; return el => { const sy = el.sym || d.sym, key = symKey(sy); return cache[key] || (cache[key] = transforms(d, K, sy)); }; }
 function rebuild(d) {
   for (let pass = 0; pass < 2; pass++) {
     const tf = tfFor(d, d.tile.on ? 1 : 0), faceCache = {};
     for (const el of d.els) delete el.broken;
+    if (d.sym.cref) { const p = resolveRef(d, tf, d.sym.cref); if (p) d.sym.c = p; else { delete d.sym.cref; delete d.sym.c; } }
     d.els.forEach((el, idx) => {
       const fail = () => { el.broken = true; };
+      if (el.sym && el.sym.cref) { const p = resolveRef(d, tf, el.sym.cref); if (!p) return fail(); el.sym.c = p; }
       if (el.refs) {
         const ps = el.refs.map(r => resolveRef(d, tf, r));
         if (ps.some(p => !p)) return fail();
@@ -1275,7 +1280,7 @@ function stepTexts(opts) {
       }
       copies = keys.size;
     }
-    const rep = copies > 1 ? ` Repeat this around ${named ? 'O' : 'the center'} in all ${sl} slices (${sy.n}-fold${sy.mirror ? ' with mirrors' : ''})${copies < sl ? `, which gives ${copies} copies` : ''}.` : '';
+    const rep = copies > 1 ? ` Repeat this around ${sy.cref ? (named ? N(sy.cref, marks) : 'its own center point') : named ? 'O' : 'the center'} in all ${sl} slices (${sy.n}-fold${sy.mirror ? ' with mirrors' : ''})${copies < sl ? `, which gives ${copies} copies` : ''}.` : '';
     out.push({ id: el.id, text: (marks.length && !ct ? marks.join(' ') + ' ' : '') + text + rep, detail, warn, broken: !!el.broken, hidden: !!el.hidden });
   }
   if (opts && opts.withTiling && tileReady(doc) && (doc.tile.refs || doc.tile.text)) {
@@ -1324,7 +1329,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 let lastNew = [];
 const SEC_RANK = { start: 0, scaffold: 1, pattern: 2, fill: 3 };
 function refIds(r) { return !r ? [] : r.k === 'x' ? [r.a.id, r.b.id] : [r.id]; }
-function depIds(el) { const o = []; (el.refs || []).forEach(r => o.push(...refIds(r))); if (el.on) o.push(el.on.id); if (el.setId != null) o.push(el.setId); return o; }
+function depIds(el) { const o = []; (el.refs || []).forEach(r => o.push(...refIds(r))); if (el.on) o.push(el.on.id); if (el.setId != null) o.push(el.setId); if (el.sym && el.sym.cref) o.push(...refIds(el.sym.cref)); return o; }
 // keep the steps in their sections: start, scaffolding, pattern, fills (only when nothing would come before what it uses)
 function sortSections(d) {
   const order = d.els.map((e, i) => [SEC_RANK[sectionOfEl(e)], i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
@@ -1357,7 +1362,7 @@ function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(doc)); do
 function getGeo() {
   if (geo) return geo;
   const W = worldBox(doc), cache = {};
-  const tfK = K => el => { const sy = symOf(el), key = sy.n + ',' + sy.mirror + ',' + K; return cache[key] || (cache[key] = transforms(doc, K, sy)); };
+  const tfK = K => el => { const sy = symOf(el), key = symKey(sy) + ',' + K; return cache[key] || (cache[key] = transforms(doc, K, sy)); };
   const tf = tfK(doc.tile.on ? 1 : 0);
   geo = { W, tf, tfK, cache };
   geo.curves = buildCurves(doc, tf, W);
@@ -1368,7 +1373,7 @@ function symOf(el) { return el.sym || doc.sym; }
 // while the repeat directions are being picked, the old repeats are hidden so only the preview shows
 function showK() { return tool !== 'tile' && doc.tile.on && tileReady(doc) ? doc.tile.k : 0; }
 function dispTf(el) { const g = getGeo(); return g.tfK(showK())(el); }
-function giveSym(d) { for (const e of d.els) if (!e.sym && e.type !== 'point') e.sym = { n: d.sym.n, mirror: d.sym.mirror }; return d; }
+function giveSym(d) { for (const e of d.els) if (!e.sym && e.type !== 'point') { e.sym = { n: d.sym.n, mirror: d.sym.mirror }; if (d.sym.cref && d.sym.c) { e.sym.cref = JSON.parse(JSON.stringify(d.sym.cref)); e.sym.c = d.sym.c.slice(); } } return d; }
 const ncol = () => doc.style.colors.length;
 const colorOf = slot => { const st = doc.style, n = st.colors.length, i = ((slot % n) + n) % n; return st.colors[st.perm[i] != null ? st.perm[i] : i]; };
 function lum(hex) { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; }
@@ -1399,8 +1404,8 @@ function drawScene(c, V, o) {
   }
   // slice guide, laid over the fills so it shows on a colored design: a pale wash plus a blue tint
   if (o.slice && sy.n > 1) {
-    const R = g.W * 2, O = toS(V, [0, 0]), th = uAngle(doc);
-    const wedge = (a1, k) => { c.beginPath(); c.moveTo(O[0], O[1]); for (let i = 0; i <= 24; i++) { const a = th + a1 * i / 24, s = toS(V, [R * Math.cos(a), R * Math.sin(a)]); c.lineTo(s[0], s[1]); } c.closePath();
+    const R = g.W * 4, C0 = sy.c || [0, 0], O = toS(V, C0), th = uAngle(doc);
+    const wedge = (a1, k) => { c.beginPath(); c.moveTo(O[0], O[1]); for (let i = 0; i <= 24; i++) { const a = th + a1 * i / 24, s = toS(V, [C0[0] + R * Math.cos(a), C0[1] + R * Math.sin(a)]); c.lineTo(s[0], s[1]); } c.closePath();
       c.fillStyle = `rgba(255,255,255,${(dark ? .07 : .16) * k})`; c.fill(); if (!dark) { c.fillStyle = `rgba(28,93,140,${.08 * k})`; c.fill(); } };
     // with mirrors, the whole turning slice is washed lightly and the half you draw in gets a second coat
     if (sy.mirror) wedge(TAU / sy.n, .6);
@@ -1451,13 +1456,15 @@ function drawScene(c, V, o) {
     c.lineCap = 'round'; c.lineJoin = 'round';
   }
   if (!o.ui) return;
+  // a step that turns about its own center: ring that center
+  if (sy.c && sy.n * (sy.mirror ? 2 : 1) > 1) { const s = toS(V, sy.c); c.save(); c.setLineDash([]); c.lineWidth = 2; c.strokeStyle = dark ? '#e0ac4a' : '#c8682c'; c.beginPath(); c.arc(s[0], s[1], 9, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(s[0] - 13, s[1]); c.lineTo(s[0] + 13, s[1]); c.moveTo(s[0], s[1] - 13); c.lineTo(s[0], s[1] + 13); c.stroke(); c.restore(); }
   // mirror lines of the step in hand: dash-dot axes through the center, the two edging the drawing slice stronger
   if (o.mirrors && sy.mirror) {
-    const R = g.W * 2, th = uAngle(doc), col = dark ? '201,163,238' : '122,62,178';
+    const R = g.W * 4, C0 = sy.c || [0, 0], th = uAngle(doc), col = dark ? '201,163,238' : '122,62,178';
     c.save(); c.setLineDash([12, 4, 2, 4]); c.lineCap = 'butt';
     for (let k = 0; k < sy.n; k++) {
       const a = th + Math.PI * k / sy.n, strong = k < 2 || sy.n === 1;
-      const p = toS(V, [R * Math.cos(a), R * Math.sin(a)]), q = toS(V, [-R * Math.cos(a), -R * Math.sin(a)]), O = toS(V, [0, 0]);
+      const p = toS(V, [C0[0] + R * Math.cos(a), C0[1] + R * Math.sin(a)]), q = toS(V, [C0[0] - R * Math.cos(a), C0[1] - R * Math.sin(a)]), O = toS(V, C0);
       c.lineWidth = 1; c.strokeStyle = `rgba(${col},.45)`; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(p[0], p[1]); c.stroke();
       if (strong) { c.save(); c.setLineDash([]); c.lineWidth = 3.6; c.strokeStyle = dark ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(O[0], O[1]); c.lineTo(p[0], p[1]); c.stroke(); c.restore(); c.lineWidth = 1.8; c.strokeStyle = `rgba(${col},.95)`; c.beginPath(); c.moveTo(O[0], O[1]); c.lineTo(p[0], p[1]); c.stroke(); }
     }
@@ -1797,7 +1804,7 @@ function setTool(id, quiet) {
   renderOpts(); updateHint(); renderSym(); renderNav(); draw();
 }
 const HINTS = {
-  select: () => editPick != null ? `Tap the new point for <b>${slotNames(byId(selId))[editPick]}</b>. Only points made before this step can be used, or tap anywhere on an earlier line or circle for a new point.` : (selId != null ? 'Change the step in the panel, or tap something else to edit it.' : 'Tap a line, circle, point set or colored region to edit its step. Drag U to resize or turn the whole design.'),
+  select: () => editPick === 'center' ? 'Tap the point this step should turn about. Only points made before this step can be used.' : editPick != null ? `Tap the new point for <b>${slotNames(byId(selId))[editPick]}</b>. Only points made before this step can be used, or tap anywhere on an earlier line or circle for a new point.` : (selId != null ? 'Change the step in the panel, or tap something else to edit it.' : 'Tap a line, circle, point set or colored region to edit its step. Drag U to resize or turn the whole design.'),
   segment: () => (pending.length ? 'Tap the other end of the segment.' : 'Tap two points to draw the segment between them.') + ' Tapping anywhere on a line or circle makes a new point there.',
   line: () => (pending.length ? 'Tap a second point for the line.' : 'Tap two points to draw a line through them.') + ' Tapping anywhere on a line or circle makes a new point there.',
   point: () => 'Tap anywhere on a line or circle to put a point there. Near a crossing, it snaps onto the crossing. Drag a point you’ve placed to slide it along.',
@@ -2061,6 +2068,8 @@ function renderSym() {
   $('symRow').innerHTML = SYMS.map(n => `<button class="chip" data-n="${n}" aria-pressed="${doc.sym.n === n}" ${noSym ? 'disabled' : ''}>${n === 1 ? 'None' : n}</button>`).join('');
   $('symRow').querySelectorAll('button').forEach(b => b.onclick = () => commit(d => { d.sym.n = +b.dataset.n; }));
   $('mirror').checked = doc.sym.mirror;
+  $('symCenterRow').hidden = !doc.sym.cref; if (doc.sym.cref) $('symCenterName').textContent = pointName(doc.sym.cref);
+  $('symCenterO').onclick = () => commit(d => { delete d.sym.cref; delete d.sym.c; });
   const slices = doc.sym.n * (doc.sym.mirror ? 2 : 1);
   $('symNote').textContent = (slices === 1 ? 'The next things you draw are drawn once, with no copies.' : `The next things you draw are repeated in all ${slices} slices (${(360 / slices).toFixed(1).replace('.0', '')}° each, shaded).`) + ' Changing this doesn’t change anything already drawn: each step keeps the symmetry it was drawn with.';
   $('mirror').disabled = noSym;
@@ -2311,6 +2320,19 @@ function selectStep(id) {
   selId = id; editPick = null; renderOpts(); updateHint(); renderSteps(); draw();
 }
 function doSelectTap(sx, sy, ptype) {
+  if (editPick === 'center' && selId != null) {
+    const el = byId(selId), idx = doc.els.indexOf(el);
+    pickPoint(sx, sy, ptype, cand => {
+      editPick = null;
+      const atO = dist(cand.p, [0, 0]) < 1e-9;
+      commit(d => { const e = d.els.find(x => x.id === selId), sy = { n: symOf(e).n, mirror: symOf(e).mirror };
+        if (!atO) { labelFor(d, cand); sy.cref = cpRef(cand.ref); sy.c = cand.p.slice(); }
+        e.sym = sy; if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(sy)); rebuild(d); });
+      toast(atO ? 'This step turns about O again.' : `This step now turns about ${pointName(cand.ref)}.`);
+      reportBroken(); renderOpts(); updateHint();
+    }, c => c.ref && depIndex(c.ref) < idx);
+    return;
+  }
   if (editPick != null && selId != null) {
     const el = byId(selId), idx = doc.els.indexOf(el), slot = editPick;
     pickPoint(sx, sy, ptype, cand => {
@@ -2381,7 +2403,8 @@ function selectOpts(noFoot) {
   if (el.type !== 'divide' && el.type !== 'star') {
     const sy = symOf(el);
     h += `<div class="opt-text">Symmetry of this step</div><div class="row">${SYMS.map(n => `<button class="chip" data-esym="${n}" aria-pressed="${sy.n === n}">${n === 1 ? 'None' : n}</button>`).join('')}</div>
-      <label class="check"><input type="checkbox" id="eMirror" ${sy.mirror ? 'checked' : ''}> Mirror reflections</label>`;
+      <label class="check"><input type="checkbox" id="eMirror" ${sy.mirror ? 'checked' : ''}> Mirror reflections</label>
+      <div class="row prow"><span class="opt-text">Turns about</span><b class="pname">${sy.cref ? esc(pointName(sy.cref)) : 'O'}</b><button class="btn small" id="eCenter" aria-pressed="${editPick === 'center'}">${editPick === 'center' ? 'Tap a point…' : 'Change'}</button>${sy.cref ? '<button class="btn small" id="eCenterO">Back to O</button>' : ''}</div>`;
   }
   const what = { line: 'line', sseg: 'segment', seg: 'pattern line', circle: 'circle', divide: 'divided circle and its points', star: 'star', fill: 'colored region', onpt: 'point' }[tkey] || 'object';
   if (el.type !== 'fill' && el.name) {
@@ -2442,8 +2465,10 @@ function bindSelectOpts(o) {
   };
   { const b = $('eToLine'); if (b) b.onclick = () => toKind('line'); }
   { const b = $('eToSeg'); if (b) b.onclick = () => toKind('seg'); }
-  o.querySelectorAll('[data-esym]').forEach(b => b.onclick = () => editSel((e, d) => { e.sym = { n: +b.dataset.esym, mirror: symOf(e).mirror }; if (e.id === draftId) d.sym = Object.assign({}, e.sym); }));
-  const em = $('eMirror'); if (em) em.onchange = () => editSel((e, d) => { e.sym = { n: symOf(e).n, mirror: em.checked }; if (e.id === draftId) d.sym = Object.assign({}, e.sym); });
+  o.querySelectorAll('[data-esym]').forEach(b => b.onclick = () => editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { n: +b.dataset.esym }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); }));
+  { const b = $('eCenter'); if (b) b.onclick = () => { editPick = editPick === 'center' ? null : 'center'; renderOpts(); updateHint(); }; }
+  { const b = $('eCenterO'); if (b) b.onclick = () => { editPick = null; editSel((e, d) => { e.sym = { n: symOf(e).n, mirror: symOf(e).mirror }; if (e.id === draftId) d.sym = Object.assign({}, e.sym); }); }; }
+  const em = $('eMirror'); if (em) em.onchange = () => editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { mirror: em.checked }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); });
   const en = $('eName'), enb = $('eNameSave');
   if (en && enb) { const go = () => renameSel(en.value); enb.onclick = go; en.onkeydown = ev => { if (ev.key === 'Enter') go(); }; }
   o.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => { const v = b.dataset.lab; commit(d => { const e = d.els.find(x => x.id === selId); if (e) { if (v === 'auto') delete e.label; else e.label = v; } }); renderOpts(); });
