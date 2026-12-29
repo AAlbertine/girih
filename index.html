@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v142</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v143</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -1696,9 +1696,18 @@ function pickPoint(sx, sy, pointerType, then, filter, opts) {
   if (!c.length && !filter && NEW_POINT_TOOLS.includes(tool)) {
     const hit = curveAt(sx, sy, R);
     if (hit) {
+      // a circle brought out to a line or another circle: if the tap is close to where it would just touch, make it tangent
+      let tangent = false;
+      if (tool === 'circle' && ui.circleMode === 'through' && pending.length === 1) {
+        const C = pending[0].p, cu = hit.cu, V = vw(), spots = [];
+        if (cu.kind === 'circle') { const v = sub(C, cu.c), L = Math.hypot(v[0], v[1]); if (L > 1e-9) { spots.push(addv(cu.c, mulv(v, cu.r / L)), addv(cu.c, mulv(v, -cu.r / L))); } }
+        else { const d = sub(cu.b, cu.a), L = dot(d, d), t = L ? dot(sub(C, cu.a), d) / L : -1; if (t >= 0 && t <= 1) spots.push(addv(cu.a, mulv(d, t))); }
+        let bd = R * 1.6;
+        for (const q of spots) { const sq = toS(V, q), dd = Math.hypot(sq[0] - sx, sq[1] - sy); if (dd <= bd && dist(q, C) > 1e-6) { bd = dd; hit.p = q; tangent = true; } }
+      }
       commit(d => actOnPoint(d, hit.cu, hit.p), true);
       const el = byId(lastNew[0]);
-      toast(`New point ${el.name} on ${curveLabel(el.on)}.`);
+      toast(tangent ? `Tangent: the circle just touches ${curveLabel(el.on)} at new point ${el.name}.` : `New point ${el.name} on ${curveLabel(el.on)}.`);
       then({ p: el.p.slice(), name: el.name, ref: { k: 'pt', id: el.id, part: 0, img: 0 } });
       return;
     }
