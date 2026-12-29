@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v139</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v140</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -1459,11 +1459,21 @@ function drawScene(c, V, o) {
   // a step that turns about its own center: ring that center
   if (sy.c && sy.n * (sy.mirror ? 2 : 1) > 1) { const s = toS(V, sy.c); c.save(); c.setLineDash([]); c.lineWidth = 2; c.strokeStyle = dark ? '#e0ac4a' : '#c8682c'; c.beginPath(); c.arc(s[0], s[1], 9, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(s[0] - 13, s[1]); c.lineTo(s[0] + 13, s[1]); c.moveTo(s[0], s[1] - 13); c.lineTo(s[0], s[1] + 13); c.stroke(); c.restore(); }
   // mirror lines of the step in hand: dash-dot axes through the center, the two edging the drawing slice stronger
+  // every other step's mirror lines stay on too, thinner (each center and fold count once)
+  if (o.mirrors) {
+    const seen = new Set([sy.mirror ? symKey(sy) : '']), R = g.W * 4, th = uAngle(doc), col = dark ? '201,163,238' : '122,62,178';
+    c.save(); c.setLineDash([12, 4, 2, 4]); c.lineCap = 'butt'; c.lineWidth = 1; c.strokeStyle = `rgba(${col},.4)`;
+    for (const el of doc.els) { const s2 = el.sym; if (!s2 || !s2.mirror || el.broken || el.hidden || seen.has(symKey(s2))) continue; seen.add(symKey(s2));
+      const C1 = s2.c || [0, 0];
+      for (let k = 0; k < s2.n; k++) { const a = th + Math.PI * k / s2.n, p = toS(V, [C1[0] + R * Math.cos(a), C1[1] + R * Math.sin(a)]), q = toS(V, [C1[0] - R * Math.cos(a), C1[1] - R * Math.sin(a)]); c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(p[0], p[1]); c.stroke(); } }
+    c.restore();
+  }
+  const inHand = !!actEl || ['line', 'segment', 'circle', 'point', 'pattern', 'fill'].includes(tool);
   if (o.mirrors && sy.mirror) {
     const R = g.W * 4, C0 = sy.c || [0, 0], th = uAngle(doc), col = dark ? '201,163,238' : '122,62,178';
     c.save(); c.setLineDash([12, 4, 2, 4]); c.lineCap = 'butt';
     for (let k = 0; k < sy.n; k++) {
-      const a = th + Math.PI * k / sy.n, strong = k < 2 || sy.n === 1;
+      const a = th + Math.PI * k / sy.n, strong = inHand && (k < 2 || sy.n === 1);
       const p = toS(V, [C0[0] + R * Math.cos(a), C0[1] + R * Math.sin(a)]), q = toS(V, [C0[0] - R * Math.cos(a), C0[1] - R * Math.sin(a)]), O = toS(V, C0);
       c.lineWidth = 1; c.strokeStyle = `rgba(${col},.45)`; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(p[0], p[1]); c.stroke();
       if (strong) { c.save(); c.setLineDash([]); c.lineWidth = 3.6; c.strokeStyle = dark ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(O[0], O[1]); c.lineTo(p[0], p[1]); c.stroke(); c.restore(); c.lineWidth = 1.8; c.strokeStyle = `rgba(${col},.95)`; c.beginPath(); c.moveTo(O[0], O[1]); c.lineTo(p[0], p[1]); c.stroke(); }
@@ -1647,7 +1657,7 @@ function drawNow() {
   const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawScene(ctx, vw(), { ui: true, scaffold: ui.scaffold, pattern: ui.showPattern !== false, fills: ui.showFills !== false, dots: ui.dots, labels: true, slice: ui.slice && (['line', 'segment', 'circle', 'point', 'pattern', 'fill'].includes(tool) || selId != null), mirrors: ui.mirrors !== false && (['line', 'segment', 'circle', 'point', 'pattern', 'fill'].includes(tool) || selId != null) });
+  drawScene(ctx, vw(), { ui: true, scaffold: ui.scaffold, pattern: ui.showPattern !== false, fills: ui.showFills !== false, dots: ui.dots, labels: true, slice: ui.slice && (['line', 'segment', 'circle', 'point', 'pattern', 'fill'].includes(tool) || selId != null), mirrors: ui.mirrors !== false });
 }
 
 // ---------- snapping ----------
