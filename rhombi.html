@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="April Albertine">
+<meta name="theme-color" content="#0f4a48">
+<meta name="description" content="A sandbox for arranging rhombuses: choose the angles, drag pieces in, and their edges snap together. Overlaps show in red, and the angle left at each shared corner is labeled.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Rhombus Sandbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+:root { --bg:#eef2f0; --panel:#fff; --ink:#14221f; --muted:#556863; --rule:#cfdad6; --accent:#0f5e5a; --accent-ink:#fff; --chip:#f1f5f3;
+  --paper:#fbfcfb; --piece:#f1d9a4; --piece2:#e8c97f; --sel:#0f5e5a; --m:#c8682c; --n:#6a5acd; --bad:#d12d2d; --ok:#2f8f5a;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0a1f1e; --panel:#102b2a; --ink:#e6efec; --muted:#9bb5af; --rule:#214340; --accent:#e0ac4a; --accent-ink:#0a2b2a; --chip:#163634;
+  --paper:#0c2423; --piece:#5e4c1c; --piece2:#7a6426; --sel:#e0ac4a; --m:#f0a46c; --n:#a99cf0; --bad:#ff6b6b; --ok:#7fd3a0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 var(--body); padding:14px max(14px,env(safe-area-inset-left)) 18px max(14px,env(safe-area-inset-right)); }
+.wrap { max-width:1280px; margin:0 auto; display:grid; gap:10px; }
+header { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+header h1 { font:600 24px/1.15 var(--body); margin:0; }
+header a { color:var(--muted); font-size:14px; }
+.bar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:10px 12px; }
+.grp { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.grp > span { font-size:13px; color:var(--muted); }
+button, select, input[type=number] { font:500 14px var(--body); color:var(--ink); background:var(--chip); border:1px solid var(--rule); border-radius:8px; min-height:40px; padding:6px 12px; cursor:pointer; }
+input[type=number] { width:78px; font-size:16px; cursor:text; }
+button.primary { background:var(--accent); color:var(--accent-ink); border-color:transparent; }
+button:disabled { opacity:.45; cursor:default; }
+button[aria-pressed=true] { outline:2px solid var(--accent); }
+.chip { min-height:34px; padding:4px 10px; font-size:13px; }
+label.chk { display:flex; align-items:center; gap:6px; font-size:14px; }
+#board { width:100%; height:calc(100dvh - 190px); min-height:380px; background:var(--paper); border:1px solid var(--rule); border-radius:12px; touch-action:none; display:block; user-select:none; -webkit-user-select:none; }
+.piece { fill:var(--piece); stroke:var(--ink); stroke-width:1.5; vector-effect:non-scaling-stroke; cursor:grab; }
+.piece.alt { fill:var(--piece2); }
+.piece.sel { stroke:var(--sel); stroke-width:3; }
+.ovl { fill:var(--bad); fill-opacity:.55; stroke:var(--bad); stroke-width:1.5; vector-effect:non-scaling-stroke; pointer-events:none; }
+.ghost { fill:none; stroke:var(--sel); stroke-width:2; stroke-dasharray:6 4; vector-effect:non-scaling-stroke; pointer-events:none; }
+.cm { fill:var(--m); pointer-events:none; } .cn { fill:var(--n); pointer-events:none; }
+.gap { font-family:var(--body); font-weight:600; paint-order:stroke; stroke:var(--paper); pointer-events:none; text-anchor:middle; dominant-baseline:middle; }
+.gap.full { fill:var(--ok); } .gap.open { fill:var(--muted); } .gap.over { fill:var(--bad); }
+.status { font-size:13px; color:var(--muted); min-height:1.4em; }
+.key { display:inline-flex; align-items:center; gap:4px; font-size:13px; color:var(--muted); }
+.dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Rhombus Sandbox</h1><a href="lessons/">Lee’s star patterns</a><a href="sketchpad.html">Sketchpad</a><a href="./">Workbench</a></header>
+
+<div class="bar">
+  <div class="grp"><span>Sharp angle</span>
+    <input id="ang" type="number" min="5" max="90" step="0.5" value="72" aria-label="Sharp angle in degrees">
+    <span>°</span>
+    <span id="blunt"></span>
+  </div>
+  <div class="grp" id="presets"></div>
+  <div class="grp">
+    <button id="add" class="primary" type="button" title="Drag onto the board, or tap to add">+ Rhombus</button>
+    <button id="rotL" type="button" aria-label="Rotate left">⟲</button>
+    <button id="rotR" type="button" aria-label="Rotate right">⟳</button>
+    <button id="dup" type="button">Duplicate</button>
+    <button id="del" type="button">Delete</button>
+  </div>
+  <div class="grp">
+    <button id="undo" type="button">Undo</button>
+    <button id="fit" type="button">Fit view</button>
+    <button id="clear" type="button">Clear</button>
+  </div>
+  <div class="grp">
+    <label class="chk"><input id="showCorners" type="checkbox" checked> Corner colors</label>
+    <label class="chk"><input id="showGaps" type="checkbox" checked> Angle at corners</label>
+    <label class="chk"><input id="snapOn" type="checkbox" checked> Snap</label>
+  </div>
+</div>
+
+<svg id="board" role="application" aria-label="Rhombus board. Drag pieces to move them; edges snap together."></svg>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="grp" style="gap:14px">
+  <span class="key"><i class="dot" style="background:var(--m)"></i>blunt corner</span>
+  <span class="key"><i class="dot" style="background:var(--n)"></i>sharp corner</span>
+  <span class="key"><b style="color:var(--ok)">360°</b>&nbsp;corner closed</span>
+  <span class="key"><b style="color:var(--muted)">72°</b>&nbsp;angle still open</span>
+  <span class="key"><b style="color:var(--bad)">+12°</b>&nbsp;corners overlap</span>
+</div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg', D2R = Math.PI/180;
+const svg = $('board');
+const world = document.createElementNS(NS,'g'); svg.appendChild(world);
+const L = { pieces:mk('g'), ovl:mk('g'), marks:mk('g'), ghost:mk('g'), gaps:mk('g') };
+function mk(t,a={},p=world){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e; }
+
+// ---------- state ----------
+let pieces = [], sel = null, nextId = 1, undo = [];
+let view = { x:0, y:0, s:100 };              // world->screen: X = (x - view.x)*s + W/2
+const PRESETS = [[72,'72° · 10 & 10'],[60,'60°'],[90,'90°'],[45,'45°'],[36,'36°'],[30,'30°']];
+
+function load(){ try { const d=JSON.parse(localStorage.getItem('rhombus-sandbox')||'null'); if(d){ pieces=d.pieces||[]; $('ang').value=d.ang||72; nextId=1+Math.max(0,...pieces.map(p=>p.id)); } } catch(e){} }
+function save(){ try { localStorage.setItem('rhombus-sandbox', JSON.stringify({pieces, ang:+$('ang').value})); } catch(e){} }
+function snapshot(){ undo.push(JSON.stringify(pieces)); if(undo.length>100) undo.shift(); }
+
+// ---------- geometry ----------
+function local(a){ // unit rhombus, sharp corners at 0 and 2, centered at its center
+  const c=Math.cos(a*D2R), s=Math.sin(a*D2R);
+  const v=[[0,0],[1,0],[1+c,s],[c,s]], cx=(1+c)/2, cy=s/2;
+  return v.map(([x,y])=>[x-cx,y-cy]);
+}
+function verts(p){ const c=Math.cos(p.r), s=Math.sin(p.r); return local(p.a).map(([x,y])=>[p.x+x*c-y*s, p.y+x*s+y*c]); }
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]], cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+function area(P){ let A=0; for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length]; A+=a[0]*b[1]-a[1]*b[0]; } return A/2; }
+function ccw(P){ return area(P)<0 ? P.slice().reverse() : P; }
+function clip(subject, clipper){ // Sutherland–Hodgman, both convex, ccw
+  let out=subject;
+  for(let i=0;i<clipper.length && out.length;i++){
+    const A=clipper[i], B=clipper[(i+1)%clipper.length], inp=out; out=[];
+    const inside=p=>cross(sub(B,A),sub(p,A))>1e-9;
+    for(let j=0;j<inp.length;j++){
+      const P=inp[j], Q=inp[(j+1)%inp.length], pi=inside(P), qi=inside(Q);
+      if(pi) out.push(P);
+      if(pi!==qi){ const d=sub(Q,P), e=sub(B,A), t=cross(sub(A,P),e)/cross(d,e); out.push([P[0]+d[0]*t, P[1]+d[1]*t]); }
+    }
+  }
+  return out;
+}
+function overlaps(list){ const res=[]; for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){ const I=clip(ccw(verts(list[i])),ccw(verts(list[j]))); if(I.length>2 && Math.abs(area(I))>1e-4) res.push(I); } return res; }
+function overlapWith(p, others){ let A=0; const P=ccw(verts(p)); for(const o of others){ const I=clip(P,ccw(verts(o))); if(I.length>2) A+=Math.abs(area(I)); } return A; }
+
+// snap: align an edge of p with an edge of another piece, outside it
+function snapCandidates(p, others){
+  const V=verts(p), out=[];
+  for(const o of others){
+    const W=verts(o);
+    for(let i=0;i<4;i++){ const P1=V[i], P2=V[(i+1)%4];
+      for(let j=0;j<4;j++){ const Q1=W[j], Q2=W[(j+1)%4];
+        // map P1->Q2, P2->Q1 (edges run opposite ways when the pieces lie on opposite sides)
+        const dr = Math.atan2(Q1[1]-Q2[1],Q1[0]-Q2[0]) - Math.atan2(P2[1]-P1[1],P2[0]-P1[0]);
+        const c=Math.cos(dr), s=Math.sin(dr);
+        const rx=p.x-P1[0], ry=p.y-P1[1];
+        const nx=Q2[0]+rx*c-ry*s, ny=Q2[1]+rx*s+ry*c;
+        let d=((dr+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+        const move=Math.hypot(nx-p.x,ny-p.y);
+        out.push({x:nx,y:ny,r:p.r+d,cost:move+0.35*Math.abs(d),move,turn:Math.abs(d)});
+      }
+    }
+  }
+  return out;
+}
+function bestSnap(p, others){
+  const R = 30/view.s; // reach in world units (22 px on screen)
+  const cands = snapCandidates(p, others).filter(c=>c.move<R+0.25 && c.turn<0.9 && c.cost<R*1.6+0.2);
+  if(!cands.length) return null;
+  for(const c of cands){ c.ov = overlapWith({...p,x:c.x,y:c.y,r:c.r}, others); }
+  const free = cands.filter(c=>c.ov<1e-4).sort((a,b)=>a.cost-b.cost);
+  if(free.length && free[0].cost < R*1.6+0.2) return free[0];
+  cands.sort((a,b)=>a.cost-b.cost); return cands[0];
+}
+
+// ---------- view ----------
+function W(){ return svg.clientWidth; } function H(){ return svg.clientHeight; }
+function applyView(){ world.setAttribute('transform',`translate(${W()/2},${H()/2}) scale(${view.s}) translate(${-view.x},${-view.y})`); }
+function toWorld(cx,cy){ const r=svg.getBoundingClientRect(); return [(cx-r.left-W()/2)/view.s+view.x, (cy-r.top-H()/2)/view.s+view.y]; }
+function fitView(){ if(!pieces.length){ view={x:0,y:0,s:100}; applyView(); draw(); return; }
+  const all=pieces.flatMap(verts), xs=all.map(v=>v[0]), ys=all.map(v=>v[1]);
+  const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  view.x=(x0+x1)/2; view.y=(y0+y1)/2; view.s=Math.max(20,Math.min(160, 0.85*Math.min(W()/(x1-x0+0.01), H()/(y1-y0+0.01)))); applyView(); draw(); }
+
+// ---------- drawing ----------
+function pts(V){ return V.map(v=>v[0].toFixed(4)+','+v[1].toFixed(4)).join(' '); }
+function draw(ghost){
+  for(const k in L) L[k].textContent='';
+  for(const p of pieces){ const e=mk('polygon',{points:pts(verts(p)),class:'piece'+(p===sel?' sel':'')+(p.id%2?'':' alt'),'data-id':p.id},L.pieces); }
+  for(const I of overlaps(pieces)) mk('polygon',{points:pts(I),class:'ovl'},L.ovl);
+  if(ghost) mk('polygon',{points:pts(verts(ghost)),class:'ghost'},L.ghost);
+  const r = 0.07*Math.min(1, 70/view.s)*Math.max(1,70/view.s)**0.5;
+  if($('showCorners').checked) for(const p of pieces){ const V=verts(p); V.forEach((v,i)=>{ const c=[ (p.x-v[0]), (p.y-v[1]) ], n=Math.hypot(...c); mk('circle',{cx:v[0]+c[0]/n*0.13,cy:v[1]+c[1]/n*0.13,r:5/view.s,class:i%2?'cm':'cn'},L.marks); }); }
+  if($('showGaps').checked) drawGaps();
+  const n=pieces.length, ov=overlaps(pieces).length;
+  $('status').textContent = n ? `${n} piece${n>1?'s':''}` + (ov ? ` · ${ov} overlap${ov>1?'s':''} (red)` : '') + (sel?' · selected: drag to move, ⟲ ⟳ to turn':'') : 'Drag “+ Rhombus” onto the board, or tap it to add a piece.';
+  $('del').disabled=$('dup').disabled=$('rotL').disabled=$('rotR').disabled=!sel; $('undo').disabled=!undo.length;
+}
+function drawGaps(){
+  const cl=[];   // cluster corners
+  for(const p of pieces){ const V=verts(p); V.forEach((v,i)=>{ const ang = i%2 ? 180-p.a : p.a; let c=cl.find(c=>Math.hypot(c.x-v[0],c.y-v[1])<1e-3); if(!c){ c={x:v[0],y:v[1],sum:0,k:0}; cl.push(c); } c.sum+=ang; c.k++; }); }
+  for(const c of cl){ if(c.k<2) continue;
+    const left=Math.round((360-c.sum)*10)/10, t=mk('text',{x:c.x,y:c.y,'font-size':13/view.s,'stroke-width':4/view.s},L.gaps);
+    if(Math.abs(left)<0.05){ t.textContent='360°'; t.setAttribute('class','gap full'); }
+    else if(left>0){ t.textContent=fmt(left)+'°'; t.setAttribute('class','gap open'); }
+    else { t.textContent='+'+fmt(-left)+'°'; t.setAttribute('class','gap over'); }
+  }
+}
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+
+// ---------- interaction ----------
+let drag=null, pan=null, pinch=null; const pointers=new Map();
+svg.addEventListener('pointerdown', e=>{
+  svg.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===2){ drag=null; const [a,b]=[...pointers.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]), s:view.s}; return; }
+  const id=e.target.getAttribute && e.target.getAttribute('data-id');
+  if(id){ const p=pieces.find(q=>q.id==id); sel=p; pieces=pieces.filter(q=>q!==p).concat(p); const [wx,wy]=toWorld(e.clientX,e.clientY); snapshot(); drag={p,dx:p.x-wx,dy:p.y-wy,moved:false}; draw(); }
+  else { pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false}; }
+});
+svg.addEventListener('pointermove', e=>{
+  if(!pointers.has(e.pointerId)) return; pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch && pointers.size===2){ const [a,b]=[...pointers.values()]; view.s=Math.max(15,Math.min(300,pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d)); applyView(); draw(); return; }
+  if(drag){ const [wx,wy]=toWorld(e.clientX,e.clientY); const p=drag.p; drag.moved=true;
+    p.x=wx+drag.dx; p.y=wy+drag.dy; if(drag.r0!==undefined) p.r=drag.r0;
+    drag.r0 = drag.r0===undefined ? p.r : drag.r0; p.r=drag.r0;
+    const others=pieces.filter(q=>q!==p), sn=$('snapOn').checked ? bestSnap(p,others) : null;
+    if(sn){ drag.snap=sn; draw({...p,x:sn.x,y:sn.y,r:sn.r}); } else { drag.snap=null; draw(); }
+  } else if(pan){ pan.moved=true; view.x=pan.vx-(e.clientX-pan.x)/view.s; view.y=pan.vy-(e.clientY-pan.y)/view.s; applyView(); }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId); if(pointers.size<2) pinch=null;
+  if(drag){ const p=drag.p; if(drag.snap){ p.x=drag.snap.x; p.y=drag.snap.y; p.r=drag.snap.r; } if(!drag.moved) undo.pop(); drag=null; save(); draw(); }
+  else if(pan){ if(!pan.moved){ sel=null; draw(); } pan=null; }
+}
+svg.addEventListener('pointerup', endPointer); svg.addEventListener('pointercancel', endPointer);
+svg.addEventListener('wheel', e=>{ e.preventDefault(); const [wx,wy]=toWorld(e.clientX,e.clientY); const k=Math.exp(-e.deltaY*0.0015); view.s=Math.max(15,Math.min(300,view.s*k));
+  const [nx,ny]=toWorld(e.clientX,e.clientY); view.x+=wx-nx; view.y+=wy-ny; applyView(); draw(); }, {passive:false});
+
+// add button: tap to add at center, or drag onto the board
+const addBtn=$('add');
+addBtn.addEventListener('pointerdown', e=>{
+  e.preventDefault(); snapshot();
+  const p={id:nextId++, a:+$('ang').value||72, x:view.x, y:view.y, r:0};
+  // place clear of others when tapped
+  let k=0; while(pieces.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<0.9) && k<40){ p.x+=0.35; p.y+=0.25; k++; }
+  pieces.push(p); sel=p; draw();
+  const move=ev=>{ if(!drag){ drag={p,dx:0,dy:0,moved:false,fromAdd:true}; }
+    const [wx,wy]=toWorld(ev.clientX,ev.clientY); const r=svg.getBoundingClientRect();
+    if(ev.clientY<r.top) return; drag.moved=true; p.x=wx; p.y=wy;
+    const sn=$('snapOn').checked ? bestSnap(p,pieces.filter(q=>q!==p)) : null; drag.snap=sn; draw(sn?{...p,x:sn.x,y:sn.y,r:sn.r}:null); };
+  const up=()=>{ removeEventListener('pointermove',move); removeEventListener('pointerup',up);
+    if(drag && drag.snap){ p.x=drag.snap.x; p.y=drag.snap.y; p.r=drag.snap.r; } drag=null; save(); draw(); };
+  addEventListener('pointermove',move); addEventListener('pointerup',up);
+});
+
+function rotate(dir){ if(!sel) return; snapshot(); const step=(+$('ang').value||72)/2; sel.r+=dir*step*D2R; save(); draw(); }
+$('rotL').onclick=()=>rotate(-1); $('rotR').onclick=()=>rotate(1);
+$('del').onclick=()=>{ if(!sel) return; snapshot(); pieces=pieces.filter(q=>q!==sel); sel=null; save(); draw(); };
+$('dup').onclick=()=>{ if(!sel) return; snapshot(); const p={...sel,id:nextId++,x:sel.x+0.4,y:sel.y+0.3}; pieces.push(p); sel=p; save(); draw(); };
+$('undo').onclick=()=>{ if(!undo.length) return; pieces=JSON.parse(undo.pop()); sel=null; save(); draw(); };
+$('clear').onclick=()=>{ if(!pieces.length) return; snapshot(); pieces=[]; sel=null; save(); draw(); $('status').textContent='Cleared. Undo brings the pieces back.'; };
+$('fit').onclick=fitView;
+['showCorners','showGaps'].forEach(id=>$(id).addEventListener('input',()=>draw()));
+addEventListener('keydown', e=>{ if(e.target.tagName==='INPUT') return;
+  if((e.key==='Delete'||e.key==='Backspace') && sel){ e.preventDefault(); $('del').onclick(); }
+  else if(e.key==='['||e.key==='q') rotate(-1); else if(e.key===']'||e.key==='e') rotate(1);
+  else if((e.metaKey||e.ctrlKey) && e.key==='z'){ e.preventDefault(); $('undo').onclick(); } });
+
+// angle control
+function setAngle(v, applyAll){
+  v=Math.max(5,Math.min(90,+v||72)); $('ang').value=v; $('blunt').textContent=`blunt ${fmt(180-v)}°`;
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.a===v)));
+  if(applyAll && pieces.length && pieces.some(p=>p.a!==v)){ snapshot(); pieces.forEach(p=>p.a=v); }
+  save(); draw();
+}
+PRESETS.forEach(([a,t])=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.a=a; b.textContent=t; b.onclick=()=>setAngle(a,false); $('presets').appendChild(b); });
+$('ang').addEventListener('change', ()=>setAngle($('ang').value,false));
+
+new ResizeObserver(()=>{ applyView(); draw(); }).observe(svg);
+load(); setAngle($('ang').value,false); applyView(); if(pieces.length) fitView(); else draw();
+}
+</script>
+</body>
+</html>
