@@ -103,7 +103,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; box-si
 #cv { display: block; width: 100%; flex: 1 1 auto; min-height: 0; touch-action: none; cursor: crosshair; }
 /* the help line sits in its own strip under the drawing, so it never covers it */
 /* fixed layout: the help text keeps its width and the readout has its own slot, so nothing reflows when the readout appears */
-.status { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 6px 12px; align-items: center; padding: 7px 12px; border-top: 1px solid var(--rule); background: var(--panel); min-height: 38px; box-sizing: border-box; }
+.status { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 6px 12px; align-items: center; padding: 7px 12px; border-top: 1px solid var(--rule); background: var(--panel); min-height: 54px; box-sizing: border-box; }
 .hint { font-size: 13px; color: var(--muted); min-width: 0; line-height: 1.35; }
 .status .snapinfo[hidden] { display: block !important; visibility: hidden; }
 @media (max-width: 600px) { .status { grid-template-columns: minmax(0, 1fr); } .status .snapinfo { min-height: 18px; } }
@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v141</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v142</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -1686,6 +1686,8 @@ function candidatesAt(sx, sy, R) {
 function pickPoint(sx, sy, pointerType, then, filter, opts) {
   const R = pointerType === 'mouse' ? 13 : 24;
   let c = candidatesAt(sx, sy, R);
+  // a near miss on an existing point still means that point: look a bit wider before making a new point on a line or circle
+  if (!c.length) { const wide = candidatesAt(sx, sy, R * 1.7).filter(filter || (() => true)); if (wide.length) c = [wide[0]]; }
   if (filter) {
     const before = c.length; c = c.filter(filter);
     if (!c.length && opts && opts.newPoint) { const hit = curveAt(sx, sy, R, opts.curveOk); if (hit) { opts.newPoint(hit); return; } }
@@ -3348,7 +3350,11 @@ function loadDoc(d, id, fresh) {
   const v = lsGet('gw-view');
   renderPanel(); setTool('select', true);
   if (okView(v)) { view = v; draw(); } else requestAnimationFrame(fit);
-  new ResizeObserver(() => drawNow()).observe(cv);
+  // when the help strip grows or shrinks, the drawing stays put under your finger instead of sliding
+  let lastSz = null;
+  new ResizeObserver(() => { const r = cv.getBoundingClientRect();
+    if (lastSz && okView(view) && r.width && r.height && Math.abs(r.width - lastSz[0]) < 1 && Math.abs(r.height - lastSz[1]) < 120) view.cy -= (r.height - lastSz[1]) / (2 * view.scale);
+    if (r.width && r.height) lastSz = [r.width, r.height]; drawNow(); }).observe(cv);
   myPalettes = lsGet('gw-palettes') || [];
   storeReady = initStore();
   { const m = /^#sketch=([\w-]+)/.exec(location.hash);
