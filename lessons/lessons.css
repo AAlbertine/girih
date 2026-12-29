@@ -210,3 +210,10 @@ table.pairs td:nth-child(3) { white-space: nowrap; }
 .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--rule); color: var(--muted); }
 .badge.ok { border-color: var(--accent); color: var(--accent); }
 #txOut th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.pat .cPet { fill: var(--petal); stroke: var(--petal); stroke-width: .003; }
+.pat .cPeri { fill: #cdb8ec; stroke: #cdb8ec; stroke-width: .003; }
+.pat .cInt { fill: #f2bfae; stroke: #f2bfae; stroke-width: .003; }
+.pat .pl { stroke: var(--ink); stroke-width: .007; stroke-linecap: round; fill: none; }
+.pat .rhomb { fill: none; stroke: var(--focus); stroke-width: .012; }
+.pat .qtri { fill: none; stroke: var(--focus); stroke-width: .009; stroke-linejoin: round; }
+@media (prefers-color-scheme: dark) { .pat .cPeri { fill: #5b4a7a; stroke: #5b4a7a; } .pat .cInt { fill: #7a4a40; stroke: #7a4a40; } }
