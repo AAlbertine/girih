@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v143</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v144</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -1683,6 +1683,46 @@ function candidatesAt(sx, sy, R) {
   for (const pt of shownPts()) { if (pt.nosnap || (tiling ? !onPattern(pt) : pt.pat)) continue; const s = toS(V, pt.p), d = Math.hypot(s[0] - sx, s[1] - sy); if (d <= R) out.push(Object.assign({ d }, pt)); }
   return out.sort((a, b) => a.d - b.d);
 }
+// The touch point of a tangent circle, built with compass and straightedge so it follows later changes.
+// To a line through A and B: circles about A and about B, both through the center C, meet again at C's mirror image;
+// the line from C to that image is square to AB and crosses it at the touch point.
+// To a circle: the line through the two centers crosses the circle at the touch point.
+// The helper steps are drawn once (no symmetry) and hidden; they stay in the step list.
+function buildTangent(cu, C, q) {
+  const src = byId(cu.seed); if (!src || !C.ref) return null;
+  const one = () => ({ n: 1, mirror: false }), cref = part => ({ k: 'pt', id: cu.seed, part, img: cu.img });
+  const helper = (d, el) => { if (el && !el.sym) { el.sym = one(); el.hidden = true; } return el; };
+  const last = d => d.els[d.els.length - 1];
+  let cand = null, text = '';
+  if ((src.type === 'line' || src.type === 'seg') && cu.kind !== 'circle') {
+    const T = getGeo().tf(src)[cu.img]; if (!T) return null;
+    const A = apply(T, src.a), B = apply(T, src.b), ab = sub(B, A), L = dot(ab, ab);
+    if (L < 1e-12 || dist(A, C.p) < 1e-6 || dist(B, C.p) < 1e-6) return null;
+    const t = dot(sub(C.p, A), ab) / L, F = addv(A, mulv(ab, t)), C2 = sub(mulv(F, 2), C.p);
+    if (dist(C2, C.p) < 1e-6) return null;
+    commit(d => {
+      const cA = helper(d, actCircle(d, { p: A, ref: cref(0) }, C)), cB = helper(d, actCircle(d, { p: B, ref: cref(1) }, C));
+      if (!cA || !cB || cA === cB) return;
+      const img = { p: C2, ref: { k: 'x', a: { id: cA.id, part: 0, img: 0 }, b: { id: cB.id, part: 0, img: 0 }, near: C2.slice() } };
+      actLine(d, C, img); const perp = helper(d, last(d));
+      cand = { p: F, ref: { k: 'x', a: { id: perp.id, part: 0, img: 0 }, b: { id: cu.seed, part: cu.part, img: cu.img }, near: F.slice() } };
+      rebuild(d);
+    }, true);
+    text = `Tangent to ${cu.name || 'the line'}: the touch point is constructed (two helper circles and a perpendicular, hidden in the step list).`;
+  } else if (src.type === 'circle' && cu.kind === 'circle') {
+    if (dist(cu.c, C.p) < 1e-6) return null;
+    commit(d => {
+      actLine(d, C, { p: cu.c, ref: cref(0) }); const ln = helper(d, last(d));
+      cand = { p: q, ref: { k: 'x', a: { id: ln.id, part: 0, img: 0 }, b: { id: cu.seed, part: cu.part, img: cu.img }, near: q.slice() } };
+      rebuild(d);
+    }, true);
+    text = `Tangent to ${cu.name || 'the circle'}: the touch point is on the line through both centers (hidden in the step list).`;
+  }
+  if (!cand) return null;
+  const chk = resolveRef(doc, getGeo().tf, cpRef(cand.ref));
+  if (!chk || dist(chk, cand.p) > 1e-6) return null;
+  return { cand, text };
+}
 function pickPoint(sx, sy, pointerType, then, filter, opts) {
   const R = pointerType === 'mouse' ? 13 : 24;
   let c = candidatesAt(sx, sy, R);
@@ -1705,6 +1745,7 @@ function pickPoint(sx, sy, pointerType, then, filter, opts) {
         let bd = R * 1.6;
         for (const q of spots) { const sq = toS(V, q), dd = Math.hypot(sq[0] - sx, sq[1] - sy); if (dd <= bd && dist(q, C) > 1e-6) { bd = dd; hit.p = q; tangent = true; } }
       }
+      if (tangent) { const made = buildTangent(hit.cu, pending[0], hit.p); if (made) { toast(made.text); then(made.cand); return; } }
       commit(d => actOnPoint(d, hit.cu, hit.p), true);
       const el = byId(lastNew[0]);
       toast(tangent ? `Tangent: the circle just touches ${curveLabel(el.on)} at new point ${el.name}.` : `New point ${el.name} on ${curveLabel(el.on)}.`);
