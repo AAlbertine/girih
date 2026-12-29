@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v146</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v147</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -2117,8 +2117,10 @@ function renderPanel() {
 function renderSym() {
   const noSym = !['line', 'segment', 'circle', 'point', 'pattern', 'fill'].includes(tool);
   $('symRow').closest('.sec').hidden = noSym;
-  $('symRow').innerHTML = SYMS.map(n => `<button class="chip" data-n="${n}" aria-pressed="${doc.sym.n === n}" ${noSym ? 'disabled' : ''}>${n === 1 ? 'None' : n}</button>`).join('');
+  const foldTxt = n => n === 1 ? 'None' : n + '-fold';
+  $('symRow').innerHTML = `<label class="lbl" for="symN" style="flex-basis:100%">Turns <output id="symNOut">${foldTxt(doc.sym.n)}</output></label><input type="range" id="symN" min="1" max="30" step="1" value="${doc.sym.n}" style="flex-basis:100%" ${noSym ? 'disabled' : ''}>` + SYMS.map(n => `<button class="chip" data-n="${n}" aria-pressed="${doc.sym.n === n}" ${noSym ? 'disabled' : ''}>${n === 1 ? 'None' : n}</button>`).join('');
   $('symRow').querySelectorAll('button').forEach(b => b.onclick = () => commit(d => { d.sym.n = +b.dataset.n; }));
+  { const r = $('symN'); r.oninput = () => { $('symNOut').textContent = foldTxt(+r.value); }; r.onchange = () => commit(d => { d.sym.n = Math.max(1, Math.min(30, Math.round(+r.value))); }); }
   $('mirror').checked = doc.sym.mirror;
   $('symCenterRow').hidden = !doc.sym.cref; if (doc.sym.cref) $('symCenterName').textContent = pointName(doc.sym.cref);
   $('symCenterO').onclick = () => commit(d => { delete d.sym.cref; delete d.sym.c; });
@@ -2454,7 +2456,7 @@ function selectOpts(noFoot) {
   if (el.type === 'fill') h += `<div class="opt-text">Color</div><div class="row" style="flex-wrap:wrap">${[...Array(ncol()).keys()].map(i => `<button class="sw" style="background:${colorOf(i)};width:40px;height:32px" data-color="${i}" aria-pressed="${el.slot === i}" aria-label="Color ${i + 1}"><span>${i + 1}</span></button>`).join('')}</div>`;
   if (el.type !== 'divide' && el.type !== 'star') {
     const sy = symOf(el);
-    h += `<div class="opt-text">Symmetry of this step</div><div class="row">${SYMS.map(n => `<button class="chip" data-esym="${n}" aria-pressed="${sy.n === n}">${n === 1 ? 'None' : n}</button>`).join('')}</div>
+    h += `<div class="opt-text">Symmetry of this step</div><label class="lbl" for="eSymN">Turns <output id="eSymNOut">${sy.n === 1 ? 'None' : sy.n + '-fold'}</output></label><input type="range" id="eSymN" min="1" max="30" step="1" value="${sy.n}"><div class="row">${SYMS.map(n => `<button class="chip" data-esym="${n}" aria-pressed="${sy.n === n}">${n === 1 ? 'None' : n}</button>`).join('')}</div>
       <label class="check"><input type="checkbox" id="eMirror" ${sy.mirror ? 'checked' : ''}> Mirror reflections</label>
       <div class="row prow"><span class="opt-text">Turns about</span><b class="pname">${sy.cref ? esc(pointName(sy.cref)) : 'O'}</b><button class="btn small" id="eCenter" aria-pressed="${editPick === 'center'}">${editPick === 'center' ? 'Tap a point…' : 'Change'}</button>${sy.cref ? '<button class="btn small" id="eCenterO">Back to O</button>' : ''}</div>`;
   }
@@ -2518,6 +2520,7 @@ function bindSelectOpts(o) {
   { const b = $('eToLine'); if (b) b.onclick = () => toKind('line'); }
   { const b = $('eToSeg'); if (b) b.onclick = () => toKind('seg'); }
   o.querySelectorAll('[data-esym]').forEach(b => b.onclick = () => editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { n: +b.dataset.esym }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); }));
+  { const r = $('eSymN'); if (r) { r.oninput = () => { const v = +r.value; $('eSymNOut').textContent = v === 1 ? 'None' : v + '-fold'; }; r.onchange = () => { const v = Math.max(1, Math.min(30, Math.round(+r.value))); editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { n: v }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); }); }; } }
   { const b = $('eCenter'); if (b) b.onclick = () => { editPick = editPick === 'center' ? null : 'center'; renderOpts(); updateHint(); }; }
   { const b = $('eCenterO'); if (b) b.onclick = () => { editPick = null; editSel((e, d) => { e.sym = { n: symOf(e).n, mirror: symOf(e).mirror }; if (e.id === draftId) d.sym = Object.assign({}, e.sym); }); }; }
   const em = $('eMirror'); if (em) em.onchange = () => editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { mirror: em.checked }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); });
