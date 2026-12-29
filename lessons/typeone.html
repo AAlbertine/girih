@@ -44,7 +44,7 @@
   <li><b>Rosette type</b> describes a single star figure. A Type I rosette is the full rosette of Lesson 1: central star, petals and kites. A Type II rosette is a simpler, star-like figure, and Type III is made from Type II by enlarging its outer cells until they overlap (pp. 2–5).</li>
   <li><b>Pattern type</b> describes a whole repeating pattern in a given rhombus: which stars sit at the corners, and what fills the space between them. Lee writes a pattern as <span class="ui">(3×2) m,n / I</span>: rhombus (3×2), an <i>m</i>-star and an <i>n</i>-star, pattern type I.</li>
 </ul>
-<p>This lesson is about a pattern type, Pattern Type I. The two numberings meet here, because a Type I pattern has full Type I rosettes at its corners.</p>
+<p>This lesson is about a pattern type: pattern type I. The two numberings meet here, because pattern type I has full Type I rosettes at its corners.</p>
 <p>On p. 83 Lee lists the pattern types he has found in (3×2) rhombuses, Roman numerals I to XII, and he stresses twice that the labels are provisional: they follow the patterns that actually occur in Islamic ornament, not a finished logical scheme. Pattern types I to VI form his “Group A”, built on the same three intersections we are about to meet. Type I is the root of the group: in red ink beside types IX and X (p. 56) he later writes that they “should not be regarded as distinct types, but merely as elaborations of Type I”.</p>
 <div class="tip"><b>The classic example.</b> Lee’s Fig. 13A (p. 8) is one of the commonest of all Islamic patterns: 10-rayed rosettes in contact at their outer points, at the corners of a rhombus with angles 72° and 108°, repeated by translation in two directions. It is the (3×2) 10,10 / I pattern, and we will keep coming back to it.</div>
 <figure>
@@ -61,7 +61,11 @@
   <figcaption>A (3×2) rhombus for 10 &amp; 10. Dashed circles: the rosettes’ circumcircles, with dots at the tips of their rays. They touch in pairs at the median points on the four edges. Shaded: the quarter triangle MNC.</figcaption>
 </figure>
 <p>Inside the quarter triangle we use the radii of Lesson 3, numbered from the edge MN: \(m_0, m_1, m_2, \dots\) at angles \(0, \pi/m, 2\pi/m, \dots\) from M, and \(n_0, n_1, n_2, \dots\) from N. In a (3×2) rhombus the angle at M is \(3\pi/m\), so the last radius from M is \(m_3\), which runs along the diagonal MC. The angle at N is \(2\pi/n\), so the last radius from N is \(n_2\), along the diagonal NC.</p>
-<p>In a (3×2) rhombus there are eight pairs of whole numbers (<i>m</i>, <i>n</i>) that fit (Lesson 2):</p>
+
+<figure>
+  <svg id="figRadii" class="med-svg" role="img" aria-label="The quarter triangle M N C for 12 and 8, with radii m0 to m3 from M and n0 to n2 from N"></svg>
+  <figcaption>The quarter triangle for 12 &amp; 8. From M the radii are \(\pi/12 = 15^\circ\) apart, from N they are \(\pi/8 = 22.5^\circ\) apart. Solid: principal radii (along a ray of the star); dashed: secondary radii (halfway between two rays). The last radius from each corner is a half-diagonal: \(m_3\) runs along MC and \(n_2\) along NC.</figcaption>
+</figure><p>In a (3×2) rhombus there are eight pairs of whole numbers (<i>m</i>, <i>n</i>) that fit (Lesson 2):</p>
 <div class="readout"><table><thead><tr><th><i>m</i></th><td>7</td><td>8</td><td>9</td><td>10</td><td>12</td><td>14</td><td>18</td><td>30</td></tr></thead>
 <tbody><tr><th><i>n</i></th><td>28</td><td>16</td><td>12</td><td>10</td><td>8</td><td>7</td><td>6</td><td>5</td></tr></tbody></table></div>
 
@@ -359,6 +363,25 @@
     const t=(p,s,dx,dy)=>{const e=el('text',{x:p[0]+dx,y:-p[1]+dy,class:'ml big','font-size':0.07,'text-anchor':'middle'},g); e.textContent=s;};
     t(G.M,'M',-0.06,0.03); t(G.N,'N',0.07,0.03); t(G.C,'C',0.0,0.08);
     el('circle',{cx:G.C[0],cy:-G.C[1],r:0.016,class:'ctr'},g);
+  })();
+
+  // radii in the quarter triangle (12 & 8)
+  (function(){
+    const G=geo(12,8,3,2), svg=$('figRadii');
+    svg.setAttribute('viewBox','-0.12 -0.62 1.24 0.76');
+    const g=el('g',{class:'med'},svg);
+    const line=(a,b,cls)=>el('line',{x1:a[0],y1:-a[1],x2:b[0],y2:-b[1],class:cls},g);
+    const txt=(q,str,cls,size)=>{const t=el('text',{x:q[0],y:-q[1],class:cls||'ml','font-size':size||0.036,'text-anchor':'middle','dominant-baseline':'middle'},g); t.textContent=str;};
+    const arc=(c,r,t0,t1,cls)=>{const a=add(c,mul(dir(t0),r)), b=add(c,mul(dir(t1),r)); el('path',{d:`M${a[0]},${-a[1]} A${r},${r} 0 0 ${t1>t0?0:1} ${b[0]},${-b[1]}`,class:cls,fill:'none'},g);};
+    el('polygon',{points:[G.M,G.N,G.C].map(P).join(' '),class:'tri'},g);
+    const dM=Math.hypot(G.C[0],G.C[1]), dN=dist(G.N,G.C);
+    for(let k=0;k<=3;k++){ const t=k*G.am, L=k===3?dM:[0.3,0.4,0.58][k]; if(k) line(G.M,mul(dir(t),L),k%2?'rM sec':'rM'); txt(k? mul(dir(t),k===3?dM*0.55:L+0.05) : [0.3,-0.04],'m'+'₀₁₂₃'[k],'ml mM',0.04); }
+    for(let k=0;k<=2;k++){ const t=Math.PI-k*G.an, L=k===2?dN:[0.3,0.5][k]; if(k) line(G.N,add(G.N,mul(dir(t),L)),k%2?'rN sec':'rN'); txt(k? add(G.N,mul(dir(t),k===2?dN*0.62:L+0.05)) : [0.7,-0.04],'n'+'₀₁₂'[k],'ml mN',0.04); }
+    arc(G.M,0.16,0,G.am,'tan'); txt(add(G.M,mul(dir(G.am/2),0.21)),'15°','ml ang',0.03);
+    arc(G.N,0.13,Math.PI,Math.PI-G.an,'tan'); txt(add(G.N,mul(dir(Math.PI-G.an/2),0.18)),'22.5°','ml ang',0.03);
+    line([-0.04,0],[1.04,0],'mn');
+    [G.M,G.N,G.C].forEach(q=>el('circle',{cx:q[0],cy:-q[1],r:0.013,class:'ctr'},g));
+    txt(add(G.M,[-0.05,-0.035]),'M','ml big',0.05); txt(add(G.N,[0.05,-0.035]),'N','ml big',0.05); txt(add(G.C,[0,0.04]),'C','ml big',0.045);
   })();
 
   // classic layout (Fig. 13A): 10-rosettes on a 108/72 rhombic lattice
