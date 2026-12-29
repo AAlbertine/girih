@@ -509,7 +509,7 @@ function hankinCore(pts, deg) {
     if (used[i] || used[j]) continue; const k = Math.min(rays[i].edge, rays[j].edge) + ':' + Math.max(rays[i].edge, rays[j].edge); if (joined.has(k)) continue;
     joined.add(k); used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]);
   }
-  // a line that found no other partner may still join the same neighbour a second time, rather than shooting across the shape
+  // a line that found no other partner may still join the same neighbor a second time, rather than shooting across the shape
   for (const [, i, j, p] of cand) { if (used[i] || used[j]) continue; used[i] = used[j] = true; paths.push([rays[i].o, p, rays[j].o]); }
   rays.forEach((R, i) => {
     if (used[i]) return; let best = Infinity;
@@ -659,7 +659,7 @@ function allIntersections(curves, W, cb) {
 
 function curveName(c) { return (c.copy ? 'a copy of ' : '') + c.name; }
 
-// Snap points: named points, labels, centres, ends, and every crossing
+// Snap points: named points, labels, centers, ends, and every crossing
 function buildPoints(doc, tf, W, curves) {
   const idx = new PointIndex(1e-7 * Math.max(1, W));
   const rank = e => e.name ? 2 : 1;
@@ -824,7 +824,7 @@ function divideSteps(n, C, S) {
     if (n === 1) return [];
     steps.push(`Draw the diameter of ${C} through ${S}. Its ends divide ${C} into 2 equal parts.`);
     if (k >= 2) steps.push(`Construct the perpendicular bisector of that diameter (arcs of equal radius from both ends; join their crossings). It meets ${C} at two more points: 4 equal parts.`);
-    for (let i = 3; i <= k; i++) steps.push(`Bisect each arc: from two neighbouring points draw equal arcs, and join their crossing to the center. Extend the line to cut ${C}. Now ${2 ** i} equal parts.`);
+    for (let i = 3; i <= k; i++) steps.push(`Bisect each arc: from two neighboring points draw equal arcs, and join their crossing to the center. Extend the line to cut ${C}. Now ${2 ** i} equal parts.`);
     return steps;
   }
   if (base[m]) steps.push(...base[m]);
@@ -832,7 +832,7 @@ function divideSteps(n, C, S) {
   for (let i = 1; i <= k; i++) {
     if (m === 3 && i === 1) { steps.push(`Keep all 6 marks from the first step for 6 equal parts.`); continue; }
     if (m === 5 && i === 1) { steps.push(`Step the 10-part side around ${C} for 10 equal parts.`); continue; }
-    steps.push(`Bisect each arc: from two neighbouring points draw equal arcs, and join their crossing to the center. Extend the line to cut ${C}. Now ${m * 2 ** i} equal parts.`);
+    steps.push(`Bisect each arc: from two neighboring points draw equal arcs, and join their crossing to the center. Extend the line to cut ${C}. Now ${m * 2 ** i} equal parts.`);
   }
   if (m === 3) { const i = steps.indexOf(`Keep every other mark for 3 equal parts.`); if (k >= 1 && i >= 0) steps.splice(i, 1); }
   return steps;
@@ -951,7 +951,7 @@ function sketchDoc(s) {
     for (let i = 0; i < s.p.length; i += 4) { const name = 'S' + (++d.ctr.S); d.els.push({ id: nid(d), type: 'seg', a: [s.p[i], s.p[i + 1]], b: [s.p[i + 2], s.p[i + 3]], name, layer: 'pattern', sym: one(), step: { text: `Draw segment ${name} of the pattern (polygons in contact${ang != null ? ', contact angle ' + ang + '°' : ''}).` } }); }
     return d;
   }
-  const rays = []; for (let i = 0; i < s.r.length; i += 4) rays.push(scaf(s.r, i, n => `Draw ${n} from the middle of a side, at ${ang != null ? ang + '°' : 'the contact angle'} to that side, until it meets the line from a neighbouring side.`));
+  const rays = []; for (let i = 0; i < s.r.length; i += 4) rays.push(scaf(s.r, i, n => `Draw ${n} from the middle of a side, at ${ang != null ? ang + '°' : 'the contact angle'} to that side, until it meets the line from a neighboring side.`));
   const end = (ri, e) => { const el = rays[ri]; if (!el || (e !== 0 && e !== 1)) return null; return { p: (e ? el.b : el.a).slice(), ref: { k: 'pt', id: el.id, part: e, img: 0 } }; };
   for (let i = 0; i < s.p.length; i += 4) {
     const a = end(s.p[i], s.p[i + 1]), b = end(s.p[i + 2], s.p[i + 3]); if (!a || !b || dist(a.p, b.p) < 1e-9) continue;
@@ -1120,7 +1120,7 @@ function rebuild(d) {
       } else if (el.type === 'fill' && el.at) {
         const W = worldBox(d), pick = e => !e.broken && d.els.indexOf(e) < idx && (el.bound === 'all' || e.layer === 'pattern');
         const key = el.bound + ':' + d.els.filter(pick).length;
-        // regions are always found with the neighbouring tile copies in place, so areas that close up across tile edges keep their color
+        // regions are always found with the neighboring tile copies in place, so areas that close up across tile edges keep their color
         if (!faceCache[key]) { const cs = buildCurves(d, tileReady(d) ? tfFor(d, 1) : tf, W, pick); faceCache[key] = cs.length ? buildFaces(cs, W) : []; }
         const f = faceAt(faceCache[key], el.at);
         if (!f) return fail();
@@ -1262,7 +1262,7 @@ function stepTexts(opts) {
     else if (el.type === 'onpt') text = `Mark point ${el.name} anywhere you like on ${curveLabel(el.on)}.`;
     else if (el.type === 'hankin') {
       let k = 0; const many = el.sizes.length > 2, polys = many ? [] : el.sizes.map(n => { const ns = R.slice(k, k + n).map(f => f()); k += n; return ns.every(x => x.length <= 3) ? ns.join('') : ns.join(', '); });
-      text = `Polygons in contact ${el.name}, contact angle ${el.angle}°: in ${many ? 'each of the ' + el.sizes.length + ' polygons outlined by the scaffolding' : polys.length === 1 ? 'polygon ' + polys[0] : 'polygons ' + polys.join(' and ')}, draw two lines from the middle of each side, each at ${el.angle}° to the side, one aimed toward each end. Extend each line until it meets the line aimed at the same corner from the next side. A side two or more times as long as its neighbours gets a middle for each equal part.`;
+      text = `Polygons in contact ${el.name}, contact angle ${el.angle}°: in ${many ? 'each of the ' + el.sizes.length + ' polygons outlined by the scaffolding' : polys.length === 1 ? 'polygon ' + polys[0] : 'polygons ' + polys.join(' and ')}, draw two lines from the middle of each side, each at ${el.angle}° to the side, one aimed toward each end. Extend each line until it meets the line aimed at the same corner from the next side. A side two or more times as long as its neighbors gets a middle for each equal part.`;
     }
     const sy = symOf(el), sl = sy.n * (sy.mirror ? 2 : 1);
     // skip the repeat note when the symmetry gives no new copies (a circle centered on O, a line through O, …)
@@ -1294,7 +1294,7 @@ const STARTERS = [
     const O = candOf(d.els[0]), U = candOf(d.els[1]);
     actCircle(d, O, U);                      // the inscribed circle
     actLine(d, O, U);                        // with 4-fold symmetry: both axes
-    const helper = actCircle(d, U, O);       // unit circles on the four axis points; neighbours cross at the corners
+    const helper = actCircle(d, U, O);       // unit circles on the four axis points; neighbors cross at the corners
     helper.hidden = true; helper.snapHidden = false; // out of sight, and its points don't snap
     const A = starterPt(d, [1, 1]), B = starterPt(d, [1, -1]), C = starterPt(d, [-1, 1]);
     actScafSeg(d, A, B);                     // one side; the symmetry draws the other three
@@ -1994,7 +1994,7 @@ function renderOpts() {
   if (tool === 'tile') h = `<p class="opt-text">Tap two points for the first repeat direction, then two for the second, for example from one star center to the next. This replaces any old directions.</p>
       <div class="row"><button class="btn small" id="tileCancel">Cancel</button></div>`;
   if (tool === 'erase') h = `<p class="opt-text">Erasing removes the step that made the item, with all its symmetric copies.</p>`;
-  if (tool === 'hankin') h = `<p class="opt-text">Hankin’s <b>polygons in contact</b>: tap the corners of a polygon in your scaffolding, then the first corner again. From the middle of each side, two lines go in at the contact angle and meet their neighbours. Add more polygons to the same step while it’s open.</p>
+  if (tool === 'hankin') h = `<p class="opt-text">Hankin’s <b>polygons in contact</b>: tap the corners of a polygon in your scaffolding, then the first corner again. From the middle of each side, two lines go in at the contact angle and meet their neighbors. Add more polygons to the same step while it’s open.</p>
       <label class="lbl" for="hAng">Contact angle <output id="hAngOut">${ui.hankinAngle}°</output></label><input type="range" id="hAng" min="5" max="85" step="0.5" value="${ui.hankinAngle}">
       <div class="row">${[36, 45, 54, 60, 67.5, 72].map(a => `<button class="chip" data-hang="${a}" aria-pressed="${ui.hankinAngle === a}">${a}°</button>`).join('')}</div>` + (pending.length ? `<button class="btn small" id="hkCancel">Start this polygon again</button>` : '');
   o.innerHTML = h;

@@ -23,7 +23,7 @@
 <nav class="toc" aria-label="In this lesson">
   <b>In this lesson</b>
   <ol>
-    <li><a href="#centres">Star-centres and their radii</a></li>
+    <li><a href="#centers">Star-centers and their radii</a></li>
     <li><a href="#names">Naming the radii</a></li>
     <li><a href="#collateral">Collateral intersections</a></li>
     <li><a href="#incircle">Background: the incircle</a></li>
@@ -35,11 +35,11 @@
   </ol>
 </nav>
 
-<aside class="src"><b>In Lee’s notebooks:</b> pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=27" target="_blank" rel="noopener">23</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=28" target="_blank" rel="noopener">24</a> (star-centres), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=29" target="_blank" rel="noopener">25</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=30" target="_blank" rel="noopener">26</a> (naming the radii, collateral intersections), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=31" target="_blank" rel="noopener">27</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=32" target="_blank" rel="noopener">28</a> (the median point), and in Part 3, p. <a href="https://tilingsearch.mit.edu/tony/spart3.pdf#page=28" target="_blank" rel="noopener">228</a> (the general proof). Links open the scans at MIT.</aside>
+<aside class="src"><b>In Lee’s notebooks:</b> pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=27" target="_blank" rel="noopener">23</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=28" target="_blank" rel="noopener">24</a> (star-centers), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=29" target="_blank" rel="noopener">25</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=30" target="_blank" rel="noopener">26</a> (naming the radii, collateral intersections), <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=31" target="_blank" rel="noopener">27</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=32" target="_blank" rel="noopener">28</a> (the median point), and in Part 3, p. <a href="https://tilingsearch.mit.edu/tony/spart3.pdf#page=28" target="_blank" rel="noopener">228</a> (the general proof). Links open the scans at MIT.</aside>
 
-<h2 id="centres">1. Star-centres and their radii</h2>
-<p>Strip a star down to its skeleton and what is left is its centre and the lines through it: an <i>m</i>-pointed star has <i>m</i> <b>principal radii</b> running out through its points and <i>m</i> <b>secondary radii</b> (Lee also calls them <em>interradii</em>) halfway between. Together that is 2<i>m</i> half-lines, spaced \(\pi/m\) apart. Lee calls this skeleton a <b>star-centre</b> (pp. 23–24) and does all his constructions with it, before any star is drawn.</p>
-<div class="tip"><b>An ideal, not a description.</b> In red on p. 23 Lee adds that perfectly regular star-centres are an idealisation. Measured carefully, real patterns only approximate them, and many seem to have been laid out without exact methods. The geometry in this lesson is what the craftsmen were aiming at, not necessarily what they did.</div>
+<h2 id="centers">1. Star-centers and their radii</h2>
+<p>Strip a star down to its skeleton and what is left is its center and the lines through it: an <i>m</i>-pointed star has <i>m</i> <b>principal radii</b> running out through its points and <i>m</i> <b>secondary radii</b> (Lee also calls them <em>interradii</em>) halfway between. Together that is 2<i>m</i> half-lines, spaced \(\pi/m\) apart. Lee calls this skeleton a <b>star-center</b> (pp. 23–24) and does all his constructions with it, before any star is drawn.</p>
+<div class="tip"><b>An ideal, not a description.</b> In red on p. 23 Lee adds that perfectly regular star-centers are an idealization. Measured carefully, real patterns only approximate them, and many seem to have been laid out without exact methods. The geometry in this lesson is what the craftsmen were aiming at, not necessarily what they did.</div>
 
 <h2 id="names">2. Naming the radii</h2>
 <p>Put an <i>m</i>-star at M and an <i>n</i>-star at N, and look only at the side of the line MN where the pattern between them lies. Lee numbers the radii from the line MN outward (p. 25):</p>
@@ -49,7 +49,7 @@
 </ul>
 <p>Because principal and secondary radii alternate and \(m_0\) is a principal radius (the stars point at each other along MN), the even-numbered radii \(m_0, m_2, m_4, \dots\) are principal and the odd ones \(m_1, m_3, \dots\) are secondary.</p>
 <figure>
-  <svg id="figNames" class="med-svg" role="img" aria-label="Two star-centres M and N joined by a line, with the first few radii from each numbered 0, 1, 2, 3"></svg>
+  <svg id="figNames" class="med-svg" role="img" aria-label="Two star-centers M and N joined by a line, with the first few radii from each numbered 0, 1, 2, 3"></svg>
   <figcaption>An 8-star at M and a 16-star at N. Radii from M (blue) and from N (orange), numbered from the line MN. Solid: principal radii. Dashed: secondary.</figcaption>
 </figure>
 
@@ -61,21 +61,21 @@
 </ul>
 <p>Join M, N and \(m_2.n_2\) and you get what Lee calls the <b>second collateral triangle</b>. It has a remarkable property, which is the key to everything else in the lesson:</p>
 <div class="prop">
-<p><b>Result 1.</b> The first collateral intersection \(m_1.n_1\) is the <b>incentre</b> of the second collateral triangle (p. 25).</p>
+<p><b>Result 1.</b> The first collateral intersection \(m_1.n_1\) is the <b>incenter</b> of the second collateral triangle (p. 25).</p>
 <details class="proof"><summary>Proof</summary>
-<p>At M, the triangle’s two sides are \(m_0\) (along MN) and \(m_2\), at angle \(2\pi/m\) from it. The radius \(m_1\), at angle \(\pi/m\), sits exactly halfway between them: it is the bisector of the triangle’s angle at M. In the same way \(n_1\) bisects the triangle’s angle at N. The incentre of a triangle is where its angle bisectors meet (see the next section), and \(m_1\) and \(n_1\) meet at \(m_1.n_1\). ∎</p>
+<p>At M, the triangle’s two sides are \(m_0\) (along MN) and \(m_2\), at angle \(2\pi/m\) from it. The radius \(m_1\), at angle \(\pi/m\), sits exactly halfway between them: it is the bisector of the triangle’s angle at M. In the same way \(n_1\) bisects the triangle’s angle at N. The incenter of a triangle is where its angle bisectors meet (see the next section), and \(m_1\) and \(n_1\) meet at \(m_1.n_1\). ∎</p>
 </details>
 </div>
-<p>“Incentre” needs explaining before we can use this, so here is the background.</p>
+<p>“Incenter” needs explaining before we can use this, so here is the background.</p>
 
 <h2 id="incircle">4. Background: the incircle</h2>
-<p>Every triangle has exactly one circle that sits inside it touching all three sides: its <b>incircle</b>. Its centre is the <b>incentre</b>. Three facts about it are all we need, and each has a short reason.</p>
+<p>Every triangle has exactly one circle that sits inside it touching all three sides: its <b>incircle</b>. Its center is the <b>incenter</b>. Three facts about it are all we need, and each has a short reason.</p>
 <figure>
-  <svg id="figIn" class="med-svg narrow" role="img" aria-label="A triangle with its incircle, the three angle bisectors meeting at the incentre, and equal tangent lengths marked from each corner"></svg>
-  <figcaption>A triangle ABC, its angle bisectors (dashed) meeting at the incentre I, and its incircle. The two tangent lengths from each corner are equal, shown in matching colours.</figcaption>
+  <svg id="figIn" class="med-svg narrow" role="img" aria-label="A triangle with its incircle, the three angle bisectors meeting at the incenter, and equal tangent lengths marked from each corner"></svg>
+  <figcaption>A triangle ABC, its angle bisectors (dashed) meeting at the incenter I, and its incircle. The two tangent lengths from each corner are equal, shown in matching colors.</figcaption>
 </figure>
 <div class="prop">
-<p><b>Fact A: the incentre is where the angle bisectors meet.</b> A point on the bisector of an angle is the same distance from both arms of the angle; that is what “halfway between” means for lines. So the point where the bisectors at A and B cross is equally far from all three sides, and a circle centred there, with that distance as radius, touches all three. That is the incircle.</p>
+<p><b>Fact A: the incenter is where the angle bisectors meet.</b> A point on the bisector of an angle is the same distance from both arms of the angle; that is what “halfway between” means for lines. So the point where the bisectors at A and B cross is equally far from all three sides, and a circle centered there, with that distance as radius, touches all three. That is the incircle.</p>
 <p><b>Fact B: the incircle touches each side at the foot of a perpendicular.</b> A circle touches a line at the point where the radius meets it at a right angle. So to find where the incircle touches side AB, drop a perpendicular from I to AB.</p>
 <p><b>Fact C: the two tangent lengths from a corner are equal.</b> From corner A, the distances along the two sides to the points where the incircle touches are the same. (The two right triangles formed by A, I and the two touching points are mirror images in the bisector AI.) If the sides are <i>a</i> = BC, <i>b</i> = CA, <i>c</i> = AB and \(s = \tfrac12(a+b+c)\) is the <b>semi-perimeter</b>, these tangent lengths are</p>
 \[ \text{from A: } s - a, \qquad \text{from B: } s - b, \qquad \text{from C: } s - c. \]
@@ -88,14 +88,14 @@
 <p>Lee defines the <b>median point</b> of M and N as the point on MN where the incircle of the second collateral triangle touches it. It is where the two stars meet: the shared outer point <b>a</b> of both rosettes (Lesson 1). He gives two ways to construct it (p. 27):</p>
 <figure>
   <svg id="figMed" class="med-svg" role="img" aria-label="Constructing the median point between an 8-star and a 16-star: the second collateral triangle, its incircle, the perpendicular from m1.n1, and the two arcs of method b"></svg>
-  <figcaption>8-star at M, 16-star at N. The second collateral triangle (shaded), its incircle centred at \(m_1.n_1\), the perpendicular of method a, and the two arcs of method b. All three land on the same point.</figcaption>
+  <figcaption>8-star at M, 16-star at N. The second collateral triangle (shaded), its incircle centered at \(m_1.n_1\), the perpendicular of method a, and the two arcs of method b. All three land on the same point.</figcaption>
 </figure>
 <div class="prop">
 <p><b>Method a.</b> Drop a perpendicular from \(m_1.n_1\) to the line MN. Where it lands is the median point.</p>
-<p>This is Fact B: the perpendicular from the incentre lands where the incircle touches. Lee thought the original designers knew this method.</p>
+<p>This is Fact B: the perpendicular from the incenter lands where the incircle touches. Lee thought the original designers knew this method.</p>
 </div>
 <div class="prop">
-<p><b>Method b.</b> With compasses centred on M, draw an arc through \(m_2.n_2\) and mark where it crosses MN. Do the same centred on N. The median point is halfway between the two marks.</p>
+<p><b>Method b.</b> With compasses centered on M, draw an arc through \(m_2.n_2\) and mark where it crosses MN. Do the same centered on N. The median point is halfway between the two marks.</p>
 <details class="proof"><summary>Why method b gives the same point</summary>
 <p>Write <i>X</i> for \(m_2.n_2\), and measure positions along MN from M, with \(L = |MN|\). The arc from M has radius \(|MX|\), so its mark is at \(|MX|\). The arc from N has radius \(|NX|\), so its mark is \(|NX|\) back from N, at \(L - |NX|\). Halfway between them is</p>
 \[ \tfrac12\big(|MX| + L - |NX|\big). \]
@@ -118,14 +118,14 @@
 <h2 id="hankin">7. Why Lee agrees with Hankin</h2>
 <p>E. H. Hankin, writing in the 1920s, explained star patterns by his method of <b>polygons in contact</b>: lay out regular polygons edge to edge, then draw the pattern lines from the midpoints of their edges. The Hankin Sketchpad works this way. Lee’s construction looks completely different, yet for whole-numbered stars it gives the same meeting point (p. 28, proved in general on p. 228).</p>
 <figure>
-  <svg id="figHank" class="med-svg" role="img" aria-label="A regular octagon centred at M and a regular 16-gon centred at N sharing one edge; the shared edge's midpoint is the median point and its ends are at m1.n1"></svg>
-  <figcaption>An octagon centred at M and a 16-gon centred at N, sharing an edge. Its midpoint is the median point; its ends are \(m_1.n_1\) and its mirror image below MN.</figcaption>
+  <svg id="figHank" class="med-svg" role="img" aria-label="A regular octagon centered at M and a regular 16-gon centered at N sharing one edge; the shared edge's midpoint is the median point and its ends are at m1.n1"></svg>
+  <figcaption>An octagon centered at M and a 16-gon centered at N, sharing an edge. Its midpoint is the median point; its ends are \(m_1.n_1\) and its mirror image below MN.</figcaption>
 </figure>
 <div class="prop">
-<p><b>Result 2.</b> If <i>m</i> and <i>n</i> are whole numbers, a regular <i>m</i>-gon centred at M and a regular <i>n</i>-gon centred at N can be placed so that they share an edge crossing MN. That edge is bisected by MN at the median point, and its ends are \(m_1.n_1\) and its mirror image. So the distance from \(m_1.n_1\) to the median point is half the shared edge.</p>
+<p><b>Result 2.</b> If <i>m</i> and <i>n</i> are whole numbers, a regular <i>m</i>-gon centered at M and a regular <i>n</i>-gon centered at N can be placed so that they share an edge crossing MN. That edge is bisected by MN at the median point, and its ends are \(m_1.n_1\) and its mirror image. So the distance from \(m_1.n_1\) to the median point is half the shared edge.</p>
 <details class="proof"><summary>Proof</summary>
-<p>A regular <i>m</i>-gon centred at M with an edge perpendicular to MN, at distance <i>x</i> from M, has that edge’s ends at angles \(\pm\pi/m\) from MN, because each edge of an <i>m</i>-gon subtends \(2\pi/m\) at the centre, split equally either side of the line to its midpoint. So the upper end lies on the radius \(m_1\), at height \(x\tan(\pi/m)\), and the edge has length \(2x\tan(\pi/m)\).</p>
-<p>In the same way, an <i>n</i>-gon centred at N with an edge at distance \(L - x\) from N has its upper corner on \(n_1\), at height \((L-x)\tan(\pi/n)\).</p>
+<p>A regular <i>m</i>-gon centered at M with an edge perpendicular to MN, at distance <i>x</i> from M, has that edge’s ends at angles \(\pm\pi/m\) from MN, because each edge of an <i>m</i>-gon subtends \(2\pi/m\) at the center, split equally either side of the line to its midpoint. So the upper end lies on the radius \(m_1\), at height \(x\tan(\pi/m)\), and the edge has length \(2x\tan(\pi/m)\).</p>
+<p>In the same way, an <i>n</i>-gon centered at N with an edge at distance \(L - x\) from N has its upper corner on \(n_1\), at height \((L-x)\tan(\pi/n)\).</p>
 <p>The two edges coincide exactly when their upper corners coincide, that is, when \(x\tan(\pi/m) = (L-x)\tan(\pi/n)\). That is the equation of section 6. So the shared corner is \(m_1.n_1\) and the shared edge’s midpoint is the median point. ∎</p>
 </details>
 </div>
@@ -180,12 +180,12 @@
 <p>On paper, draw MN 10 cm long. Using only compasses and a straightedge, construct the median point for 8 &amp; 16 by method b. (You will need angles of 45° and 22.5° at M, and 22.5° and 11.25° at N: build them by bisecting a right angle.) Measure: is your point about 3.2 cm from M? Then construct \(m_1.n_1\) and drop the perpendicular for method a. How close do the two methods come on your drawing?</p>
 <details><summary>Hints and answer</summary>
 <p>At M: erect a perpendicular to MN, bisect the right angle to get 45° (that is \(m_2\)), and bisect again for 22.5° (\(m_1\)). At N: bisect three times for 45°, 22.5° (\(n_2\)) and 11.25° (\(n_1\)).</p>
-<p>The median point is 3.24 cm from M. On a careful drawing the two methods should agree to within a millimetre or so; Lee found method b the more accurate of the two in practice.</p>
+<p>The median point is 3.24 cm from M. On a careful drawing the two methods should agree to within a millimeter or so; Lee found method b the more accurate of the two in practice.</p>
 </details></div>
 
 <div class="ex" data-id="3-4">
 <h3><label><input type="checkbox"> Exercise 4 · Polygons in the Sketchpad</label></h3>
-<p>Open the <a href="../sketchpad.html" target="_blank" rel="noopener">Hankin Sketchpad</a>. Every shape there starts with sides of the same length, so any two can share an edge. Attach an octagon to one side of a 12-gon. (a) Imagine the line joining their centres: where does it cross the shared edge? (b) Using the fact that a regular <i>k</i>-gon with side 1 has apothem (centre-to-edge distance) \(\frac{1}{2\tan(\pi/k)}\), compute how far along the line from the 12-gon’s centre the shared edge lies, as a fraction of the distance between the centres. Compare with the 12 &amp; 8 median point from Exercise 1.</p>
+<p>Open the <a href="../sketchpad.html" target="_blank" rel="noopener">Hankin Sketchpad</a>. Every shape there starts with sides of the same length, so any two can share an edge. Attach an octagon to one side of a 12-gon. (a) Imagine the line joining their centers: where does it cross the shared edge? (b) Using the fact that a regular <i>k</i>-gon with side 1 has apothem (center-to-edge distance) \(\frac{1}{2\tan(\pi/k)}\), compute how far along the line from the 12-gon’s center the shared edge lies, as a fraction of the distance between the centers. Compare with the 12 &amp; 8 median point from Exercise 1.</p>
 <details><summary>Answer</summary>
 <p>(a) At the midpoint of the shared edge, by symmetry.</p>
 <p>(b) Apothems: 12-gon \(\frac{1}{2\tan15^\circ} \approx 1.866\), octagon \(\frac{1}{2\tan22.5^\circ} \approx 1.207\). The fraction is \(\frac{1.866}{1.866 + 1.207} \approx 0.607\): exactly the 12 &amp; 8 median point. That is Result 2 in action, and it is why the Sketchpad’s patterns are Lee’s Type I patterns.</p>

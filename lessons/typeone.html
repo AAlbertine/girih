@@ -18,7 +18,7 @@
 <div class="wrap">
 <header class="top"><a class="crumb" href="./">Lee’s star patterns</a><span class="kicker">Lesson 4</span><h1>Type I patterns</h1></header>
 
-<p class="lede">The first three lessons built the pieces: the rosette, the rhombus that two kinds of star can share, and the median point where they touch. This lesson puts them together into Lee’s commonest kind of pattern, which he labels Type I. Its special feature is that nothing in it is left to taste. Once you have chosen the rhombus and one of the stars, the other star is fixed (Lesson 2), and so is every line, every cell and every angle, and Lee can write all of them down as formulas. We will see where those formulas come from, why one circle, the <em>peripheral circle</em>, ties the whole layout together, and why the pair 10 &amp; 10 is so much more symmetrical than its neighbours.</p>
+<p class="lede">The first three lessons built the pieces: the rosette, the rhombus that two kinds of star can share, and the median point where they touch. This lesson puts them together into Lee’s commonest kind of pattern, which he labels Type I. Its special feature is that nothing in it is left to taste. Once you have chosen the rhombus and one of the stars, the other star is fixed (Lesson 2), and so is every line, every cell and every angle, and Lee can write all of them down as formulas. We will see where those formulas come from, why one circle, the <em>peripheral circle</em>, ties the whole layout together, and why the pair 10 &amp; 10 is so much more symmetrical than its neighbors.</p>
 
 <nav class="toc" aria-label="In this lesson">
   <b>In this lesson</b>
@@ -49,13 +49,13 @@
 <div class="tip"><b>The classic example.</b> Lee’s Fig. 13A (p. 8) is one of the commonest of all Islamic patterns: 10-rayed rosettes in contact at their outer points, at the corners of a rhombus with angles 72° and 108°, repeated by translation in two directions. It is the (3×2) 10,10 / I pattern, and we will keep coming back to it.</div>
 <figure>
   <svg id="figClassic" class="med-svg" role="img" aria-label="10-rayed rosettes at the corners of repeated 72° and 108° rhombuses, touching tip to tip, with one rhombus outlined"></svg>
-  <figcaption>The layout of Fig. 13A: 10-rosettes at the corners of a rhombus with angles 108° and 72° (outlined), repeated in two directions. Neighbouring rosettes touch tip to tip along the rhombus edges. Only the rosettes are drawn here; Lee’s figure also fills the spaces between them, which is what the rest of this lesson builds up to.</figcaption>
+  <figcaption>The layout of Fig. 13A: 10-rosettes at the corners of a rhombus with angles 108° and 72° (outlined), repeated in two directions. Neighboring rosettes touch tip to tip along the rhombus edges. Only the rosettes are drawn here; Lee’s figure also fills the spaces between them, which is what the rest of this lesson builds up to.</figcaption>
 </figure>
 
 <h2 id="rhomb">2. The (3×2) rhombus, again</h2>
 <p>Recall from Lesson 2: in a (<i>p</i>×<i>q</i>) rhombus an <i>m</i>-star sits at the corners with angle \(2p\pi/m\) and an <i>n</i>-star at the corners with angle \(2q\pi/n\), and the two angles fill a straight angle exactly when</p>
 \[ \frac{p}{m} + \frac{q}{n} = \frac12. \]
-<p>Draw the two diagonals. They cross at right angles at the centre C and cut the rhombus into four congruent right triangles. Lee works in one of them, the <b>quarter triangle</b> with corners M, N and C: the angle at M is \(p\pi/m\), at N it is \(q\pi/n\), and at C it is a right angle.</p>
+<p>Draw the two diagonals. They cross at right angles at the center C and cut the rhombus into four congruent right triangles. Lee works in one of them, the <b>quarter triangle</b> with corners M, N and C: the angle at M is \(p\pi/m\), at N it is \(q\pi/n\), and at C it is a right angle.</p>
 <figure>
   <svg id="figRhomb" class="med-svg" role="img" aria-label="A (3×2) rhombus with 10-rosette circumcircles at its four corners, its diagonals, and the quarter triangle M N C shaded"></svg>
   <figcaption>A (3×2) rhombus for 10 &amp; 10. Dashed circles: the rosettes’ circumcircles, with dots at the tips of their rays. They touch in pairs at the median points on the four edges. Shaded: the quarter triangle MNC.</figcaption>
@@ -66,32 +66,32 @@
 <tbody><tr><th><i>n</i></th><td>28</td><td>16</td><td>12</td><td>10</td><td>8</td><td>7</td><td>6</td><td>5</td></tr></tbody></table></div>
 
 <h2 id="cells">3. Four points, four cells</h2>
-<p>Lesson 3 named the crossing points of the radii. Four of them matter in a (3×2) Type I pattern, because each one turns out to be the centre of a cell (p. 30):</p>
+<p>Lesson 3 named the crossing points of the radii. Four of them matter in a (3×2) Type I pattern, because each one turns out to be the center of a cell (p. 30):</p>
 <div class="readout"><table>
-<thead><tr><th>Point</th><th>Lee’s name</th><th>The cell centred there</th></tr></thead>
+<thead><tr><th>Point</th><th>Lee’s name</th><th>The cell centered there</th></tr></thead>
 <tbody>
 <tr><td>\(m_1.n_1\)</td><td>first collateral intersection</td><td>the <b>peripheral star</b>, between the two rosettes</td></tr>
-<tr><td>\(m_2.n_2\)</td><td>second collateral intersection</td><td>the <b>interstitial cell</b>, near the centre of the rhombus</td></tr>
+<tr><td>\(m_2.n_2\)</td><td>second collateral intersection</td><td>the <b>interstitial cell</b>, near the center of the rhombus</td></tr>
 <tr><td>\(m_2.n_1\)</td><td></td><td>an <b>outer cell</b> (petal) of the <i>m</i>-rosette</td></tr>
 <tr><td>\(m_1.n_2\)</td><td></td><td>an outer cell of the <i>n</i>-rosette, but only when \(m = n = 10\)</td></tr>
 </tbody></table></div>
-<p>Here the “centre” of a cell means the point where the bisectors of its angles meet. For a cell with a mirror line, such as a petal, the centre is on the mirror line. Lee finds it so convenient that he names cells after their centres: “the \(m_1.n_1\) cell” is the peripheral star.</p>
+<p>Here the “center” of a cell means the point where the bisectors of its angles meet. For a cell with a mirror line, such as a petal, the center is on the mirror line. Lee finds it so convenient that he names cells after their centers: “the \(m_1.n_1\) cell” is the peripheral star.</p>
 <figure>
   <svg id="figCells" class="med-svg" role="img" aria-label="The quarter triangle for 10 and 10 with radii from M and N and the four named intersections marked"></svg>
   <figcaption>The quarter triangle for 10 &amp; 10, with the radii from M (blue) and N (orange). Solid: principal radii; dashed: secondary. The second collateral triangle M, N, \(m_2.n_2\) is shaded.</figcaption>
 </figure>
 <p>Two facts are visible straight away:</p>
 <ul>
-  <li><b>\(m_2.n_2\) lies on the diagonal.</b> \(n_2\) is the diagonal NC, so its crossing with \(m_2\) is on it. Reflecting the whole quarter triangle in that diagonal gives the neighbouring quarter triangle, which shares the point. Doing the same in the other half of the rhombus gives a second such point on the other half of the same diagonal. That is Lee’s <b>interstitial pair</b> (p. 81): two cells, one each side of the centre C.</li>
-  <li><b>\(m_2.n_1\) lies on a principal radius of M.</b> \(m_2\) is principal, so it is the axis of a ray of the <i>m</i>-rosette, and the petal on that ray is symmetric about it. Its centre must be somewhere on \(m_2\); Lee’s construction puts it exactly where \(n_1\) crosses.</li>
+  <li><b>\(m_2.n_2\) lies on the diagonal.</b> \(n_2\) is the diagonal NC, so its crossing with \(m_2\) is on it. Reflecting the whole quarter triangle in that diagonal gives the neighboring quarter triangle, which shares the point. Doing the same in the other half of the rhombus gives a second such point on the other half of the same diagonal. That is Lee’s <b>interstitial pair</b> (p. 81): two cells, one each side of the center C.</li>
+  <li><b>\(m_2.n_1\) lies on a principal radius of M.</b> \(m_2\) is principal, so it is the axis of a ray of the <i>m</i>-rosette, and the petal on that ray is symmetric about it. Its center must be somewhere on \(m_2\); Lee’s construction puts it exactly where \(n_1\) crosses.</li>
 </ul>
 
 <h2 id="peri">4. The peripheral circle</h2>
-<p>The <b>second collateral triangle</b> is the triangle M, N, \(m_2.n_2\). Lesson 3 showed that its incentre is \(m_1.n_1\): \(m_1\) bisects the angle between \(m_0\) and \(m_2\), and \(n_1\) bisects the angle between \(n_0\) and \(n_2\). Lee calls its incircle the <b>peripheral circle</b>, and on p. 30 he says that it fixes the size of everything around it: the peripheral star is drawn inside it, and it “determines the radius of the outer mid-circle of both rosettes”. Three properties explain why it plays that role.</p>
+<p>The <b>second collateral triangle</b> is the triangle M, N, \(m_2.n_2\). Lesson 3 showed that its incenter is \(m_1.n_1\): \(m_1\) bisects the angle between \(m_0\) and \(m_2\), and \(n_1\) bisects the angle between \(n_0\) and \(n_2\). Lee calls its incircle the <b>peripheral circle</b>, and on p. 30 he says that it fixes the size of everything around it: the peripheral star is drawn inside it, and it “determines the radius of the outer mid-circle of both rosettes”. Three properties explain why it plays that role.</p>
 <div class="prop">
 <p><b>Result 1.</b> The peripheral circle touches MN at the median point.</p>
 <details class="proof"><summary>Proof</summary>
-<p>The incircle touches each side of the triangle at the foot of the perpendicular from the incentre to that side, because the radius to a point of tangency is perpendicular to the tangent. The incentre is \(m_1.n_1\), and the foot of its perpendicular on MN is the median point, by method a of Lesson 3. ∎</p>
+<p>The incircle touches each side of the triangle at the foot of the perpendicular from the incenter to that side, because the radius to a point of tangency is perpendicular to the tangent. The incenter is \(m_1.n_1\), and the foot of its perpendicular on MN is the median point, by method a of Lesson 3. ∎</p>
 </details>
 </div>
 <div class="prop">
@@ -111,7 +111,7 @@
   <svg id="figPeri" class="med-svg" role="img" aria-label="Quarter triangle for 12 and 8 with the peripheral circle passing through three rosette tips"></svg>
   <figcaption>12 &amp; 8. The peripheral circle (green) is the incircle of the second collateral triangle. It passes through three rosette tips (dots) and meets both circumcircles (dashed) at right angles.</figcaption>
 </figure>
-<div class="tip"><b>Why this matters for drawing.</b> The peripheral star has to fit between three rosette tips that it touches. Result 2 says those three tips lie on one circle, centred on a point you can construct with a straightedge. So you draw the peripheral star inside a known circle, just as you draw a rosette inside its circumcircle. Nothing about its size is left to judgement.</div>
+<div class="tip"><b>Why this matters for drawing.</b> The peripheral star has to fit between three rosette tips that it touches. Result 2 says those three tips lie on one circle, centered on a point you can construct with a straightedge. So you draw the peripheral star inside a known circle, just as you draw a rosette inside its circumcircle. Nothing about its size is left to judgment.</div>
 
 <h2 id="angles">5. Angles as fractions of π</h2>
 <p>Lee writes every angle as a fraction of 180°, and insists (p. 8) that a fraction like 2/10 must <em>not</em> be reduced to 1/5. The denominator tells you which star the angle belongs to: 2/10 is “two divisions of a 10-star”, while 1/5 would suggest a 5-star. Below I write the π explicitly, so Lee’s “2/<i>m</i>” is \(2\pi/m\).</p>
@@ -120,7 +120,7 @@
 <p><b>Result 4.</b> A line parallel to the principal radius \(m_{2k}\) and a line parallel to the principal radius \(n_{2j}\) cross at the angle</p>
 \[ \frac{2k\pi}{m} + \frac{2j\pi}{n} \quad\text{or its supplement}\quad \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
 <details class="proof"><summary>Proof</summary>
-<p>Put M at the origin and N on the positive <i>x</i>-axis. The radius \(m_{2k}\) points in the direction \(2k\pi/m\), measured anticlockwise from MN. The radius \(n_{2j}\) leaves N heading back toward M and then turns toward the same side by \(2j\pi/n\), so its direction is \(\pi - 2j\pi/n\). Two lines cross at the difference of their directions, or at its supplement:</p>
+<p>Put M at the origin and N on the positive <i>x</i>-axis. The radius \(m_{2k}\) points in the direction \(2k\pi/m\), measured counterclockwise from MN. The radius \(n_{2j}\) leaves N heading back toward M and then turns toward the same side by \(2j\pi/n\), so its direction is \(\pi - 2j\pi/n\). Two lines cross at the difference of their directions, or at its supplement:</p>
 \[ \Big(\pi - \frac{2j\pi}{n}\Big) - \frac{2k\pi}{m} = \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
 <p>Parallel lines have the same directions, so the same holds for any lines parallel to these radii. ∎</p>
 </details>
@@ -158,7 +158,7 @@
 <p>Lee uses equalities like this one. Comparing his full list on p. 74 he finds \(a = g = j = k\) and \(v = i = \tfrac12 h\), and concludes that in a (3×2) rhombus the interstitial cell is congruent to the outer cells of the <i>m</i>-rosette, whatever the pair. Result 6 is the heart of it: the coincidence happens because of the equation that defines the (3×2) rhombus. On p. 81 he shows that the same congruence can be arranged in other rhombuses, but only (3×2) also leaves room for complete rosettes at both corners.</p>
 
 <h2 id="ten">7. Why 10 &amp; 10 is special</h2>
-<p>The peripheral circle passes through three tips (Result 2). Seen from its centre \(m_1.n_1\), the arcs between them are:</p>
+<p>The peripheral circle passes through three tips (Result 2). Seen from its center \(m_1.n_1\), the arcs between them are:</p>
 <ul>
   <li>from the median point to the <i>m</i>-tip: \(2j = \pi - 2\pi/m\), the supplement of the angle at M;</li>
   <li>from the median point to the <i>n</i>-tip: \(2i = \pi - 2\pi/n\), the supplement of the angle at N;</li>
@@ -171,7 +171,7 @@
 <p>\(2j = 2i \iff \pi/m = \pi/n \iff m = n\). With <i>p</i> = 3, <i>q</i> = 2 and <i>m</i> = <i>n</i>, \(5/m = 1/2\), so <i>m</i> = 10. Then \(a = 72^\circ\) and the arcs are 72°, 144°, 144°: all multiples of 72°, so the three tips are corners of a regular pentagon inscribed in the peripheral circle. ∎</p>
 </details>
 </div>
-<p>This is the geometry behind the five-fold peripheral star of Fig. 13A. For every other pair the peripheral star is lopsided, leaning toward one rosette, and Lee notes the same thing about the outer <i>n</i>-cells: their centre coincides with \(m_1.n_2\) “only when <i>m</i> = <i>n</i> = 10” (p. 30). He adds a historical remark (p. 82): when <i>m</i> ≠ <i>n</i>, the craftsmen rarely got the interstitial cells right, and attempts to make them match the <i>n</i>-cells instead “lead to all kinds of irregularities”.</p>
+<p>This is the geometry behind the five-fold peripheral star of Fig. 13A. For every other pair the peripheral star is lopsided, leaning toward one rosette, and Lee notes the same thing about the outer <i>n</i>-cells: their center coincides with \(m_1.n_2\) “only when <i>m</i> = <i>n</i> = 10” (p. 30). He adds a historical remark (p. 82): when <i>m</i> ≠ <i>n</i>, the craftsmen rarely got the interstitial cells right, and attempts to make them match the <i>n</i>-cells instead “lead to all kinds of irregularities”.</p>
 
 <h2 id="determined">8. “Completely determined”</h2>
 <p>On p. 71 Lee explains why he can write general formulas for Type I and not for most other types:</p>
@@ -258,15 +258,15 @@
 <p>Open the <a href="../sketchpad.html" target="_blank" rel="noopener">Hankin Sketchpad</a> and place four decagons edge to edge, at the corners of a 72°/108° rhombus as in Fig. 13A. (a) What is the shape of the gap in the middle, and what are its angles? (b) Which corners of the gap are first collateral intersections \(m_1.n_1\)? (Lesson 3, Result 2.) (c) Where in the gap are the two interstitial points \(m_2.n_2\)?</p>
 <details><summary>Answer</summary>
 <p>(a) A concave hexagon, the “bow-tie” of ten-fold patterns. Four of its corners are where two decagons meet: 144° + 144° leaves 72°. The other two are single decagon corners on the short diagonal, so the gap has 360° − 144° = 216° there. Check: \(4 \times 72^\circ + 2 \times 216^\circ = 720^\circ\), the angle sum of a hexagon.</p>
-<p>(b) The four 72° corners. Each is the end of a shared edge, which Lesson 3 showed is \(m_1.n_1\). So the peripheral stars are centred on the bow-tie’s sharp corners.</p>
-<p>(c) On the long diagonal, one in each half of the bow-tie: they are the centres of its two lobes. That is Lee’s interstitial pair.</p>
+<p>(b) The four 72° corners. Each is the end of a shared edge, which Lesson 3 showed is \(m_1.n_1\). So the peripheral stars are centered on the bow-tie’s sharp corners.</p>
+<p>(c) On the long diagonal, one in each half of the bow-tie: they are the centers of its two lobes. That is Lee’s interstitial pair.</p>
 </details></div>
 
 <div class="ex" data-id="4-7">
 <h3><label><input type="checkbox"> Exercise 7 · Mirrors</label></h3>
-<p>(a) Explain why \(m_2.n_2\) lies on a mirror line of the whole pattern, and why the interstitial cell centred there must be symmetric about that line. (b) Explain why the peripheral star centred at \(m_1.n_1\), by contrast, has no mirror line when <i>m</i> ≠ <i>n</i>.</p>
+<p>(a) Explain why \(m_2.n_2\) lies on a mirror line of the whole pattern, and why the interstitial cell centered there must be symmetric about that line. (b) Explain why the peripheral star centered at \(m_1.n_1\), by contrast, has no mirror line when <i>m</i> ≠ <i>n</i>.</p>
 <details><summary>Answer</summary>
-<p>(a) \(m_2.n_2\) is on \(n_2\), which in a (3×2) rhombus is the diagonal NC. A rhombus is symmetric about its diagonals, and the stars at its corners are symmetric about every radius, so reflection in a diagonal maps the pattern to itself. A cell centred on the mirror line maps to a cell centred at the same point: itself. So it is symmetric about the line.</p>
+<p>(a) \(m_2.n_2\) is on \(n_2\), which in a (3×2) rhombus is the diagonal NC. A rhombus is symmetric about its diagonals, and the stars at its corners are symmetric about every radius, so reflection in a diagonal maps the pattern to itself. A cell centered on the mirror line maps to a cell centered at the same point: itself. So it is symmetric about the line.</p>
 <p>(b) \(m_1\) is a mirror line of the <i>m</i>-rosette, but not of the whole pattern: reflecting in it moves N to a point where there is no star. The same goes for \(n_1\). The one candidate left is the perpendicular to MN through the median point, which passes through \(m_1.n_1\). Reflection in it swaps M and N, so it is a symmetry only if the two rosettes are identical, that is, <i>m</i> = <i>n</i>. In (3×2) that is 10,10 again (Result 7).</p>
 </details></div>
 

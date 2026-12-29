@@ -38,10 +38,10 @@
 
 <h2 id="repeat">1. How patterns repeat</h2>
 <p>A wall pattern doesn’t stop at the edge of the drawing: it is meant to go on forever in every direction. Patterns that do that are built by sliding one piece over and over. The piece is called a <b>repeat unit</b> (or tile), and the slides that carry it into place are <b>translations</b>.</p>
-<p>The most widespread of all star patterns, Lee says (p. 7), is made of 10-rosettes that touch at their outer points. Their centres sit on the corners of a grid of identical rhombi, the diamond shapes outlined below.</p>
+<p>The most widespread of all star patterns, Lee says (p. 7), is made of 10-rosettes that touch at their outer points. Their centers sit on the corners of a grid of identical rhombi, the diamond shapes outlined below.</p>
 <figure>
   <svg id="figLattice" class="lat-svg" role="img" aria-label="Ten-rosettes on the corners of a rhombic grid, with one rhombus outlined in red and its corners labelled M and N"></svg>
-  <figcaption>10-rosettes on a rhombic grid. One rhombus is outlined in red. Its blunt corners, M, are 108°; its sharp corners, N, are 72°. Each rosette touches its neighbours at their shared outer points, halfway along each edge.</figcaption>
+  <figcaption>10-rosettes on a rhombic grid. One rhombus is outlined in red. Its blunt corners, M, are 108°; its sharp corners, N, are 72°. Each rosette touches its neighbors at their shared outer points, halfway along each edge.</figcaption>
 </figure>
 <p>Once you have the rhombus with the right piece of pattern inside it, you have the whole pattern: copy the rhombus edge to edge and the lines join up across every edge. That is why Lee studies the rhombus rather than the whole wall. The questions he asks on p. 7 are the questions of this lesson:</p>
 <ul>
@@ -52,19 +52,19 @@
 
 <h2 id="corners">2. Why the corners must fit the stars</h2>
 <p>Write <b>M</b> for the two blunt corners and <b>N</b> for the two sharp ones, and suppose an <i>m</i>-pointed star sits at every M and an <i>n</i>-pointed star at every N. (Opposite corners of a rhombus are equal, so the two M’s carry the same kind of star, and so do the two N’s.)</p>
-<p>Now look along one edge, from M to its neighbour N. In Lesson 1 we saw that two rosettes are joined <b>continuously</b> at a shared outer point that lies on the line between their centres. So the edge MN must run straight out along one of M’s rays, and straight out along one of N’s rays too. Both edges leaving M must therefore be rays of the M-star.</p>
-<div class="tip"><b>This is the key step.</b> The rays of an <i>m</i>-star are spaced \(2\pi/m\) apart (36° for a 10-star). If both edges at M lie along rays, the angle between them has to be a whole number of those spaces: no other angle can be measured out between two rays. If the corner were 100°, say, the second edge would leave M between two rays, and the neighbouring star would meet this one off-centre, with the ugly discontinuous joint Lee warns against.</div>
+<p>Now look along one edge, from M to its neighbor N. In Lesson 1 we saw that two rosettes are joined <b>continuously</b> at a shared outer point that lies on the line between their centers. So the edge MN must run straight out along one of M’s rays, and straight out along one of N’s rays too. Both edges leaving M must therefore be rays of the M-star.</p>
+<div class="tip"><b>This is the key step.</b> The rays of an <i>m</i>-star are spaced \(2\pi/m\) apart (36° for a 10-star). If both edges at M lie along rays, the angle between them has to be a whole number of those spaces: no other angle can be measured out between two rays. If the corner were 100°, say, the second edge would leave M between two rays, and the neighboring star would meet this one off-center, with the ugly discontinuous joint Lee warns against.</div>
 <figure>
   <svg id="figCorner" class="lat-svg narrow" role="img" aria-label="A rhombus with corner angles split into equal gaps: the blunt corner into three 36-degree gaps, the sharp corner into two"></svg>
-  <figcaption>The (3×2) rhombus for 10 &amp; 10. The 108° corner at M is 3 gaps of 36°; the 72° corner at N is 2 gaps of 36°. Shaded: the quarter-triangle MNE, with its right angle at the centre E.</figcaption>
+  <figcaption>The (3×2) rhombus for 10 &amp; 10. The 108° corner at M is 3 gaps of 36°; the 72° corner at N is 2 gaps of 36°. Shaded: the quarter-triangle MNE, with its right angle at the center E.</figcaption>
 </figure>
 <p>So there are whole numbers <i>p</i> and <i>q</i> with</p>
 \[ \text{angle at M} = p\cdot\frac{2\pi}{m}, \qquad \text{angle at N} = q\cdot\frac{2\pi}{n}. \]
 <p>For the 10 &amp; 10 pattern, \(108^\circ = 3 \times 36^\circ\) and \(72^\circ = 2\times36^\circ\), so <i>p</i> = 3 and <i>q</i> = 2. Lee names a rhombus by these two numbers: this is the <b>(3×2) rhombus</b>.</p>
-<p><b>Lee’s quarter-triangle.</b> Lee usually counts in a slightly different way, and it is worth seeing that it is the same thing. The two diagonals of a rhombus cross at right angles at its centre E and cut it into four identical right triangles, like MNE in the figure. The diagonal through M halves M’s angle, so the triangle’s angle at M is \(p\pi/m\): with 10-stars that is 3 steps of 18°, the spacing between a principal radius and the next secondary radius. Lee counts those 18° steps in the quarter-triangle and gets the same (3, 2).</p>
+<p><b>Lee’s quarter-triangle.</b> Lee usually counts in a slightly different way, and it is worth seeing that it is the same thing. The two diagonals of a rhombus cross at right angles at its center E and cut it into four identical right triangles, like MNE in the figure. The diagonal through M halves M’s angle, so the triangle’s angle at M is \(p\pi/m\): with 10-stars that is 3 steps of 18°, the spacing between a principal radius and the next secondary radius. Lee counts those 18° steps in the quarter-triangle and gets the same (3, 2).</p>
 
 <h2 id="equation">3. The equation</h2>
-<p>Here is the one fact about rhombi we need: <b>neighbouring corners of a rhombus add up to 180°</b>. (A rhombus is a parallelogram, and going along one side from one corner to the next you turn through the two angles of a pair of parallel lines cut by a crossing line, which add to π.) So</p>
+<p>Here is the one fact about rhombi we need: <b>neighboring corners of a rhombus add up to 180°</b>. (A rhombus is a parallelogram, and going along one side from one corner to the next you turn through the two angles of a pair of parallel lines cut by a crossing line, which add to π.) So</p>
 \[ p\cdot\frac{2\pi}{m} + q\cdot\frac{2\pi}{n} = \pi. \]
 <p>Divide by 2π:</p>
 <div class="prop">
@@ -196,18 +196,18 @@
 <p>Open the 10-rosette you built in Lesson 1, Exercise 5 (or build it again). You will slide copies of it across the (3×2) rhombus grid.</p>
 <ol>
   <li>Open the <span class="ui">Tiling</span> group and click <span class="ui">Pick the repeat directions</span>.</li>
-  <li><b>First direction:</b> tap any tip, then the tip directly opposite it, on the far side of the centre. That arrow is two radii long: exactly the distance to the next rosette, which will share the second tip.</li>
+  <li><b>First direction:</b> tap any tip, then the tip directly opposite it, on the far side of the center. That arrow is two radii long: exactly the distance to the next rosette, which will share the second tip.</li>
   <li><b>Second direction:</b> from the first tip you tapped, count three tips round (108° away). Tap that tip, then the tip directly opposite it.</li>
   <li>Set <span class="ui">Copies in each direction</span> to 3 or 4.</li>
 </ol>
-<p>(a) Check that neighbouring rosettes share tips and that their caps run straight through the shared point. (b) Look at the gaps left between the rosettes: what shapes do you see? (c) Drag c along its secondary radius, as in Lesson 1, and watch the gaps change. Which width looks best to you? Make a note of it: Lesson 3 finds the width Lee’s construction gives.</p>
+<p>(a) Check that neighboring rosettes share tips and that their caps run straight through the shared point. (b) Look at the gaps left between the rosettes: what shapes do you see? (c) Drag c along its secondary radius, as in Lesson 1, and watch the gaps change. Which width looks best to you? Make a note of it: Lesson 3 finds the width Lee’s construction gives.</p>
 <details><summary>Answer</summary>
-<p>(a) The caps are collinear, so each cap continues straight into the facing cap of the neighbour: a continuous junction.</p>
+<p>(a) The caps are collinear, so each cap continues straight into the facing cap of the neighbor: a continuous junction.</p>
 <p>(b) Each gap is surrounded by four rosettes, two at M corners and two at N corners. Its outline is made of the caps and sides of those rosettes, so its shape changes as the width changes; at narrow widths the gaps are large and many-sided, and as the rays widen they shrink.</p>
 <p>(c) There’s no single right answer by eye. Lee’s Type I construction fixes the width exactly from the geometry of the rhombus, through the median point (Lesson 3).</p>
 </details>
 <details><summary>Why these directions work</summary>
-<p>The tiling vector must carry one star centre to the next. Neighbouring rosettes touch tip to tip, so their centres are 2<i>R</i> apart along a shared ray. The arrow from the bottom tip \(-a_0\) to the top tip \(a_0\) is exactly \(2a_0\): the right length and direction. The Workbench only lets you pick points on pattern lines, and the centre isn’t one, which is why we use opposite tips instead.</p>
+<p>The tiling vector must carry one star center to the next. Neighboring rosettes touch tip to tip, so their centers are 2<i>R</i> apart along a shared ray. The arrow from the bottom tip \(-a_0\) to the top tip \(a_0\) is exactly \(2a_0\): the right length and direction. The Workbench only lets you pick points on pattern lines, and the center isn’t one, which is why we use opposite tips instead.</p>
 </details></div>
 
 <nav class="next"><a href="rosette.html">← Lesson 1 · The rosette</a><a href="median.html">Next: Lesson 3 · The median point →</a></nav>
