@@ -115,16 +115,16 @@
     if (opt.labels) {
       const k = opt.labelRay ?? 0, n = r.n, md = (x) => ((x % n) + n) % n;
       const pts = [
-        ['a', r.a[k], 1], ['b', r.b[1][k], 1], ['b', r.b[-1][k], 1], ['c', r.c[k], 1], ['c', r.c[md(k - 1)], 1],
-        ['d', r.d[k], 1], ['d', r.d[md(k + 1)], 1], ['d', r.d[md(k - 1)], 1], ['e', [0, 0], 0],
+        ['a', r.a[k], 1], ['g', r.b[1][k], 1], ['g', r.b[-1][k], 1], ['b', r.c[k], 1], ['b', r.c[md(k - 1)], 1],
+        ['c', r.d[k], 1], ['c', r.d[md(k + 1)], 1], ['c', r.d[md(k - 1)], 1], ['e', [0, 0], 0],
       ];
-      if (opt.labelDents) pts.push(['·', r.dent[k], 1]);
+      if (opt.labelDents) pts.push(['d', r.dent[k], 1]);
       const fs = opt.fs ?? 0.085;
       for (const [name, p, out] of pts) {
         el('circle', { cx: p[0], cy: -p[1], r: fs * 0.28, class: 'dot' }, g);
         const L = dist(p) || 1, off = out ? fs * 0.95 : 0;
         let q = out ? [p[0] + (p[0] / L) * off, p[1] + (p[1] / L) * off] : [p[0] + fs * 0.6, p[1] - fs * 0.9];
-        if (name === 'b' || name === 'c') { // push sideways, away from the ray
+        if (name === 'g' || name === 'b') { // push sideways, away from the ray
           const t = r.ang(k), side = (p[0] * Math.cos(t + Math.PI / 2) + p[1] * Math.sin(t + Math.PI / 2)) > 0 ? 1 : -1;
           const nx = Math.cos(t + Math.PI / 2) * side, ny = Math.sin(t + Math.PI / 2) * side;
           q = [p[0] + nx * fs * 0.85, p[1] + ny * fs * 0.85];

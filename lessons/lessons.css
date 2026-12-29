@@ -217,3 +217,6 @@ table.pairs td:nth-child(3) { white-space: nowrap; }
 .pat .rhomb { fill: none; stroke: var(--focus); stroke-width: .012; }
 .pat .qtri { fill: none; stroke: var(--focus); stroke-width: .009; stroke-linejoin: round; }
 @media (prefers-color-scheme: dark) { .pat .cPeri { fill: #5b4a7a; stroke: #5b4a7a; } .pat .cInt { fill: #7a4a40; stroke: #7a4a40; } }
+.note { border-top: 1px solid var(--rule); padding-top: 8px; color: var(--muted); }
+sup.fn a { text-decoration: none; font-weight: 600; }
+#exOut th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
