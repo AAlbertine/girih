@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v149</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v150</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -3366,6 +3366,7 @@ $('exportBtn').onclick = () => openSheet(`<h3>Export <button class="btn small" d
    <li><div class="t"><b>Illustrated steps</b><small>A picture for every step, ready to print</small></div><span class="row"><button class="btn small" id="exPdf">Save .pdf</button><button class="btn small" id="exHtml">Save .html</button></span></li>
    <li><div class="t"><b>Construction steps</b><small>The written steps as plain text, with point names</small></div><button class="btn small" id="exTxt">Save .txt</button></li>
    <li><div class="t"><b>Design file</b><small>Everything, to open here again later</small></div><button class="btn small" id="exJson">Save .json</button></li>
+   <li><div class="t"><b>Copy the design</b><small>As text, to paste into a chat with Claude</small></div><button class="btn small" id="exCopy">Copy</button></li>
    <li><div class="t"><b>Open a design file</b><small>A .json saved from here</small></div><label class="btn small" for="imFile">Choose file</label><input type="file" id="imFile" accept=".json,application/json" hidden></li>
   </ul>`, s => {
   s.querySelector('[data-close]').onclick = closeSheet;
@@ -3381,6 +3382,13 @@ $('exportBtn').onclick = () => openSheet(`<h3>Export <button class="btn small" d
   };
   $('exTxt').onclick = () => save(fileBase() + '-steps.txt', stepsText());
   $('exJson').onclick = () => save(fileBase() + '.json', JSON.stringify(doc, null, 1));
+  $('exCopy').onclick = async () => {
+    const txt = JSON.stringify(doc); let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+      try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {}
+    }
+    toast(ok ? 'Design copied. Paste it into your chat with Claude.' : 'Couldn’t copy here. Use Save .json instead.');
+  };
   $('imFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
