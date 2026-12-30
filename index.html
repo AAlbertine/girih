@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v147</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v148</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -677,7 +677,9 @@ function buildPoints(doc, tf, W, curves) {
   };
   const named = [];
   for (const el of doc.els) if (!el.broken) named.push(...elementParts(el).pts.map((q, part) => Object.assign(q, { seed: el.id, part, Ts: tf(el), hid: !!el.hidden, nosnap: !!el.hidden, pat: el.layer === 'pattern', anchor: el.layer === 'pattern' })));
-  for (const l of doc.labels) if (l.ref && !l.gone) named.push({ p: l.p, name: l.name, fixed: true, lref: l.ref, pat: refIds(l.ref).some(id => { const e = doc.els.find(x => x.id === id); return e && e.layer === 'pattern'; }), Ts: [{ m: [1, 0, 0, 1], t: [0, 0] }] });
+  // a named point goes out of sight with the steps that make it
+  const hidRef = r => refIds(r).some(id => { const e = doc.els.find(x => x.id === id); return e && e.hidden; });
+  for (const l of doc.labels) if (l.ref && !l.gone) named.push({ p: l.p, name: l.name, fixed: true, lref: l.ref, hid: hidRef(l.ref), nosnap: hidRef(l.ref), pat: refIds(l.ref).some(id => { const e = doc.els.find(x => x.id === id); return e && e.layer === 'pattern'; }), Ts: [{ m: [1, 0, 0, 1], t: [0, 0] }] });
   for (const q of named) q.Ts.forEach((T, ti) => {
     if (q.fixed && ti > 0) return;
     const e = { p: apply(T, q.p), seed: q.seed, hid: !!q.hid, nosnap: !!q.nosnap, pat: !!q.pat, anchor: !!q.anchor, ref: q.lref ? JSON.parse(JSON.stringify(q.lref)) : { k: 'pt', id: q.seed, part: q.part, img: ti } };
