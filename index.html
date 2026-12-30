@@ -228,6 +228,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; box-si
 .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .chip { appearance: none; border: 1px solid var(--rule); background: var(--chip); border-radius: 5px; padding: 5px 9px; font-size: 13px; min-height: 32px; font-variant-numeric: tabular-nums; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip.scol { padding: 5px 7px; min-width: 32px; } .chip.scol .dot { display: block; width: 18px; height: 18px; border-radius: 50%; } .chip.scol[aria-pressed="true"] { background: var(--chip); border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 .chip:disabled, .check input:disabled { opacity: .45; cursor: default; }
 .check { display: flex; gap: 7px; align-items: center; font-size: 13.5px; cursor: pointer; min-height: 28px; }
 .check input { width: 17px; height: 17px; accent-color: var(--accent); margin: 0; }
@@ -294,7 +295,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v150</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v151</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -596,7 +597,7 @@ function buildCurves(doc, tf, W, filter, keepHidden) {
     curves.forEach((c, ci) => Ts.forEach((T, ti) => {
       const im = imageCurve(c, T), key = curveKey(im);
       if (seen.has(key)) return; seen.add(key);
-      const base = { layer: el.layer || 'scaffold', seed: el.id, part: ci, img: ti, name: c.name, copy: ti > 0, isLine: c.kind === 'line', hid: !!el.hidden, nosnap };
+      const base = { layer: el.layer || 'scaffold', seed: el.id, part: ci, img: ti, name: c.name, copy: ti > 0, isLine: c.kind === 'line', hid: !!el.hidden, nosnap, col: el.color || null };
       if (im.kind === 'line') { const cl = clipLine(im.a, im.b, W); if (!cl) return; out.push(Object.assign(base, { kind: 'seg', a: cl[0], b: cl[1] })); }
       else out.push(Object.assign(base, im));
     }));
@@ -917,6 +918,7 @@ const PRESET_GROUPS = [
   ]],
 ];
 const PRESETS = PRESET_GROUPS.flatMap(g => g[1]);
+const SCAF_COLORS = [['', 'Default'], ['#d1382f', 'Red'], ['#e07a1f', 'Orange'], ['#c9a400', 'Yellow'], ['#2f9e53', 'Green'], ['#1f8fa8', 'Teal'], ['#2f6fd1', 'Blue'], ['#8a4fd1', 'Purple'], ['#d14f9a', 'Pink']];
 const SYMS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
 const SET_NAMES = ['P', 'Q', 'R', 'T', 'V', 'W', 'X', 'Y', 'Z'];
 const LABEL_NAMES = ['A', 'B', 'D', 'E', 'F', 'G', 'H', 'J', 'M', 'N'];
@@ -1426,7 +1428,7 @@ function drawScene(c, V, o) {
   if (o.scaffold) {
     c.lineWidth = 1;
     if (tool === 'tile' && !g.base0) g.base0 = buildCurves(doc, g.tfK(0), g.W);
-    for (const cu of (tool === 'tile' ? g.base0 : g.curves)) if (cu.layer === 'scaffold' && !cu.hid) { c.strokeStyle = ink + (cu.copy ? '.32)' : '.6)'); strokeCurve(cu); }
+    for (const cu of (tool === 'tile' ? g.base0 : g.curves)) if (cu.layer === 'scaffold' && !cu.hid) { if (cu.col) { c.save(); c.globalAlpha = cu.copy ? .6 : 1; c.lineWidth *= 1.5; c.strokeStyle = cu.col; strokeCurve(cu); c.restore(); } else { c.strokeStyle = ink + (cu.copy ? '.32)' : '.6)'); strokeCurve(cu); } }
   }
   // pattern bands
   const bm = bandModel(), bandPx = Math.max(1, st.bandW * V.scale), outPx = st.interlace ? Math.max(3, bandPx * 0.42) : Math.max(2, bandPx * 0.3);
@@ -2465,6 +2467,9 @@ function selectOpts(noFoot) {
       <label class="check"><input type="checkbox" id="eMirror" ${sy.mirror ? 'checked' : ''}> Mirror reflections</label>
       <div class="row prow"><span class="opt-text">Turns about</span><b class="pname">${sy.cref ? esc(pointName(sy.cref)) : 'O'}</b><button class="btn small" id="eCenter" aria-pressed="${editPick === 'center'}">${editPick === 'center' ? 'Tap a point…' : 'Change'}</button>${sy.cref ? '<button class="btn small" id="eCenterO">Back to O</button>' : ''}</div>`;
   }
+  if (el.layer !== 'pattern' && ['line', 'seg', 'circle', 'star'].includes(el.type)) {
+    h += `<div class="opt-text">Line color</div><div class="row">` + SCAF_COLORS.map(([v, l]) => `<button class="chip scol" data-ecol="${v}" aria-pressed="${(el.color || '') === v}" aria-label="${l}" title="${l}">${v ? `<span class="dot" style="background:${v}"></span>` : 'Default'}</button>`).join('') + `</div>`;
+  }
   const what = { line: 'line', sseg: 'segment', seg: 'pattern line', circle: 'circle', divide: 'divided circle and its points', star: 'star', fill: 'colored region', onpt: 'point' }[tkey] || 'object';
   if (el.type !== 'fill' && el.name) {
     h += `<div class="row"><label class="lbl" for="eName">Label text${el.type === 'divide' ? ' (points become ' + esc(el.name) + '1, ' + esc(el.name) + '2, …)' : ''}</label></div>
@@ -2524,6 +2529,7 @@ function bindSelectOpts(o) {
   };
   { const b = $('eToLine'); if (b) b.onclick = () => toKind('line'); }
   { const b = $('eToSeg'); if (b) b.onclick = () => toKind('seg'); }
+  o.querySelectorAll('[data-ecol]').forEach(b => b.onclick = () => { const v = b.dataset.ecol; editSel(e => { if (v) e.color = v; else delete e.color; }); });
   o.querySelectorAll('[data-esym]').forEach(b => b.onclick = () => editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { n: +b.dataset.esym }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); }));
   { const r = $('eSymN'); if (r) { r.oninput = () => { const v = +r.value; $('eSymNOut').textContent = v === 1 ? 'None' : v + '-fold'; }; r.onchange = () => { const v = Math.max(1, Math.min(30, Math.round(+r.value))); editSel((e, d) => { e.sym = Object.assign({}, symOf(e), { n: v }); if (e.id === draftId) d.sym = JSON.parse(JSON.stringify(e.sym)); }); }; } }
   { const b = $('eCenter'); if (b) b.onclick = () => { editPick = editPick === 'center' ? null : 'center'; renderOpts(); updateHint(); }; }
@@ -3213,7 +3219,7 @@ function toSVG(withScaffold) {
   if (withScaffold) {
     const ink = lum(bgColor(st)) < .45 ? '#e8edf2' : '#1a2430';
     s += `<g fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1">`;
-    for (const cu of g.curves) if (cu.layer === 'scaffold' && !cu.hid) s += cu.kind === 'circle' ? `<circle cx="${f(toS(V, cu.c)[0])}" cy="${f(toS(V, cu.c)[1])}" r="${f(cu.r * V.scale)}"/>` : `<line x1="${f(toS(V, cu.a)[0])}" y1="${f(toS(V, cu.a)[1])}" x2="${f(toS(V, cu.b)[0])}" y2="${f(toS(V, cu.b)[1])}"/>`;
+    for (const cu of g.curves) if (cu.layer === 'scaffold' && !cu.hid) s += cu.kind === 'circle' ? `<circle${cu.col ? ` stroke="${cu.col}" stroke-opacity=".9"` : ''} cx="${f(toS(V, cu.c)[0])}" cy="${f(toS(V, cu.c)[1])}" r="${f(cu.r * V.scale)}"/>` : `<line${cu.col ? ` stroke="${cu.col}" stroke-opacity=".9"` : ''} x1="${f(toS(V, cu.a)[0])}" y1="${f(toS(V, cu.a)[1])}" x2="${f(toS(V, cu.b)[0])}" y2="${f(toS(V, cu.b)[1])}"/>`;
     s += '</g>\n';
   }
   const bm = bandModel(), bw = Math.max(1, st.bandW * V.scale), ow = st.interlace ? Math.max(3, bw * .42) : Math.max(2, bw * .3), op = st.interlace || st.outSlot >= 0 ? '1' : '.6';
