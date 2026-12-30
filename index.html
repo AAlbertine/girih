@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="generator" content="girih-workbench v138">
 <meta name="author" content="April Albertine">
-<meta name="theme-color" content="#0f4a48">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="copyright" content="© 2026 April Albertine">
@@ -15,19 +15,19 @@
 <style>
 /* Layout: drafting table — tool rail | canvas | instrument panel; on phones the canvas stacks above tools and panel */
 :root {
-  --bg: #e9eeec; --panel: #ffffff; --ink: #14221f; --muted: #556863; --rule: #d1dbd7;
-  --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f1f5f3; --warn: #a3501a; --warn-bg: #fbeee4;
-  --brand: #0f4a48; --brand-deep: #0a3837; --brand-ink: #f4efe2; --brand-muted: #b9d1cc; --gold: #e0ac4a;
+  --bg: #fcfcfb; --panel: #fcfcfb; --ink: #1b1d1c; --muted: #6b716f; --rule: #e3e5e3;
+  --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f4f5f4; --warn: #a3501a; --warn-bg: #fbeee4;
+  --brand: #fcfcfb; --brand-deep: #fcfcfb; --brand-ink: #1b1d1c; --brand-muted: #6b716f; --gold: #0f5e5a;
   --display: "DM Sans", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
-  --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --warn: #f0a46c; --warn-bg: #3a2717; --brand: #0a3837; color-scheme: dark } }
+  --bg: #141615; --panel: #141615; --ink: #e8eae9; --muted: #9aa19e; --rule: #2a2e2c;
+  --accent: #7cc4bb; --accent-ink: #141615; --chip: #1b1e1d; --warn: #f0a46c; --warn-bg: #3a2717; --brand: #141615; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
-  --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --warn: #f0a46c; --warn-bg: #3a2717; --brand: #0a3837; color-scheme: dark }
+  --bg: #141615; --panel: #141615; --ink: #e8eae9; --muted: #9aa19e; --rule: #2a2e2c;
+  --accent: #7cc4bb; --accent-ink: #141615; --chip: #1b1e1d; --warn: #f0a46c; --warn-bg: #3a2717; --brand: #141615; color-scheme: dark }
 
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -290,12 +290,31 @@ optgroup { font-weight: 600; }
   .zoom { right: 8px; top: 8px; } .zoom button { width: 40px; height: 40px; opacity: .92; }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* one minimalist look across the site (matches the lessons) */
+.top { background: transparent; color: var(--ink); border-radius: 0; border-bottom: 1px solid var(--rule); padding: 4px 2px 12px; }
+.top .mark { color: var(--accent); }
+.top .ver, .top .btn.ghost { color: var(--muted); }
+.top .btn.ghost:hover { background: var(--chip); color: var(--ink); }
+.top .top-sep { background: var(--rule); }
+.top #dname { color: var(--ink); }
+.top :focus-visible { outline-color: var(--accent); }
+h1 { font-weight: 500; letter-spacing: 0; }
+.btn { background: transparent; }
+.btn:not(.ghost):not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary, .top .btn.primary { background: transparent; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tools, .stage, .panel { border-radius: 6px; }
+.tool[aria-pressed="true"] { background: transparent; border-color: var(--accent); color: var(--accent); }
+.tool[aria-pressed="true"] svg { stroke: var(--accent); }
+.chip { background: transparent; }
+.chip[aria-pressed="true"] { background: transparent; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.card, .card.draft { box-shadow: none; }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v152</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v153</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>

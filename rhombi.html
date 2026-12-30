@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="April Albertine">
-<meta name="theme-color" content="#0f4a48">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)">
 <meta name="description" content="A sandbox for arranging rhombuses: choose the angles, drag pieces in, and their edges snap together. Overlaps show in red, and the angle left at each shared corner is labeled.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Rhombus Sandbox</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
 <style>
-:root { --bg:#eef2f0; --panel:#fff; --ink:#14221f; --muted:#556863; --rule:#cfdad6; --accent:#0f5e5a; --accent-ink:#fff; --chip:#f1f5f3;
-  --paper:#fbfcfb; --piece:#f1d9a4; --piece2:#e8c97f; --sel:#0f5e5a; --m:#c8682c; --n:#6a5acd; --bad:#d12d2d; --ok:#2f8f5a;
+:root { --bg:#fcfcfb; --panel:#fcfcfb; --ink:#1b1d1c; --muted:#6b716f; --rule:#e3e5e3; --accent:#0f5e5a; --accent-ink:#ffffff; --chip:#f4f5f4;
+  --paper:#fcfcfb; --piece:#f1d9a4; --piece2:#e8c97f; --sel:#0f5e5a; --m:#c8682c; --n:#6a5acd; --bad:#d12d2d; --ok:#2f8f5a;
   --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif; }
-@media (prefers-color-scheme: dark) { :root { --bg:#0a1f1e; --panel:#102b2a; --ink:#e6efec; --muted:#9bb5af; --rule:#214340; --accent:#e0ac4a; --accent-ink:#0a2b2a; --chip:#163634;
-  --paper:#0c2423; --piece:#5e4c1c; --piece2:#7a6426; --sel:#e0ac4a; --m:#f0a46c; --n:#a99cf0; --bad:#ff6b6b; --ok:#7fd3a0; } }
+@media (prefers-color-scheme: dark) { :root { --bg:#141615; --panel:#141615; --ink:#e8eae9; --muted:#9aa19e; --rule:#2a2e2c; --accent:#7cc4bb; --accent-ink:#141615; --chip:#1b1e1d;
+  --paper:#141615; --piece:#5e4c1c; --piece2:#7a6426; --sel:#e0ac4a; --m:#f0a46c; --n:#a99cf0; --bad:#ff6b6b; --ok:#7fd3a0; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 var(--body); padding:14px max(14px,env(safe-area-inset-left)) 18px max(14px,env(safe-area-inset-right)); }
 .wrap { max-width:1280px; margin:0 auto; display:grid; gap:10px; }
@@ -44,6 +44,14 @@ label.chk { display:flex; align-items:center; gap:6px; font-size:14px; }
 .status { font-size:13px; color:var(--muted); min-height:1.4em; }
 .key { display:inline-flex; align-items:center; gap:4px; font-size:13px; color:var(--muted); }
 .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+
+/* one minimalist look across the site (matches the lessons) */
+header h1 { font-weight: 500; }
+.bar { border-radius: 6px; }
+button, select, input[type=number] { background: transparent; border-radius: 6px; }
+button:not(:disabled):hover { border-color: var(--accent); }
+button.primary { background: transparent; color: var(--accent); border-color: var(--accent); font-weight: 600; }
+button[aria-pressed=true] { outline: 0; border-color: var(--accent); color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>

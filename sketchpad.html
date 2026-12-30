@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="April Albertine">
 <meta name="copyright" content="© 2026 April Albertine">
-<meta name="theme-color" content="#0f4a48">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Build a framework of polygons and watch Hankin's polygons-in-contact method draw an Islamic geometric pattern inside it.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -14,23 +14,23 @@
 <style>
 /* Layout: a drafting board. Shape tray and controls in a rail on the left (on top on phones), the board fills the rest. */
 :root {
-  --bg: #eef2f0; --panel: #ffffff; --ink: #14221f; --muted: #556863; --rule: #cfdad6;
-  --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f1f5f3; --danger: #a8402a;
-  --paper: #fbfcfb; --line: #14221f; --frame: #6f8681; --dot: #c8682c; --open: #c8682c;
+  --bg: #fcfcfb; --panel: #fcfcfb; --ink: #1b1d1c; --muted: #6b716f; --rule: #e3e5e3;
+  --accent: #0f5e5a; --accent-ink: #ffffff; --chip: #f4f5f4; --danger: #a8402a;
+  --paper: #fcfcfb; --line: #14221f; --frame: #6f8681; --dot: #c8682c; --open: #c8682c;
   --t3: #f3dfa6; --t4: #f1c3ad; --t5: #b9dcd4; --t6: #bcd0ee; --t8: #dccbe9; --t10: #c9e2b4; --t12: #f2c9d8; --tr: #f0d2b8; --tb: #cfd6dc; --tl: #d5d2ee; --tn: #ead9b0; --tf: #e3e6e2;
   --f0: #2f8f86; --f1: #e0ac4a; --f2: #c8682c; --f3: #4a78b8; --f4: #8a5aa0; --f5: #e9d7ab; --f6: #5f8f3e; --f7: #a8473a; --f8: #86bcd9; --f9: #3f3f72;
   --display: "DM Sans", system-ui, sans-serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
-  --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --danger: #f0a08a;
-  --paper: #0c2423; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
+  --bg: #141615; --panel: #141615; --ink: #e8eae9; --muted: #9aa19e; --rule: #2a2e2c;
+  --accent: #7cc4bb; --accent-ink: #141615; --chip: #1b1e1d; --danger: #f0a08a;
+  --paper: #141615; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
   --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tn: #4d4122; --tf: #1d3b39; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #0a1f1e; --panel: #102b2a; --ink: #e6efec; --muted: #9bb5af; --rule: #214340;
-  --accent: #e0ac4a; --accent-ink: #0a2b2a; --chip: #163634; --danger: #f0a08a;
-  --paper: #0c2423; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
+  --bg: #141615; --panel: #141615; --ink: #e8eae9; --muted: #9aa19e; --rule: #2a2e2c;
+  --accent: #7cc4bb; --accent-ink: #141615; --chip: #1b1e1d; --danger: #f0a08a;
+  --paper: #141615; --line: #f1ede2; --frame: #7fa29c; --dot: #f0a46c; --open: #f0a46c;
   --t3: #5e4c1c; --t4: #643826; --t5: #1c4f49; --t6: #263f66; --t8: #46335a; --t10: #34521f; --t12: #5c2c3f; --tr: #5a3d24; --tb: #33424c; --tl: #37345f; --tn: #4d4122; --tf: #1d3b39; color-scheme: dark }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
@@ -129,6 +129,13 @@ canvas { display: block; width: 100%; height: min(76vh, 720px); touch-action: no
 .note b { color: var(--ink); font-weight: 600; }
 .note.foot { font-size: 13px; }
 .note a { color: var(--accent); }
+
+/* one minimalist look across the site (matches the lessons) */
+header h1 { font-weight: 500; }
+button { background: transparent; }
+button:not(:disabled):hover { border-color: var(--accent); }
+button[aria-pressed="true"] { background: transparent; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.swatches button[aria-pressed="true"] { border-color: var(--ink); }
 </style>
 </head>
 <body>
