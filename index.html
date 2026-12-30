@@ -294,7 +294,7 @@ optgroup { font-weight: 600; }
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v148</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
+    <div class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="42" stroke-width="6"/><g stroke-width="4.5"><circle cx="71" cy="50" r="21"/><circle cx="64.8" cy="64.8" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="35.2" cy="64.8" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="35.2" cy="35.2" r="21"/><circle cx="50" cy="29" r="21"/><circle cx="64.8" cy="35.2" r="21"/></g></svg><h1>Girih Workbench <span class="ver" title="App version">v149</span></h1><input id="dname" aria-label="Design name" value="Untitled design"></div>
     <div class="top-actions">
       <div class="grp-file" role="group" aria-label="Designs">
         <button class="btn ghost" id="newBtn">New</button>
@@ -665,28 +665,31 @@ function curveName(c) { return (c.copy ? 'a copy of ' : '') + c.name; }
 function buildPoints(doc, tf, W, curves) {
   const idx = new PointIndex(1e-7 * Math.max(1, W));
   const rank = e => e.name ? 2 : 1;
+  // a dot shows only where something visible in the scaffolding makes the point; pattern lines alone don't keep a dot up
   const put = e => {
     if (Math.abs(e.p[0]) > W || Math.abs(e.p[1]) > W) return;
+    if (e.vis == null) e.vis = !e.hid && !e.pat;
+    e.hid = !e.vis;
     const f = idx.find(e.p);
     if (f < 0) { idx.add(e); return; }
-    const o = idx.list[f], keepHid = !!o.hid && !!e.hid;
+    const o = idx.list[f], vis = !!(o.vis || e.vis), keepHid = !vis;
     // a point that scaffolding makes wins over one only pattern lines make
     const win = !!o.pat !== !!e.pat ? (o.pat ? e : o) : rank(e) > rank(o) ? e : o;
     if (win === e) { if (!e.name && o.name) { e.name = o.name; delete e.desc; } idx.list[f] = Object.assign(e, { p: o.p }); }
-    idx.list[f].nosnap = !!(o.nosnap && e.nosnap); idx.list[f].hid = keepHid; idx.list[f].anchor = !!(o.anchor || e.anchor);
+    idx.list[f].nosnap = !!(o.nosnap && e.nosnap); idx.list[f].hid = keepHid; idx.list[f].vis = vis; idx.list[f].anchor = !!(o.anchor || e.anchor);
   };
   const named = [];
   for (const el of doc.els) if (!el.broken) named.push(...elementParts(el).pts.map((q, part) => Object.assign(q, { seed: el.id, part, Ts: tf(el), hid: !!el.hidden, nosnap: !!el.hidden, pat: el.layer === 'pattern', anchor: el.layer === 'pattern' })));
   // a named point goes out of sight with the steps that make it
   const hidRef = r => refIds(r).some(id => { const e = doc.els.find(x => x.id === id); return e && e.hidden; });
-  for (const l of doc.labels) if (l.ref && !l.gone) named.push({ p: l.p, name: l.name, fixed: true, lref: l.ref, hid: hidRef(l.ref), nosnap: hidRef(l.ref), pat: refIds(l.ref).some(id => { const e = doc.els.find(x => x.id === id); return e && e.layer === 'pattern'; }), Ts: [{ m: [1, 0, 0, 1], t: [0, 0] }] });
+  for (const l of doc.labels) if (l.ref && !l.gone) named.push({ p: l.p, name: l.name, fixed: true, lref: l.ref, hid: hidRef(l.ref), vis: !hidRef(l.ref), nosnap: hidRef(l.ref), pat: refIds(l.ref).some(id => { const e = doc.els.find(x => x.id === id); return e && e.layer === 'pattern'; }), Ts: [{ m: [1, 0, 0, 1], t: [0, 0] }] });
   for (const q of named) q.Ts.forEach((T, ti) => {
     if (q.fixed && ti > 0) return;
-    const e = { p: apply(T, q.p), seed: q.seed, hid: !!q.hid, nosnap: !!q.nosnap, pat: !!q.pat, anchor: !!q.anchor, ref: q.lref ? JSON.parse(JSON.stringify(q.lref)) : { k: 'pt', id: q.seed, part: q.part, img: ti } };
+    const e = { p: apply(T, q.p), seed: q.seed, vis: q.vis, hid: !!q.hid, nosnap: !!q.nosnap, pat: !!q.pat, anchor: !!q.anchor, ref: q.lref ? JSON.parse(JSON.stringify(q.lref)) : { k: 'pt', id: q.seed, part: q.part, img: ti } };
     if (ti === 0 && q.name) e.name = q.name; else e.desc = q.name ? 'a copy of ' + q.name : (ti ? 'a copy of ' : '') + q.desc;
     put(e);
   });
-  allIntersections(curves, W, (i, j, h) => { const A = curves[i], B = curves[j]; put({ p: h.p, hid: A.hid || B.hid, nosnap: !!(A.nosnap || B.nosnap), pat: A.layer === 'pattern' || B.layer === 'pattern', anchor: A.layer === 'pattern' && B.layer === 'pattern', desc: curveName(A) + ' crosses ' + curveName(B), ref: { k: 'x', a: { id: A.seed, part: A.part, img: A.img }, b: { id: B.seed, part: B.part, img: B.img }, near: h.p.slice() } }); });
+  allIntersections(curves, W, (i, j, h) => { const A = curves[i], B = curves[j]; put({ p: h.p, vis: !(A.hid || B.hid) && !(A.layer === 'pattern' && B.layer === 'pattern'), hid: A.hid || B.hid, nosnap: !!(A.nosnap || B.nosnap), pat: A.layer === 'pattern' || B.layer === 'pattern', anchor: A.layer === 'pattern' && B.layer === 'pattern', desc: curveName(A) + ' crosses ' + curveName(B), ref: { k: 'x', a: { id: A.seed, part: A.part, img: A.img }, b: { id: B.seed, part: B.part, img: B.img }, near: h.p.slice() } }); });
   return idx.list;
 }
 
