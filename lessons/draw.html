@@ -17,7 +17,7 @@
 <div class="wrap">
 <header class="top"><a class="crumb" href="./">Lee’s star patterns</a><span class="kicker">By hand</span><h1>Two rosettes and the peripheral circle</h1></header>
 
-<p class="lede">This page is a drawing exercise to go with <a href="typeone.html#peri">Lesson 4</a>. You set out two star centers, find the peripheral circle between them, and then build each rosette from it. Every length comes from the construction, so nothing is measured except the first line and the angles.</p>
+<p class="lede">This page is a drawing exercise to go with <a href="typeone.html#peri">Lesson 4</a>. You set out two star centers, find the peripheral circle between them, build each rosette from it, and then fill the gap between the rosettes so that the pattern can repeat. Every length comes from the construction, so nothing is measured except the first line and the angles.</p>
 
 <p><b>You need</b> a ruler, a compass, a protractor and a sharp pencil. The steps use a line 20 cm long; scale everything if your paper is smaller.</p>
 
@@ -36,8 +36,21 @@
 <h2 id="why">Why it works</h2>
 <p>The point P is where the first in-between radius from each center crosses, which Lee calls \(m_1.n_1\). The circle about P through T is the peripheral circle: it touches the line MN at T and passes through one tip of each rosette (Lesson 4, Results 1 and 2). That is what the check step confirms.</p>
 <p>Lee’s width rule (p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=34" target="_blank" rel="noopener">30</a>) says that each rosette’s outer mid-circle, the circle through the outer corners of its kites, touches the peripheral circle. Setting the compass from the center to the nearest point of the peripheral circle uses that rule directly, so the width of the rays is constructed and never chosen.</p>
-<p>The sides of the rays are parallel to the rays themselves, and each one passes through two kite corners (Lesson 1, Result 1). In a rosette with \(n\) points those two corners are \(n/2 - 1\) places apart, which is where “four places” for 10, “five” for 12 and “three” for 8 come from.</p>
-<p class="note">For 10 &amp; 10 the three tips on the peripheral circle are corners of a regular pentagon. For 12 &amp; 8 they are unevenly spaced, so the star that sits between the rosettes leans toward one of them (Lesson 4, Result 7).</p>
+<p>For 10 &amp; 10, and for the 8-rosette of 12 &amp; 8, each cap is part of the regular polygon through the tips. Then the sides of the rays come out parallel to the rays, and each side passes through two kite corners (Lesson 1, Result 1). In a rosette with \(n\) points those two corners are \(n/2 - 1\) places apart, which is where “four places” for 10 and “three” for 8 come from.</p>
+
+<h2 id="unequal">Unequal rosettes</h2>
+<p>Two rosettes of different sizes cannot both have caps like that. Where two rosettes share a tip, Lee normally has the four caps form two straight lines crossing at the tip (p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=9" target="_blank" rel="noopener">4</a>), and the two polygons meet the line MN at different angles. In his Type I drawings (p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=33" target="_blank" rel="noopener">29</a>) the <i>n</i>-rosette keeps the polygon caps, and the <i>m</i>-rosette’s caps follow them through the shared tip. So for 12 &amp; 8 the 12-rosette’s tips are a little sharper than a 12-sided polygon’s: 135°, the corner of the octagon, where the polygon would give 150°.</p>
+<p>The shoulder is then fixed by Lee’s rule for rosettes in general (pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=14" target="_blank" rel="noopener">9</a>–<a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=15" target="_blank" rel="noopener">10</a>): it is as far from the tip as from the kite corner. With caps that are sharper than the polygon’s, this makes the two sides of each ray lean toward each other slightly as they go outward. For 12 &amp; 8 the lean is 7.5°.</p>
+
+<h2 id="gap">Filling the gap</h2>
+<p>Lee gives no written rule for the lines between the rosettes; he draws them (p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=33" target="_blank" rel="noopener">29</a>) and describes the result (pp. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=49" target="_blank" rel="noopener">45</a>, <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=76" target="_blank" rel="noopener">74</a>). Measuring his drawings gives three rules, and all three are extensions of lines that are already on the page.</p>
+<ol>
+<li>At every tip that is not shared with a neighboring rosette, each cap continues straight past the tip.</li>
+<li>A continued cap from the <i>m</i>-rosette and one from the <i>n</i>-rosette meet above the peripheral circle. Both stop there. Their meeting point is the last corner of the peripheral star.</li>
+<li>The other continued cap of the <i>m</i>-rosette runs exactly through the center C of the rhombus, and on to the matching tip of the <i>m</i>-rosette at the opposite corner.</li>
+</ol>
+<p>These lines enclose a six-sided cell on each side of C. Lee observes (p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=76" target="_blank" rel="noopener">74</a>) that it is “congruent” to a petal of the <i>m</i>-rosette, and for 10 &amp; 10 that the two cells’ inner points meet at the center of the rhombus (p. <a href="https://tilingsearch.mit.edu/tony/spart1.pdf#page=49" target="_blank" rel="noopener">45</a>). I checked the three rules by calculation for all eight pairs of the (3×2) family: with them, the cell matches the petal side for side, and the long line passes through C exactly.</p>
+<p class="note">For 10 &amp; 10 the three tips on the peripheral circle are corners of a regular pentagon, and the peripheral star is the outline of a regular five-pointed star. For 12 &amp; 8 the tips are unevenly spaced, so the star leans toward one rosette (Lesson 4, Result 7).</p>
 
 <nav class="next"><a href="typeone.html">← Lesson 4: Type I patterns</a><a href="./">All lessons</a></nav>
 <footer>© 2026 April Albertine. Written from Tony Lee’s notebooks (scans at <a href="https://tilingsearch.mit.edu/tony/" target="_blank" rel="noopener">Tiling Search, MIT</a>); text and diagrams are my own.</footer>
@@ -50,26 +63,40 @@
 const D=Math.PI/180,tn=a=>Math.tan(a*D),M=[0,0],N=[1,0];
 const NEW='var(--focus)',PER='var(--accent)',MID='#7F77DD',OLD='var(--rad)',INK='var(--ink)';
 const WORD={3:'three',4:'four',5:'five'},f1=v=>(Math.round(v*10)/10).toString();
-let G,cap,s=0,V;
+const pol=(c,r,a)=>[c[0]+r*Math.cos(a*D),c[1]+r*Math.sin(a*D)];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// where the line through p at angle a meets the line through q at angle b
+function meet(p,a,q,b){const u=[Math.cos(a*D),Math.sin(a*D)],v=[Math.cos(b*D),Math.sin(b*D)],d=u[0]*v[1]-u[1]*v[0],w=sub(q,p),t=(w[0]*v[1]-w[1]*v[0])/d;return[p[0]+u[0]*t,p[1]+u[1]*t];}
+// one ray of a rosette, in its own frame (center at the origin, ray along +x): tip a, shoulder g, kite corner b, star tip c, star corner d
+// capAng is the angle between a cap and the ray. Lee's rule (pp. 14-15): the shoulder is as far from the tip as from the kite corner.
+function petal(R,h,capAng){const rm=R*(1-Math.sin(h*D))/Math.cos(h*D),a=[R,0],b=pol([0,0],rm,h),u=[Math.cos((180-capAng)*D),Math.sin((180-capAng)*D)],dd=sub(a,b),t=-(dd[0]*dd[0]+dd[1]*dd[1])/(2*(dd[0]*u[0]+dd[1]*u[1])),g=[a[0]+t*u[0],a[1]+t*u[1]],sd=Math.atan2(g[1]-b[1],g[0]-b[0])/D;
+ return{R,h,rm,a,g,b,c:meet(b,sd,[0,0],2*h),d:meet(b,sd,[0,0],3*h),cap:t,rg:Math.hypot(g[0],g[1])};}
+let G,cap,s=0,V,TOTAL;
 function setup(m,n){
- const hm=180/m,hn=180/n,x=tn(hn)/(tn(hm)+tn(hn)),rho=x*tn(hm);
- G={m,n,hm,hn,x,rho,P:[x,rho],T:[x,0],RO:{M:{C:M,R:x,n:m,a0:0},N:{C:N,R:1-x,n:n,a0:180}}};
+ const hm=180/m,hn=180/n,x=tn(hn)/(tn(hm)+tn(hn)),rho=x*tn(hm),same=m===n;
+ const cc=Math.cos(3*hm*D),C=pol(M,cc,3*hm),Mt=pol(M,x,2*hm),Nt=pol(N,1-x,180-2*hn);
+ G={m,n,hm,hn,x,rho,same,P:[x,rho],T:[x,0],C,Mt,Nt,Vp:meet(Mt,2*hm+90+hn,Nt,90-3*hn),
+  RO:{M:Object.assign({C:M,n:m,a0:0},petal(x,hm,90-hn)),N:Object.assign({C:N,n:n,a0:180},petal(1-x,hn,90-hn))}};
  const rc=(nm,k)=>{const h=180/k;return['Now the '+k+'-rosette at '+nm+'. Mark a tip every '+(360/k)+'° around the circle, starting at T, and join neighbors lightly.','Set the compass from '+nm+' to the nearest point of the peripheral circle, which lies on the '+h+'° ray. Draw that circle about '+nm+'.','Mark where it crosses the in-between directions: '+h+'°, '+(h*3)+'°, '+(h*5)+'° and so on, measured from the line.','Lightly join each of these marks to the one '+WORD[k/2-1]+' places around.','Ink each ray: from the tip, go along the outer edge to the side line, then follow the side line inward through two crossings and stop at the third.'];};
- cap=['Draw a line and mark M and N on it, 20 cm apart.','At M, draw rays at '+hm+'° and '+(2*hm)+'° above the line. At N, draw rays at '+hn+'° and '+(2*hn)+'°, leaning back toward M.','Mark P where the '+hm+'° ray from M and the '+hn+'° ray from N cross. Drop a perpendicular from P to the line and mark T. '+(m===n?'T is the midpoint, 10 cm from M.':'T is about '+f1(20*x)+' cm from M.'),'Draw a circle about M through T, and one about N through T. They touch at T.','Draw the circle about P through T. This is the peripheral circle. Its radius is about '+f1(20*rho)+' cm.','Check: it passes through the point where the '+(2*hm)+'° ray meets the circle about M, and where the '+(2*hn)+'° ray meets the circle about N.'].concat(rc('M',m),rc('N',n),['Both rosettes, with the peripheral circle between them.']);
+ const rcM=()=>['Now the '+m+'-rosette at M. Mark a tip every '+(360/m)+'° around the circle, starting at T. Do not join them: this rosette’s caps are not the sides of a '+m+'-sided polygon.','Set the compass from M to the nearest point of the peripheral circle, which lies on the '+hm+'° ray. Draw that circle about M.','Mark where it crosses the in-between directions: '+hm+'°, '+(hm*3)+'°, '+(hm*5)+'° and so on, measured from the line.','The caps at T. Lay the ruler along each of the '+n+'-rosette’s two caps at T and continue the line through T into this rosette. On each line mark the shoulder: the point that is as far from T as from the nearest mark of the last step.','Draw a circle about M through the two shoulders. From every other tip, step the distance from T to a shoulder onto this circle, once on each side, and join the tip to those two points. These are the caps.','Lightly rule a line from every shoulder through its nearest mark and on inward. Then ink each ray: tip, shoulder, and inward along that line through two crossings, stopping at the third.'];
+ G.nN=5;G.nM=same?5:6;
+ cap=['Draw a line and mark M and N on it, 20 cm apart.','At M, draw rays at '+hm+'° and '+(2*hm)+'° above the line. At N, draw rays at '+hn+'° and '+(2*hn)+'°, leaning back toward M.','Mark P where the '+hm+'° ray from M and the '+hn+'° ray from N cross. Drop a perpendicular from P to the line and mark T. '+(same?'T is the midpoint, 10 cm from M.':'T is about '+f1(20*x)+' cm from M.'),'Draw a circle about M through T, and one about N through T. They touch at T.','Draw the circle about P through T. This is the peripheral circle. Its radius is about '+f1(20*rho)+' cm.','Check: it passes through the point where the '+(2*hm)+'° ray meets the circle about M, and where the '+(2*hn)+'° ray meets the circle about N.']
+  .concat(rc('N',n),same?rc('M',m):rcM(),['Now the gap between the rosettes. Draw one more ray from M, at '+(3*hm)+'°. Mark C where it crosses the '+(2*hn)+'° ray from N. C is the center of the rhombus.','Go to the M-rosette’s tip on the '+(2*hm)+'° ray. Continue both of its caps straight past the tip. One of them runs exactly to C: draw it all the way.','Go to the N-rosette’s tip on the '+(2*hn)+'° ray. Continue its cap past the tip until it meets the other line from the last step. Stop both lines there. This closes the peripheral star.','The whole rhombus. Every other line in the gap is a mirror image of the three you just drew. The lines through C run straight on to the rosette at the opposite corner.']);
+ TOTAL=cap.length;
 }
 const X=p=>(V.ox+p[0]*V.sc).toFixed(1),Y=p=>(V.oy-p[1]*V.sc).toFixed(1);
-const pol=(c,r,a)=>[c[0]+r*Math.cos(a*D),c[1]+r*Math.sin(a*D)];
 const ln=(a,b,c,wd,d)=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${c}" stroke-width="${wd}"${d?' stroke-dasharray="4 4"':''} stroke-linecap="round"/>`;
 const ci=(c,r,col,wd)=>`<circle cx="${X(c)}" cy="${Y(c)}" r="${(r*V.sc).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${wd}"/>`;
 const dot=(p,col,r)=>`<circle cx="${X(p)}" cy="${Y(p)}" r="${r||4}" fill="${col}"/>`;
 const tx=(p,t,dx,dy,col)=>`<text x="${(+X(p)+dx).toFixed(0)}" y="${(+Y(p)+dy).toFixed(0)}" text-anchor="middle" style="font:500 14px var(--body);fill:${col||INK}">${t}</text>`;
 const st=(k,n)=>k===n?[NEW,2]:[OLD,1];
 const W=380,H=340,fit=b=>{const sc=Math.min((W-24)/(b[1]-b[0]),(H-44)/(b[3]-b[2]));return{sc,ox:W/2-sc*(b[0]+b[1])/2,oy:H/2-6+sc*(b[2]+b[3])/2};};
-function geo(o){const h=180/o.n,rm=o.R*(1-Math.sin(h*D))/Math.cos(h*D);return{h,rm,w:rm*Math.sin(h*D)};}
-function ink(o,wd){const{h,w}=geo(o),t=w/(o.R*Math.sin(2*h*D)),gx=o.R-t*o.R*(1-Math.cos(2*h*D)),dx=w/tn(3*h);let r='';
- for(let k=0;k<o.n;k++){const a=(o.a0+2*h*k)*D,ro=q=>[o.C[0]+q[0]*Math.cos(a)-q[1]*Math.sin(a),o.C[1]+q[0]*Math.sin(a)+q[1]*Math.cos(a)];
-  r+=`<polyline points="${[[dx,w],[gx,w],[o.R,0],[gx,-w],[dx,-w]].map(ro).map(q=>X(q)+','+Y(q)).join(' ')}" fill="none" stroke="${INK}" stroke-width="${wd}" stroke-linejoin="round" stroke-linecap="round"/>`;}return r;}
-function ros(o,k){const{h,rm}=geo(o),sg=o.a0?-1:1;let r='',c=st(1,k);
+// a point of ray k of rosette o, from the ray's own frame; side = 1 or -1
+const at=(o,k,q,side)=>{const a=(o.a0+2*o.h*k)*D;return[o.C[0]+q[0]*Math.cos(a)-side*q[1]*Math.sin(a),o.C[1]+q[0]*Math.sin(a)+side*q[1]*Math.cos(a)];};
+function ink(o,wd,col){let r='';for(let k=0;k<o.n;k++){const pts=[at(o,k,o.d,1),at(o,k,o.c,1),at(o,k,o.b,1),at(o,k,o.g,1),at(o,k,o.a,1),at(o,k,o.g,-1),at(o,k,o.b,-1),at(o,k,o.c,-1),at(o,k,o.d,-1)];
+  r+=`<polyline points="${pts.map(q=>X(q)+','+Y(q)).join(' ')}" fill="none" stroke="${col||INK}" stroke-width="${wd}" stroke-linejoin="round" stroke-linecap="round"/>`;}return r;}
+// a rosette whose caps are polygon sides and whose rays have parallel sides
+function ros(o,k){const h=o.h,rm=o.rm,sg=o.a0?-1:1;let r='',c=st(1,k);
  r+=ln(o.C,pol(o.C,o.R*1.15,o.a0+sg*h),OLD,1,true);
  for(let i=0;i<o.n;i++)r+=ln(pol(o.C,o.R,o.a0+2*h*i),pol(o.C,o.R,o.a0+2*h*i+2*h),c[0],c[1]);
  for(let i=0;i<o.n;i++)r+=dot(pol(o.C,o.R,o.a0+2*h*i),k===1?NEW:OLD,k===1?4:2.5);
@@ -77,34 +104,61 @@ function ros(o,k){const{h,rm}=geo(o),sg=o.a0?-1:1;let r='',c=st(1,k);
  if(k>=4){c=st(4,k);for(let i=0;i<o.n;i++)r+=ln(pol(o.C,rm,o.a0+h+2*h*i),pol(o.C,rm,o.a0+h+2*h*i+180-2*h),c[0],c[1]);}
  if(k>=3)for(let i=0;i<o.n;i++)r+=dot(pol(o.C,rm,o.a0+h+2*h*i),k===3?NEW:MID,k===3?4.5:3);
  if(k===5)r+=ink(o,2.2);return r;}
+// the larger rosette of an unequal pair: caps follow the other rosette's, shoulders by Lee's equal-length rule
+function rosM(o,k){const h=o.h,rm=o.rm;let r='';
+ r+=ln(o.C,pol(o.C,o.R*1.15,o.a0+h),OLD,1,true);
+ for(let i=0;i<o.n;i++)r+=dot(pol(o.C,o.R,o.a0+2*h*i),k===1?NEW:OLD,k===1?4:2.5);
+ if(k>=2){r+=ci(o.C,rm,k===2?NEW:MID,k===2?2:1);if(k===2)r+=ln(o.C,pol(o.C,rm,o.a0+h),NEW,2);}
+ if(k>=5)r+=ci(o.C,o.rg,k===5?NEW:OLD,k===5?1.5:1);
+ if(k>=4)for(const sd of[1,-1]){const a=at(o,0,o.a,1),g=at(o,0,o.g,sd),e=[a[0]+(g[0]-a[0])*1.7,a[1]+(g[1]-a[1])*1.7],c=st(4,k);r+=ln(a,e,c[0],c[1]);}
+ if(k===4){const a=o.a,b=o.b,mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],dv=[-(b[1]-a[1]),b[0]-a[0]];for(const sd of[1,-1]){r+=ln(at(o,0,a,1),at(o,0,b,sd),NEW,1,true)+ln(at(o,0,[mid[0]-dv[0]*.9,mid[1]-dv[1]*.9],sd),at(o,0,[mid[0]+dv[0]*.9,mid[1]+dv[1]*.9],sd),NEW,1,true);}}
+ if(k>=5){const c=st(5,k);for(let i=1;i<o.n;i++)for(const sd of[1,-1])r+=ln(at(o,i,o.a,1),at(o,i,o.g,sd),c[0],c[1]);}
+ if(k>=3)for(let i=0;i<o.n;i++)r+=dot(pol(o.C,rm,o.a0+h+2*h*i),k===3?NEW:MID,k===3?4.5:3);
+ if(k>=4)for(let i=0;i<(k>=5?o.n:1);i++)for(const sd of[1,-1])r+=dot(at(o,i,o.g,sd),k===4||(k===5&&i>0)?NEW:OLD,k===4?4.5:3);
+ if(k===6)r+=ink(o,2.2);return r;}
 function draw(){
- const n=s+1,{x,rho,P,T,hm,hn,RO}=G;let h='';
- const vw=n<=4||n===17?'A':n<=6?'B':n<=11?'M':'N';
- const top=Math.max(.42,rho*2.4);
- V=fit(n<=3?[-.08,1.08,-.1,top]:vw==='A'?[-x,2-x,-Math.max(x,1-x),Math.max(x,1-x)]:vw==='B'?[-.03,1.03,-.09,Math.max(.5,rho*2.6)]:vw==='M'?[-x,x+rho,-x,x]:[x-rho,2-x,x-1,1-x]);
- const lay=vw==='A'||vw==='B';
- let c=st(1,n);h+=ln([-3,0],[4,0],c[0],c[1]);
- if(n>=2&&n<=6){c=st(2,n);h+=ln(M,pol(M,.85,hm),c[0],c[1],true)+ln(M,pol(M,.85,2*hm),c[0],c[1])+ln(N,pol(N,.75,180-hn),c[0],c[1],true)+ln(N,pol(N,.75,180-2*hn),c[0],c[1]);}
+ const n=s+1,{x,rho,P,T,hm,hn,RO,C,Mt,Nt,Vp,same}=G;let h='';
+ const n0=6,nN=n0+G.nN,nM=nN+G.nM,g1=nM+1,g2=nM+2,g3=nM+3,last=TOTAL;
+ const vw=n<=4?'A':n<=6?'B':n<=nN?'N':n<=nM?(!same&&n-nN===4?'Z':'M'):n<last?'G':'R';
+ const rmax=Math.max(x,1-x),top=Math.max(.42,rho*2.4);
+ const Ms=[2*C[0],2*C[1]],Ns=[2*C[0]-1,2*C[1]];
+ V=fit(n<=3?[-.08,1.08,-.1,top]:vw==='A'?[-x,2-x,-rmax,rmax]:vw==='B'?[-.03,1.03,-.09,Math.max(.5,rho*2.6)]:vw==='M'?[-x,x+rho,-x,x]:vw==='Z'?[x-.27,x+.09,-.17,.17]:vw==='N'?[x-rho,2-x,x-1,1-x]:vw==='G'?[Math.min(.12,C[0]-.12),.95,-.06,C[1]+.06]:[Math.min(0,Ns[0])-.3,Math.max(1,Ms[0])+.3,-.3,Ms[1]+.3]);
+ const lay=vw==='A'||vw==='B'||vw==='G'||vw==='R';
+ let c=st(1,n);if(vw!=='R')h+=ln([-3,0],[4,0],c[0],c[1]);
+ if(vw==='R'){for(const[a,b]of[[M,N],[N,Ms],[Ms,Ns],[Ns,M]])h+=ln(a,b,PER,1.2,true);}
+ if(n>=2&&(n<=6||vw==='G')){c=st(2,n);h+=ln(M,pol(M,.85,hm),c[0],c[1],true)+ln(M,pol(M,.85,2*hm),c[0],c[1])+ln(N,pol(N,.75,180-hn),c[0],c[1],true)+ln(N,pol(N,.75,180-2*hn),c[0],c[1]);}
  if(n>=3&&n<=6){c=st(3,n);h+=ln(P,T,c[0],c[1]);}
- if(n>=4){c=st(4,n);if(vw!=='N')h+=ci(M,x,c[0],c[1]);if(vw!=='M')h+=ci(N,1-x,c[0],c[1]);}
- if(n>=5)h+=ci(P,rho,n===5?NEW:PER,2);
- if(vw==='M')h+=ros(RO.M,n-6);
- if(vw==='N')h+=ros(RO.N,n-11);
- if(n===17)h+=ink(RO.M,1.6)+ink(RO.N,1.6);
- if(lay){h+=dot(M,n===1?NEW:INK,3)+dot(N,n===1?NEW:INK,3)+tx(M,'M',0,20)+tx(N,'N',0,20);
-  if(n>=3){h+=dot(T,n===3?NEW:INK,n===3?4.5:3)+tx(T,'T',12,20);if(n<17)h+=dot(P,n===3?NEW:INK,n===3?4.5:3)+tx(P,'P',n>=5?14:0,n>=5?5:-9,n===3?NEW:INK);}}
- else{const o=vw==='M'?M:N;h+=dot(o,INK,3)+tx(o,vw,vw==='M'?-12:12,18)+dot(T,INK,3)+tx(T,'T',vw==='M'?10:-10,18);}
- if(n===6)for(const q of[T,pol(M,x,2*hm),pol(N,1-x,180-2*hn)])h+=dot(q,NEW,5.5);
+ if(n>=4&&vw!=='R'){c=st(4,n);if(vw!=='N')h+=ci(M,x,c[0],c[1]);if(vw!=='M'&&vw!=='Z')h+=ci(N,1-x,c[0],c[1]);}
+ if(n>=5&&vw!=='R')h+=ci(P,rho,n===5?NEW:PER,2);
+ if(vw==='N')h+=ros(RO.N,n-n0);
+ if(vw==='M'||vw==='Z'){h+=ink(RO.N,1.4,OLD);h+=same?ros(RO.M,n-nN):rosM(RO.M,n-nN);}
+ if(vw==='G'){h+=ink(RO.M,1.6)+ink(RO.N,1.6);
+  if(n>=g1){c=st(g1,n);h+=ln(M,pol(M,.85,3*hm),c[0],c[1]);}
+  if(n>=g2){c=n===g2?[NEW,2.2]:[INK,1.6];h+=ln(Mt,C,c[0],c[1]);const e=n===g2?[Mt[0]+(Vp[0]-Mt[0])*1.8,Mt[1]+(Vp[1]-Mt[1])*1.8]:Vp;h+=ln(Mt,e,c[0],c[1]);}
+  if(n>=g3){h+=ln(Nt,Vp,NEW,2.2)+dot(Vp,NEW,4);}
+  if(n>=g1)h+=dot(C,n===g1?NEW:INK,n===g1?4.5:3)+tx(C,'C',-12,-6,n===g1?NEW:INK);
+  if(n===g2)h+=dot(Mt,NEW,4.5);if(n===g3)h+=dot(Nt,NEW,4.5);}
+ if(vw==='R'){const A0=Math.atan2(Ms[1],Ms[0])/D,ros4=[[RO.M,M,0],[RO.N,N,180],[RO.M,Ms,180],[RO.N,Ns,0]];
+  for(const[o,cn,a0]of ros4)h+=ink(Object.assign({},o,{C:cn,a0}),1.5);
+  // the three gap lines, mirrored in both diagonals of the rhombus
+  const refl=(p,A,B)=>{const d=sub(B,A),L=d[0]*d[0]+d[1]*d[1],t=((p[0]-A[0])*d[0]+(p[1]-A[1])*d[1])/L,f=[A[0]+d[0]*t,A[1]+d[1]*t];return[2*f[0]-p[0],2*f[1]-p[1]];};
+  let segs=[[Mt,C],[Mt,Vp],[Nt,Vp]];segs=segs.concat(segs.map(q=>q.map(p=>refl(p,N,Ns))));segs=segs.concat(segs.map(q=>q.map(p=>refl(p,M,Ms))));
+  for(const[a,b]of segs)h+=ln(a,b,NEW,2);
+  h+=dot(C,INK,3)+tx(C,'C',12,5)+dot(M,INK,3)+dot(N,INK,3)+tx(M,'M',-12,16)+tx(N,'N',12,16);}
+ else if(lay){h+=dot(M,n===1?NEW:INK,3)+dot(N,n===1?NEW:INK,3)+tx(M,'M',0,20)+tx(N,'N',0,20);
+  if(n>=3){h+=dot(T,n===3?NEW:INK,n===3?4.5:3)+tx(T,'T',12,20);if(vw!=='G')h+=dot(P,n===3?NEW:INK,n===3?4.5:3)+tx(P,'P',n>=5?14:0,n>=5?5:-9,n===3?NEW:INK);}}
+ else{const o=vw==='N'?N:M,nm=vw==='N'?'N':'M';h+=dot(o,INK,3)+tx(o,nm,nm==='M'?-12:12,18)+dot(T,INK,3)+tx(T,'T',nm==='M'?12:-10,18);}
+ if(n===6)for(const q of[T,Mt,Nt])h+=dot(q,NEW,5.5);
  document.getElementById('cv').innerHTML=h;
- document.getElementById('sn').textContent='Step '+n+' of 17';
+ document.getElementById('sn').textContent='Step '+n+' of '+TOTAL;
  document.getElementById('cp').textContent=cap[s];
  document.querySelectorAll('#list li').forEach((li,i)=>li.classList.toggle('on',i===s));
 }
 function list(){const ol=document.getElementById('list');ol.innerHTML='';cap.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{s=i;draw();document.getElementById('stepper').scrollIntoView({behavior:'smooth',block:'start'});};li.appendChild(b);ol.appendChild(li);});}
-function pick(m,n){setup(m,n);list();document.querySelectorAll('[data-pair]').forEach(b=>{const on=b.dataset.pair===m+','+n;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});draw();try{localStorage.setItem('lee-draw-pair',m+','+n);}catch(e){}}
-document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{const[m,n]=b.dataset.pair.split(',').map(Number);pick(m,n);});
-document.getElementById('pv').onclick=()=>{s=(s+16)%17;draw();};
-document.getElementById('nx').onclick=()=>{s=(s+1)%17;draw();};
+function pick(m,n){setup(m,n);if(s>=TOTAL)s=TOTAL-1;list();document.querySelectorAll('[data-pair]').forEach(b=>{const on=b.dataset.pair===m+','+n;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});draw();try{localStorage.setItem('lee-draw-pair',m+','+n);}catch(e){}}
+document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{const[m,n]=b.dataset.pair.split(',').map(Number);s=0;pick(m,n);});
+document.getElementById('pv').onclick=()=>{s=(s+TOTAL-1)%TOTAL;draw();};
+document.getElementById('nx').onclick=()=>{s=(s+1)%TOTAL;draw();};
 let p0='10,10';try{const v=localStorage.getItem('lee-draw-pair');if(v==='12,8'||v==='10,10')p0=v;}catch(e){}
 pick(...p0.split(',').map(Number));
 })();
