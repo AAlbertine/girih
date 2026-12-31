@@ -137,6 +137,10 @@
 
 <h2 id="angles">5. Angles as fractions of π</h2>
 <p>Lee writes every angle as a fraction of 180°, and insists (p. 8) that a fraction like 2/10 must <em>not</em> be reduced to 1/5. The denominator tells you which star the angle belongs to: 2/10 is “two divisions of a 10-star”, while 1/5 would suggest a 5-star. Below I write the π explicitly, so Lee’s “2/<i>m</i>” is \(2\pi/m\).</p>
+<figure>
+  <svg id="figFrac" class="med-svg narrow" role="img" aria-label="The center of a 10-star with its ten principal radii and ten interradii; one division of 18 degrees and one of 36 degrees are shaded"></svg>
+  <figcaption>The center of a 10-star. Solid lines are principal radii (they run to the tips) and dashed lines are the interradii between them. The space around the center is cut into 20 equal divisions of 18°. One division is 1/10 of 180°; the step from one principal radius to the next is two divisions, 2/10.</figcaption>
+</figure>
 <p>All of Lee’s angle formulas for Type I (p. 67) are sums and differences of 2/<i>m</i> and 2/<i>n</i>, the angles between principal radii, because the lines he measures run in the directions of the stars’ principal radii (his diagram on p. 68). This result is what turns that into arithmetic.</p>
 <div class="prop">
 <p><b>Result 4.</b> A line parallel to the principal radius \(m_{2k}\) and a line parallel to the principal radius \(n_{2j}\) cross at the angle</p>
@@ -149,8 +153,16 @@
 </div>
 <p>With \(k = j = 1\) this gives the two angles where \(m_2\) and \(n_2\) cross at \(m_2.n_2\). Lee calls them <i>a</i> and <i>d</i> (p. 67):</p>
 \[ a = \frac{2\pi}{m} + \frac{2\pi}{n}, \qquad d = \pi - \frac{2\pi}{m} - \frac{2\pi}{n}. \]
+<figure>
+  <svg id="figAD" class="med-svg" role="img" aria-label="For 12 and 8: the radius m2 from M and the radius n2 from N cross at the point m2.n2, making the angles a and d; a second pair of lines parallel to them crosses at the same angles"></svg>
+  <figcaption>12 &amp; 8. The radius \(m_2\) leaves M at 2/12 (30°) and \(n_2\) leaves N at 2/8 (45°). In the triangle they make with MN the third angle is <i>d</i> = 180° − 30° − 45° = 105°, and the angle beside it is <i>a</i> = 30° + 45° = 75°. The dashed pair is parallel to the two radii and crosses at the same angles, which is all Result 4 says.</figcaption>
+</figure>
 <p><i>d</i> is the angle of the second collateral triangle at \(m_2.n_2\). Two more of Lee’s angles come from the right triangles made by dropping the perpendicular from \(m_1.n_1\) to the median point:</p>
 \[ i = \frac{\pi}{2} - \frac{\pi}{n}, \qquad j = \frac{\pi}{2} - \frac{\pi}{m}. \]
+<figure>
+  <svg id="figIJ" class="med-svg" role="img" aria-label="For 12 and 8: the triangle M, N, m1.n1 with the perpendicular dropped to the median point, showing the angles 1/m at M, 1/n at N, and j and i at m1.n1"></svg>
+  <figcaption>12 &amp; 8. The interradii \(m_1\) and \(n_1\) meet at \(m_1.n_1\), and the perpendicular from there lands on the median point. Each of the two right triangles has angles adding to 180°, so <i>j</i> = 90° − 15° = 75° on M’s side and <i>i</i> = 90° − 22.5° = 67.5° on N’s side.</figcaption>
+</figure>
 <p>They are the angles at \(m_1.n_1\) in the right triangles with N and with M, since the other acute angles there are \(\pi/n\) and \(\pi/m\). On p. 67 Lee lists these and nine more (<i>b, c, e, f, g, h, k, t, u, v</i>), all built the same way from 2/<i>m</i> and 2/<i>n</i>.</p>
 <p>There is one more trick, the boxed identities on p. 68. Since <i>p</i>/<i>m</i> + <i>q</i>/<i>n</i> = ½ ties <i>m</i> and <i>n</i> together, any formula in both can be rewritten in just one of them.</p>
 <div class="prop">
@@ -364,6 +376,42 @@
     return g;
   }
 
+
+  // Section 5 figures: angles as fractions
+  (function(){
+    const mk=(svg,vb)=>{svg.setAttribute('viewBox',vb);return el('g',{class:'med'},svg);};
+    const D=Math.PI/180;
+    const L=(g,a,b,cls)=>el('line',{x1:a[0],y1:-a[1],x2:b[0],y2:-b[1],class:cls},g);
+    const T=(g,p,s,cls,size,it)=>{const t=el('text',{x:p[0],y:-p[1],class:cls||'ml','font-size':size||0.04,'text-anchor':'middle','dominant-baseline':'central'},g);if(it)t.setAttribute('font-style','italic');t.textContent=s;return t;};
+    const wedge=(g,c,r,t0,t1,lab,lr,it)=>{const a=add(c,mul(dir(t0*D),r)),b=add(c,mul(dir(t1*D),r));
+      el('path',{d:`M${P(c)} L${P(a)} A${r} ${r} 0 ${Math.abs(t1-t0)>180?1:0} 0 ${P(b)} Z`,class:'wedge'},g);
+      if(lab)T(g,add(c,mul(dir((t0+t1)/2*D),lr||r*1.35)),lab,'ml ang',0.042,it);};
+    // A: divisions round a 10-star
+    (function(){const g=mk($('figFrac'),'-0.62 -0.62 1.24 1.24'),O=[0,0];
+      wedge(g,O,0.34,0,18,'1/10',0.44);wedge(g,O,0.26,72,108,'2/10',0.53);
+      for(let k=0;k<20;k++)L(g,O,mul(dir(k*18*D),k%2?0.46:0.56),k%2?'rM sec':'rM');
+      el('circle',{cx:0,cy:0,r:0.014,class:'ctr'},g);
+      T(g,mul(dir(36*D),0.6),'tip','ml mM',0.036);T(g,mul(dir(144*D),0.6),'tip','ml mM',0.036);})();
+    // B: a and d where m2 meets n2, and a parallel pair
+    (function(){const G=geo(12,8,3,2),g=mk($('figAD'),'-0.12 -0.62 1.24 0.76'),X=G.X2,tm=30,tn=135;
+      wedge(g,G.M,0.16,0,tm,'2/m',0.23);wedge(g,G.N,0.13,tn,180,'2/n',0.2);
+      wedge(g,X,0.075,180+tm,360+tn-180,'d',0.115,true);wedge(g,X,0.075,tn-180+360,360+tm,'a',0.115,true);
+      L(g,[-0.06,0],[1.06,0],'mn');
+      L(g,G.M,add(G.M,mul(dir(tm*D),0.98)),'rM');L(g,G.N,add(G.N,mul(dir(tn*D),0.74)),'rN');
+      const Q=[0.3,0.36];wedge(g,Q,0.06,tn-180+360,360+tm,'a',0.1,true);
+      L(g,add(Q,mul(dir(tm*D),-0.2)),add(Q,mul(dir(tm*D),0.26)),'rM sec');L(g,add(Q,mul(dir(tn*D),-0.2)),add(Q,mul(dir(tn*D),0.2)),'rN sec');
+      el('circle',{cx:X[0],cy:-X[1],r:0.012,class:'pt'},g);el('circle',{cx:0,cy:0,r:0.014,class:'ctr'},g);el('circle',{cx:1,cy:0,r:0.014,class:'ctr'},g);
+      T(g,[-0.045,-0.05],'M','ml big',0.05);T(g,[1.045,-0.05],'N','ml big',0.05);T(g,add(X,[-0.02,0.12]),'m₂.n₂','ml',0.034);
+      T(g,add(mul(dir(tm*D),0.86),[0.04,-0.03]),'m₂','ml mM',0.036);T(g,add(add(G.N,mul(dir(tn*D),0.26)),[0.05,0.02]),'n₂','ml mN',0.036);})();
+    // C: i and j at m1.n1
+    (function(){const G=geo(12,8,3,2),g=mk($('figIJ'),'-0.12 -0.3 1.24 0.42'),X=G.X1,F=[G.x,0];
+      wedge(g,G.M,0.2,0,15,'1/m',0.27);wedge(g,G.N,0.15,157.5,180,'1/n',0.22);
+      wedge(g,X,0.07,195,270,'j',0.1,true);wedge(g,X,0.07,270,337.5,'i',0.1,true);
+      L(g,[-0.06,0],[1.06,0],'mn');L(g,G.M,X,'rM sec');L(g,G.N,X,'rN sec');L(g,X,F,'perp');
+      el('path',{d:`M${P([G.x-0.025,0])} L${P([G.x-0.025,0.025])} L${P([G.x,0.025])}`,class:'rt'},g);
+      el('circle',{cx:X[0],cy:-X[1],r:0.012,class:'pt'},g);el('circle',{cx:F[0],cy:0,r:0.013,class:'med'},g);el('circle',{cx:0,cy:0,r:0.014,class:'ctr'},g);el('circle',{cx:1,cy:0,r:0.014,class:'ctr'},g);
+      T(g,[-0.045,-0.05],'M','ml big',0.05);T(g,[1.045,-0.05],'N','ml big',0.05);T(g,add(X,[0,0.04]),'m₁.n₁','ml',0.034);T(g,[G.x,-0.05],'median point','ml medl',0.034);})();
+  })();
   // full rhombus figure (10,10)
   (function(){
     const m=10,n=10,G=geo(m,n,3,2), svg=$('figRhomb');
