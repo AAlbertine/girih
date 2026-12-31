@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="stylesheet" href="lessons.css?v=11">
+<link rel="stylesheet" href="lessons.css?v=12">
 </head>
 <body>
 <div class="wrap">
@@ -146,9 +146,19 @@
 <p><b>Result 4.</b> A line parallel to the principal radius \(m_{2k}\) and a line parallel to the principal radius \(n_{2j}\) cross at the angle</p>
 \[ \frac{2k\pi}{m} + \frac{2j\pi}{n} \quad\text{or its supplement}\quad \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
 <details class="proof"><summary>Proof</summary>
-<p>Put M at the origin and N on the positive <i>x</i>-axis. The radius \(m_{2k}\) points in the direction \(2k\pi/m\), measured counterclockwise from MN. The radius \(n_{2j}\) leaves N heading back toward M and then turns toward the same side by \(2j\pi/n\), so its direction is \(\pi - 2j\pi/n\). Two lines cross at the difference of their directions, or at its supplement:</p>
+<p>The idea is to give every line a <em>direction</em>: the angle it makes with the line MN, measured counterclockwise from the ray that points from M toward N. Put M at the origin and N on the positive <i>x</i>-axis, so that direction 0 points to the right.</p>
+<p><b>Step 1: the two directions.</b> The radius \(m_{2k}\) starts at M, where direction 0 already points along MN, so its direction is simply \(2k\pi/m\). The radius \(n_{2j}\) starts at N, where the line back toward M points left, in direction \(\pi\). Lee measures \(2j\pi/n\) from that leftward line, so measured from direction 0 the radius points in direction \(\pi - 2j\pi/n\).</p>
+<figure>
+  <svg id="figDir" class="med-svg" role="img" aria-label="M and N on a horizontal line. At M the radius rises at the angle 2k over m. At N the radius leans back toward M: it makes the angle 2j over n with the line back to M, and the angle pi minus 2j over n with the direction pointing right"></svg>
+  <figcaption>Both directions are measured from the same reference, the rightward direction (dashed arrows). At M that is the line MN itself. At N the angle Lee gives, 2<i>j</i>/<i>n</i>, sits on the other side of the radius, so the direction is what is left of the half turn.</figcaption>
+</figure>
+<p><b>Step 2: the crossing angle.</b> Where the two lines cross, draw a line parallel to MN through the crossing point. Each line makes the same angle with it as it did with MN, because those are corresponding angles on parallel lines. So the angle between the two lines is the difference of their directions:</p>
 \[ \Big(\pi - \frac{2j\pi}{n}\Big) - \frac{2k\pi}{m} = \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
-<p>Parallel lines have the same directions, so the same holds for any lines parallel to these radii. ∎</p>
+<figure>
+  <svg id="figDiff" class="med-svg" role="img" aria-label="The two lines crossing, with a horizontal reference line through the crossing point. The angle between the lines is the larger direction minus the smaller, and the angle beside it is the supplement"></svg>
+  <figcaption>At the crossing point. The filled green angle is the difference of the two directions: the direction of \\(n_{2j}\\) (green arc) minus the direction of \\(m_{2k}\\). The angle next to it on the straight line (red) is its supplement, \(2k\pi/m + 2j\pi/n\). Two crossing lines make only these two angles.</figcaption>
+</figure>
+<p><b>Step 3: parallel lines.</b> A line parallel to a radius has the same direction as the radius. Steps 1 and 2 used nothing about the lines except their directions, so the same two angles appear wherever a line parallel to \(m_{2k}\) crosses a line parallel to \(n_{2j}\). ∎</p>
 </details>
 </div>
 <p>With \(k = j = 1\) this gives the two angles where \(m_2\) and \(n_2\) cross at \(m_2.n_2\). Lee calls them <i>a</i> and <i>d</i> (p. 67):</p>
@@ -403,6 +413,28 @@
       el('circle',{cx:X[0],cy:-X[1],r:0.012,class:'pt'},g);el('circle',{cx:0,cy:0,r:0.014,class:'ctr'},g);el('circle',{cx:1,cy:0,r:0.014,class:'ctr'},g);
       T(g,[-0.045,-0.05],'M','ml big',0.05);T(g,[1.045,-0.05],'N','ml big',0.05);T(g,add(X,[-0.02,0.12]),'m₂.n₂','ml',0.034);
       T(g,add(mul(dir(tm*D),0.86),[0.04,-0.03]),'m₂','ml mM',0.036);T(g,add(add(G.N,mul(dir(tn*D),0.26)),[0.05,0.02]),'n₂','ml mN',0.036);})();
+    // proof of Result 4: directions, then their difference
+    (function(){const g=mk($('figDir'),'-0.12 -0.5 1.5 0.64'),M=[0,0],N=[1,0],tm=30,tn=135;
+      wedge(g,M,0.17,0,tm,'2k/m',0.26);wedge(g,N,0.13,tn,180,'2j/n',0.21);
+      el('path',{d:`M${P(add(N,[0.22,0]))} A0.22 0.22 0 0 0 ${P(add(N,mul(dir(tn*D),0.22)))}`,class:'arc2'},g);T(g,add(N,mul(dir(62*D),0.31)),'π − 2j/n','ml ang2',0.04);
+      L(g,[-0.06,0],[1,0],'mn');L(g,N,[1.34,0],'bis');
+      L(g,M,mul(dir(tm*D),0.62),'rM');L(g,N,add(N,mul(dir(tn*D),0.6)),'rN');
+      const arrow=(a,t)=>{const b=add(a,mul(dir(t*D),0.001));el('path',{d:`M${P(add(a,mul(dir((t+155)*D),0.035)))} L${P(a)} L${P(add(a,mul(dir((t-155)*D),0.035)))}`,class:'rt'},g);};
+      arrow([1.34,0],0);
+      el('circle',{cx:0,cy:0,r:0.014,class:'ctr'},g);el('circle',{cx:1,cy:0,r:0.014,class:'ctr'},g);
+      T(g,[-0.045,-0.05],'M','ml big',0.05);T(g,[1.0,-0.06],'N','ml big',0.05);T(g,[1.26,-0.045],'direction 0','ml',0.032);
+      T(g,add(mul(dir(tm*D),0.62),[0.07,0.0]),'m₂ₖ','ml mM',0.036);T(g,add(add(N,mul(dir(tn*D),0.6)),[-0.06,0.0]),'n₂ⱼ','ml mN',0.036);})();
+    (function(){const g=mk($('figDiff'),'-0.62 -0.52 1.24 0.74'),X=[0,0],tm=30,tn=135;
+      wedge(g,X,0.3,0,tm,'2k/m',0.4);
+      el('path',{d:`M${P([0.25,0])} A0.25 0.25 0 0 0 ${P(mul(dir(tn*D),0.25))}`,class:'arc2'},g);T(g,mul(dir(66*D),0.325),'π − 2j/n','ml ang2',0.036);
+      el('path',{d:`M${P(X)} L${P(mul(dir(tm*D),0.17))} A0.17 0.17 0 0 0 ${P(mul(dir(tn*D),0.17))} Z`,class:'wedge2'},g);L(g,mul(dir(96*D),0.1),[-0.02,0.4],'tan');
+      T(g,[-0.02,0.44],'difference: π − 2k/m − 2j/n','ml ang2',0.04);
+      wedge(g,X,0.16,tn,180+tm,'2k/m + 2j/n',0.36);
+      L(g,[-0.58,0],[0.58,0],'bis');
+      L(g,mul(dir(tm*D),-0.46),mul(dir(tm*D),0.56),'rM');L(g,mul(dir(tn*D),-0.3),mul(dir(tn*D),0.56),'rN');
+      el('circle',{cx:0,cy:0,r:0.013,class:'pt'},g);
+      T(g,[0.46,0.035],'parallel to MN','ml',0.03);
+      T(g,add(mul(dir(tm*D),0.56),[0.02,0.04]),'m₂ₖ','ml mM',0.036);T(g,add(mul(dir(tn*D),0.56),[-0.02,0.04]),'n₂ⱼ','ml mN',0.036);})();
     // C: i and j at m1.n1
     (function(){const G=geo(12,8,3,2),g=mk($('figIJ'),'-0.12 -0.3 1.24 0.42'),X=G.X1,F=[G.x,0];
       wedge(g,G.M,0.2,0,15,'1/m',0.27);wedge(g,G.N,0.15,157.5,180,'1/n',0.22);

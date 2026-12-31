@@ -240,3 +240,7 @@ sup.fn a { text-decoration: none; font-weight: 600; }
 .steplist button:hover, .steplist li.on button { color: var(--accent); }
 .steplist li.on { font-weight: 500; }
 @media print { .stepbar button, .pairbtns { display: none; } }
+
+.med .arc2 { fill: none; stroke: var(--accent); stroke-width: .006; }
+.med .wedge2 { fill: var(--accent); opacity: .25; }
+.med .ang2 { fill: var(--accent); font-weight: 600; }
