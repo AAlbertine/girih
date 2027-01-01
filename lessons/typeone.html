@@ -149,8 +149,8 @@
 <p>The idea is to give every line a <em>direction</em>: the angle it makes with the line MN, measured counterclockwise from the ray that points from M toward N. Put M at the origin and N on the positive <i>x</i>-axis, so that direction 0 points to the right.</p>
 <p><b>Step 1: the two directions.</b> The radius \(m_{2k}\) starts at M, where direction 0 already points along MN, so its direction is simply \(2k\pi/m\). The radius \(n_{2j}\) starts at N, where the line back toward M points left, in direction \(\pi\). Lee measures \(2j\pi/n\) from that leftward line, so measured from direction 0 the radius points in direction \(\pi - 2j\pi/n\).</p>
 <figure>
-  <svg id="figDir" class="med-svg" role="img" aria-label="M and N on a horizontal line. At M the radius rises at the angle 2k over m. At N the radius leans back toward M: it makes the angle 2j over n with the line back to M, and the angle pi minus 2j over n with the direction pointing right"></svg>
-  <figcaption>Both directions are measured from the same reference, the rightward direction (dashed arrows). At M that is the line MN itself. At N the angle Lee gives, 2<i>j</i>/<i>n</i>, sits on the other side of the radius, so the direction is what is left of the half turn.</figcaption>
+  <svg id="figDir" class="med-svg" role="img" aria-label="M and N on a horizontal line. At M the radius rises at the angle 2k pi over m. At N the radius leans back toward M: it makes the angle 2j pi over n with the line back to M, and the angle pi minus 2j pi over n with the direction pointing right"></svg>
+  <figcaption>Both directions are measured from the same reference, the rightward direction (dashed arrows). At M that is the line MN itself. At N the angle Lee gives, \(2j\pi/n\), sits on the other side of the radius, so the direction is what is left of the half turn.</figcaption>
 </figure>
 <p><b>Step 2: the crossing angle.</b> Where the two lines cross, draw a line parallel to MN through the crossing point. Each line makes the same angle with it as it did with MN, because those are corresponding angles on parallel lines. So the angle between the two lines is the difference of their directions:</p>
 \[ \Big(\pi - \frac{2j\pi}{n}\Big) - \frac{2k\pi}{m} = \pi - \frac{2k\pi}{m} - \frac{2j\pi}{n}. \]
@@ -170,7 +170,7 @@
 <p><i>d</i> is the angle of the second collateral triangle at \(m_2.n_2\). Two more of Lee’s angles come from the right triangles made by dropping the perpendicular from \(m_1.n_1\) to the median point:</p>
 \[ i = \frac{\pi}{2} - \frac{\pi}{n}, \qquad j = \frac{\pi}{2} - \frac{\pi}{m}. \]
 <figure>
-  <svg id="figIJ" class="med-svg" role="img" aria-label="For 12 and 8: the triangle M, N, m1.n1 with the perpendicular dropped to the median point, showing the angles 1/m at M, 1/n at N, and j and i at m1.n1"></svg>
+  <svg id="figIJ" class="med-svg" role="img" aria-label="For 12 and 8: the triangle M, N, m1.n1 with the perpendicular dropped to the median point, showing the angles pi over m at M, pi over n at N, and j and i at m1.n1"></svg>
   <figcaption>12 &amp; 8. The interradii \(m_1\) and \(n_1\) meet at \(m_1.n_1\), and the perpendicular from there lands on the median point. Each of the two right triangles has angles adding to 180°, so <i>j</i> = 90° − 15° = 75° on M’s side and <i>i</i> = 90° − 22.5° = 67.5° on N’s side.</figcaption>
 </figure>
 <p>They are the angles at \(m_1.n_1\) in the right triangles with N and with M, since the other acute angles there are \(\pi/n\) and \(\pi/m\). On p. 67 Lee lists these and nine more (<i>b, c, e, f, g, h, k, t, u, v</i>), all built the same way from 2/<i>m</i> and 2/<i>n</i>.</p>
@@ -395,7 +395,7 @@
     const T=(g,p,s,cls,size,it)=>{const t=el('text',{x:p[0],y:-p[1],class:cls||'ml','font-size':size||0.04,'text-anchor':'middle','dominant-baseline':'central'},g);if(it)t.setAttribute('font-style','italic');t.textContent=s;return t;};
     const wedge=(g,c,r,t0,t1,lab,lr,it)=>{const a=add(c,mul(dir(t0*D),r)),b=add(c,mul(dir(t1*D),r));
       el('path',{d:`M${P(c)} L${P(a)} A${r} ${r} 0 ${Math.abs(t1-t0)>180?1:0} 0 ${P(b)} Z`,class:'wedge'},g);
-      if(lab)T(g,add(c,mul(dir((t0+t1)/2*D),lr||r*1.35)),lab,'ml ang',0.042,it);};
+      if(lab)T(g,add(c,mul(dir((t0+t1)/2*D),lr||r*1.35)),lab,'ml ang',0.046,it);};
     // A: divisions round a 10-star
     (function(){const g=mk($('figFrac'),'-0.62 -0.62 1.24 1.24'),O=[0,0];
       wedge(g,O,0.34,0,18,'1/10',0.44);wedge(g,O,0.26,72,108,'2/10',0.53);
@@ -404,7 +404,7 @@
       T(g,mul(dir(36*D),0.6),'tip','ml mM',0.036);T(g,mul(dir(144*D),0.6),'tip','ml mM',0.036);})();
     // B: a and d where m2 meets n2, and a parallel pair
     (function(){const G=geo(12,8,3,2),g=mk($('figAD'),'-0.12 -0.62 1.24 0.76'),X=G.X2,tm=30,tn=135;
-      wedge(g,G.M,0.16,0,tm,'2/m',0.23);wedge(g,G.N,0.13,tn,180,'2/n',0.2);
+      wedge(g,G.M,0.16,0,tm,'2π/m',0.24);wedge(g,G.N,0.13,tn,180,'2π/n',0.21);
       wedge(g,X,0.075,180+tm,360+tn-180,'d',0.115,true);wedge(g,X,0.075,tn-180+360,360+tm,'a',0.115,true);
       L(g,[-0.06,0],[1.06,0],'mn');
       L(g,G.M,add(G.M,mul(dir(tm*D),0.98)),'rM');L(g,G.N,add(G.N,mul(dir(tn*D),0.74)),'rN');
@@ -415,8 +415,8 @@
       T(g,add(mul(dir(tm*D),0.86),[0.04,-0.03]),'m₂','ml mM',0.036);T(g,add(add(G.N,mul(dir(tn*D),0.26)),[0.05,0.02]),'n₂','ml mN',0.036);})();
     // proof of Result 4: directions, then their difference
     (function(){const g=mk($('figDir'),'-0.12 -0.5 1.5 0.64'),M=[0,0],N=[1,0],tm=30,tn=135;
-      wedge(g,M,0.17,0,tm,'2k/m',0.26);wedge(g,N,0.13,tn,180,'2j/n',0.21);
-      el('path',{d:`M${P(add(N,[0.22,0]))} A0.22 0.22 0 0 0 ${P(add(N,mul(dir(tn*D),0.22)))}`,class:'arc2'},g);T(g,add(N,mul(dir(62*D),0.31)),'π − 2j/n','ml ang2',0.04);
+      wedge(g,M,0.17,0,tm,'2kπ/m',0.29);wedge(g,N,0.13,tn,180,'2jπ/n',0.24);
+      el('path',{d:`M${P(add(N,[0.22,0]))} A0.22 0.22 0 0 0 ${P(add(N,mul(dir(tn*D),0.22)))}`,class:'arc2'},g);T(g,add(N,mul(dir(62*D),0.31)),'π − 2jπ/n','ml ang2',0.046);
       L(g,[-0.06,0],[1,0],'mn');L(g,N,[1.34,0],'bis');
       L(g,M,mul(dir(tm*D),0.62),'rM');L(g,N,add(N,mul(dir(tn*D),0.6)),'rN');
       const arrow=(a,t)=>{const b=add(a,mul(dir(t*D),0.001));el('path',{d:`M${P(add(a,mul(dir((t+155)*D),0.035)))} L${P(a)} L${P(add(a,mul(dir((t-155)*D),0.035)))}`,class:'rt'},g);};
@@ -425,11 +425,11 @@
       T(g,[-0.045,-0.05],'M','ml big',0.05);T(g,[1.0,-0.06],'N','ml big',0.05);T(g,[1.26,-0.045],'direction 0','ml',0.032);
       T(g,add(mul(dir(tm*D),0.62),[0.07,0.0]),'m₂ₖ','ml mM',0.036);T(g,add(add(N,mul(dir(tn*D),0.6)),[-0.06,0.0]),'n₂ⱼ','ml mN',0.036);})();
     (function(){const g=mk($('figDiff'),'-0.62 -0.52 1.24 0.74'),X=[0,0],tm=30,tn=135;
-      wedge(g,X,0.3,0,tm,'2k/m',0.4);
-      el('path',{d:`M${P([0.25,0])} A0.25 0.25 0 0 0 ${P(mul(dir(tn*D),0.25))}`,class:'arc2'},g);T(g,mul(dir(66*D),0.325),'π − 2j/n','ml ang2',0.036);
+      wedge(g,X,0.3,0,tm,'2kπ/m',0.42);
+      el('path',{d:`M${P([0.25,0])} A0.25 0.25 0 0 0 ${P(mul(dir(tn*D),0.25))}`,class:'arc2'},g);T(g,mul(dir(66*D),0.325),'π − 2jπ/n','ml ang2',0.04);
       el('path',{d:`M${P(X)} L${P(mul(dir(tm*D),0.17))} A0.17 0.17 0 0 0 ${P(mul(dir(tn*D),0.17))} Z`,class:'wedge2'},g);L(g,mul(dir(96*D),0.1),[-0.02,0.4],'tan');
-      T(g,[-0.02,0.44],'difference: π − 2k/m − 2j/n','ml ang2',0.04);
-      wedge(g,X,0.16,tn,180+tm,'2k/m + 2j/n',0.36);
+      T(g,[-0.02,0.44],'difference: π − 2kπ/m − 2jπ/n','ml ang2',0.04);
+      wedge(g,X,0.16,tn,180+tm,'2kπ/m + 2jπ/n',0.4);
       L(g,[-0.58,0],[0.58,0],'bis');
       L(g,mul(dir(tm*D),-0.46),mul(dir(tm*D),0.56),'rM');L(g,mul(dir(tn*D),-0.3),mul(dir(tn*D),0.56),'rN');
       el('circle',{cx:0,cy:0,r:0.013,class:'pt'},g);
@@ -437,7 +437,7 @@
       T(g,add(mul(dir(tm*D),0.56),[0.02,0.04]),'m₂ₖ','ml mM',0.036);T(g,add(mul(dir(tn*D),0.56),[-0.02,0.04]),'n₂ⱼ','ml mN',0.036);})();
     // C: i and j at m1.n1
     (function(){const G=geo(12,8,3,2),g=mk($('figIJ'),'-0.12 -0.3 1.24 0.42'),X=G.X1,F=[G.x,0];
-      wedge(g,G.M,0.2,0,15,'1/m',0.27);wedge(g,G.N,0.15,157.5,180,'1/n',0.22);
+      wedge(g,G.M,0.2,0,15,'π/m',0.27);wedge(g,G.N,0.15,157.5,180,'π/n',0.22);
       wedge(g,X,0.07,195,270,'j',0.1,true);wedge(g,X,0.07,270,337.5,'i',0.1,true);
       L(g,[-0.06,0],[1.06,0],'mn');L(g,G.M,X,'rM sec');L(g,G.N,X,'rN sec');L(g,X,F,'perp');
       el('path',{d:`M${P([G.x-0.025,0])} L${P([G.x-0.025,0.025])} L${P([G.x,0.025])}`,class:'rt'},g);
